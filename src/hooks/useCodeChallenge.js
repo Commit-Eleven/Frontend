@@ -42,7 +42,10 @@ export function useCodeChallenge({ enabled, language, lesson, onSuccess }) {
         try {
           const { problems } = await fetchLessonProblems(lesson.id, { signal: controller.signal });
           lessonCodeId = problems.find((item) => item.type === 'code')?.id ?? null;
-        } catch { /* 레슨 문제가 없으면 언어별 문제를 가져옵니다. */ }
+        } catch (error) {
+          if (controller.signal.aborted || error.status === 401 || error.status === 403) throw error;
+          // 레슨 문제가 없으면 언어별 문제를 가져옵니다.
+        }
         const id = lessonCodeId ?? readStorage(selectionKey);
         let problem;
         try {
@@ -59,7 +62,7 @@ export function useCodeChallenge({ enabled, language, lesson, onSuccess }) {
         if (controller.signal.aborted) return;
         setState({
           ...emptyState,
-          status: error.status === 401 ? 'auth-required' : error.status === 404 && error.code !== 'NotFound' ? 'unavailable' : 'error',
+          status: error.status === 401 ? 'auth-required' : error.status === 403 ? 'locked' : error.status === 404 && error.code !== 'NotFound' ? 'unavailable' : 'error',
           error: error.code === 'NotFound' ? '현재 코드 실습을 이용할 수 없어요. 잠시 후 다시 시도해 주세요.' : error.message || '코드 문제를 불러오지 못했어요.',
         });
       }
