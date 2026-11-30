@@ -146,13 +146,14 @@ export function Lesson({ lessonId, language, journey, onBack, onSuccess }) {
             ) : (
             <div className="code-problem-state" role="alert">
               <h2>{coding.status === 'auth-required' ? '로그인이 필요해요'
+                : coding.status === 'locked' ? '아직 열리지 않은 레슨이에요'
                 : coding.status === 'unavailable' ? '코드 문제를 준비하고 있어요'
                 : '코드 문제를 불러오지 못했어요'}</h2>
               <>
                 <p>{coding.status === 'unavailable' ? '아직 이 언어의 코드 문제가 없어요. 나중에 다시 확인해 주세요.' : coding.error}</p>
                 {coding.status === 'auth-required'
                   ? <button type="button" onClick={() => beginGoogleLogin('quiz')}>Google로 로그인</button>
-                  : <button type="button" onClick={coding.reload}>다시 시도</button>}
+                  : coding.status !== 'locked' && <button type="button" onClick={coding.reload}>다시 시도</button>}
                 <button type="button" className="code-state-secondary" onClick={onBack}>여정으로 돌아가기</button>
               </>
             </div>

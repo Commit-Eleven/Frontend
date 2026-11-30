@@ -158,9 +158,14 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
             }),
         );
       })
-      .catch(() => {
+      .catch((caught) => {
+        if (controller.signal.aborted) return;
+        if (caught.status === 401 || caught.status === 403) {
+          setLoaded({ status: caught.status === 401 ? 'auth-required' : 'locked', problem: null });
+          return;
+        }
         // 레슨 문제가 없거나 불러오지 못하면 기존처럼 언어별 문제를 가져옵니다.
-        if (!controller.signal.aborted) setPlan([]);
+        setPlan([]);
       });
     return () => controller.abort();
   }, [lesson.id, request]);
@@ -204,15 +209,15 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
         }
       })
       .catch((caught) => {
-        if (!controller.signal.aborted)
+        if (controller.signal.aborted) return;
+        if (caught.status === 401 || caught.status === 403) {
+          show(null, caught.status === 401 ? 'auth-required' : 'locked');
+        } else {
           show(
-            caught.status === 401 ? null : examplePracticeProblem(type, lesson, language.code),
-            caught.status === 401
-              ? 'auth-required'
-              : caught.status === 404
-                ? 'language-unavailable'
-                : 'error',
+            examplePracticeProblem(type, lesson, language.code),
+            caught.status === 404 ? 'language-unavailable' : 'error',
           );
+        }
       });
     return () => controller.abort();
   }, [plan, step, type, lesson, request, language.code]);
@@ -230,6 +235,7 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
     setError('');
   };
   const retry = () => {
+    setPlan(null);
     setLoaded({ status: 'loading', problem: null });
     clearLessonProblemCache(lesson.id);
     setRequest((value) => value + 1);
@@ -328,14 +334,25 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
             step={String(step + 1).padStart(2, '0')}
             label={`${language.label} · ${names[type]} · 개념 확인`}
           />
-          <LoadingTransition loading={loaded.status === 'loading' || plan === null} skeleton={<LoadingSkeleton variant="practice" label="문제를 불러오는 중" />}>
-          {loaded.status === 'auth-required' ? (
+          <LoadingTransition loading={loaded.status === 'loading'} skeleton={<LoadingSkeleton variant="practice" label="문제를 불러오는 중" />}>
+          {loaded.status === 'loading' ? null : loaded.status === 'auth-required' ? (
             <div className="practice-auth-gate" role="alert">
               <h1>로그인이 필요해요</h1>
               <p>서버 문제를 불러오려면 로그인해 주세요.</p>
               <button type="button" onClick={onLogin}>
                 Google로 로그인
               </button>
+            </div>
+          ) : loaded.status === 'locked' ? (
+            <div className="practice-auth-gate" role="alert">
+              <h1>아직 열리지 않은 레슨이에요</h1>
+              <p>앞 레슨을 먼저 완료해 주세요.</p>
+              <button type="button" onClick={exitQuiz}>여정으로 돌아가기</button>
+            </div>
+          ) : !problem ? (
+            <div className="practice-auth-gate" role="alert">
+              <h1>문제를 불러오지 못했어요</h1>
+              <button type="button" onClick={retry}>다시 시도</button>
             </div>
           ) : (
             <>
