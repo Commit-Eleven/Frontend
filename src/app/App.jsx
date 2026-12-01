@@ -108,6 +108,8 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
           journey={journey.journey}
           onJump={(index) => {
             journey.setSyllabusOpen(false);
+            onHomeItemChange('학습');
+            journey.setSelectedId(null);
             journey.setJumpTo({ chapter: index });
           }}
         />
