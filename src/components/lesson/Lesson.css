@@ -44,6 +44,14 @@
   height: 100%;
   overflow: hidden;
 }
+/* Give the editor a bounded row through the loading transition wrappers. */
+.lesson-code-transition {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+.lesson-code-transition > .loading-transition-content {
+  min-height: 0;
+}
 .success-card button:hover {
   background: var(--primary-hover);
 }
