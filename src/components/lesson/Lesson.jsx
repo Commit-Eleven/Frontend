@@ -130,7 +130,7 @@ export function Lesson({ lessonId, language, journey, onBack, onSuccess }) {
               onLogin={() => beginGoogleLogin('quiz')}
             />
           ) : (
-            <LoadingTransition loading={loadingCode} skeleton={<LoadingSkeleton variant="practice" label="코드 문제를 불러오는 중" />}>
+            <LoadingTransition className="lesson-code-transition" loading={loadingCode} skeleton={<LoadingSkeleton variant="practice" label="코드 문제를 불러오는 중" />}>
             {coding.status === 'ready' ? (
             <CodeWorkspace
               code={coding.code}

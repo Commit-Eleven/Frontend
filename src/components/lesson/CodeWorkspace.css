@@ -99,8 +99,8 @@
   }
 }
 @media (max-width: 700px) {
-  .coding-workspace {
-    height: 100%;
+  .code-pane > .test-panel:not(.collapsed) {
+    max-height: 35%;
   }
 }
 @media (max-width: 360px) {
