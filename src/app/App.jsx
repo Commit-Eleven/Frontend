@@ -4,8 +4,9 @@ import { Home } from '../components/home/Home.jsx';
 import { SearchModal } from '../components/home/SearchModal.jsx';
 import { SyllabusModal } from '../components/home/SyllabusModal.jsx';
 import { useCodingLanguage } from '../hooks/useCodingLanguage.js';
+import { journeyFor } from '../data/curricula.js';
 import { getViewFromPath } from './routes.js';
-import { AuthErrorPage, ErrorPage } from '../pages/AuthErrorPage.jsx';
+import { AuthErrorPage } from '../pages/AuthErrorPage.jsx';
 import { AuthPage } from '../pages/AuthPage.jsx';
 import { logoutFromApp } from '../api/authSession.js';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton.jsx';
@@ -65,17 +66,7 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
     document.title = 'Codegram';
   }, [journey.journey.title]);
 
-  if (journey.view === 'locked') {
-    return (
-      <ErrorPage
-        title="아직 열리지 않은 레슨이에요"
-        description={['앞 레슨을 먼저 완료해 주세요.']}
-        actionLabel="학습으로 돌아가기"
-        actionHref={`/journeys/${language.code}/fundamentals`}
-        onAction={() => onHomeItemChange('학습')}
-      />
-    );
-  }
+  const locked = journey.view === 'locked';
 
   return (
     <>
@@ -98,11 +89,15 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
       ) : (
         <Suspense fallback={<LoadingSkeleton variant="lesson" label="문제 화면을 불러오는 중" />}>
           <Lesson
-            key={language.code + '-' + journey.lessonId}
+            key={language.code + '-' + journey.lessonId + '-' + journey.view}
             lessonId={journey.lessonId}
             language={language.code}
-            journey={journey.journey}
-            onBack={journey.goHome}
+            journey={locked ? journeyFor(language.code) : journey.journey}
+            locked={locked}
+            onBack={() => {
+              if (locked) onHomeItemChange('학습');
+              journey.goHome();
+            }}
             onSuccess={journey.completeLesson}
           />
         </Suspense>

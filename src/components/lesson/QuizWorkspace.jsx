@@ -90,7 +90,7 @@ function supportsQuestionType(type, problem) {
   return !('starter_code' in content) && !('runtime' in content) && !('testcases' in content);
 }
 
-export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogin }) {
+export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, onComplete, onLogin }) {
   const [step, setStep] = useState(0);
   const [request, setRequest] = useState(0);
   // 레슨에 붙은 문제 목록. null 은 아직 확인 전, [] 는 레슨 문제가 없어 기존 방식으로 가져오는 경우입니다.
@@ -107,23 +107,28 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
   const lessonMode = Array.isArray(plan) && plan.length > 0;
   const totalSteps = lessonMode ? plan.length : practiceTypes.length;
   const type = lessonMode ? plan[step]?.type : practiceTypes[step];
+  const status = locked ? 'locked' : loaded.status;
   const problem = loaded.problem;
-  const example = loaded.status === 'language-unavailable' || loaded.status === 'error';
+  const example = status === 'language-unavailable' || status === 'error';
 
   useEffect(() => {
-    if (!lessonMode) return;
+    if (locked || !lessonMode) return;
     writeQuizSave(languageCode, lesson.id, { ids: plan.map((item) => item.id), step });
-  }, [lessonMode, plan, step, languageCode, lesson.id]);
+  }, [locked, lessonMode, plan, step, languageCode, lesson.id]);
 
   const exitQuiz = () => {
-    clearQuizSave(languageCode, lesson.id);
+    if (!locked) clearQuizSave(languageCode, lesson.id);
     onExit?.();
   };
 
   // 새로고침은 언마운트 없이 페이지가 닫히므로 저장이 남고, 화면을 떠나 다시 들어오면 새 문제를 뽑습니다.
-  useEffect(() => () => clearQuizSave(languageCode, lesson.id), [languageCode, lesson.id]);
+  useEffect(() => {
+    if (locked) return undefined;
+    return () => clearQuizSave(languageCode, lesson.id);
+  }, [locked, languageCode, lesson.id]);
 
   useEffect(() => {
+    if (locked) return undefined;
     const controller = new AbortController();
     setPlan(null);
     setStep(0);
@@ -168,10 +173,10 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
         setPlan([]);
       });
     return () => controller.abort();
-  }, [lesson.id, request]);
+  }, [locked, lesson.id, request]);
 
   useEffect(() => {
-    if (plan === null) return undefined;
+    if (locked || plan === null) return undefined;
     const controller = new AbortController();
     const show = (nextProblem, status) => {
       if (controller.signal.aborted) return;
@@ -220,7 +225,7 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
         }
       });
     return () => controller.abort();
-  }, [plan, step, type, lesson, request, language.code]);
+  }, [locked, plan, step, type, lesson, request, language.code]);
 
   const continueAfterCorrectAnswer = () => {
     if (step === totalSteps - 1) {
@@ -334,8 +339,8 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
             step={String(step + 1).padStart(2, '0')}
             label={`${language.label} · ${names[type]} · 개념 확인`}
           />
-          <LoadingTransition loading={loaded.status === 'loading'} skeleton={<LoadingSkeleton variant="practice" label="문제를 불러오는 중" />}>
-          {loaded.status === 'loading' ? null : loaded.status === 'auth-required' ? (
+          <LoadingTransition loading={status === 'loading'} skeleton={<LoadingSkeleton variant="practice" label="문제를 불러오는 중" />}>
+          {status === 'loading' ? null : status === 'auth-required' ? (
             <div className="practice-auth-gate" role="alert">
               <h1>로그인이 필요해요</h1>
               <p>서버 문제를 불러오려면 로그인해 주세요.</p>
@@ -343,7 +348,7 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
                 Google로 로그인
               </button>
             </div>
-          ) : loaded.status === 'locked' ? (
+          ) : status === 'locked' ? (
             <div className="practice-auth-gate" role="alert">
               <h1>아직 열리지 않은 레슨이에요</h1>
               <p>앞 레슨을 먼저 완료해 주세요.</p>
@@ -359,17 +364,17 @@ export function QuizWorkspace({ lesson, languageCode, onExit, onComplete, onLogi
               {example && (
                 <div className="practice-api-status" role="status">
                   <span>
-                    {loaded.status === 'auth-required'
+                    {status === 'auth-required'
                       ? '로그인하면 서버 문제를 풀 수 있어요. 현재는 예시 문제입니다.'
-                      : loaded.status === 'language-unavailable'
+                      : status === 'language-unavailable'
                         ? `서버에 ${language.label} 문제가 없어 준비한 예시 문제를 표시하고 있어요.`
                         : '서버에 연결하지 못해 예시 문제를 표시하고 있어요.'}
                   </span>
                   <button
                     type="button"
-                    onClick={loaded.status === 'auth-required' ? onLogin : retry}
+                    onClick={status === 'auth-required' ? onLogin : retry}
                   >
-                    {loaded.status === 'auth-required' ? 'Google로 로그인' : '다시 시도'}
+                    {status === 'auth-required' ? 'Google로 로그인' : '다시 시도'}
                   </button>
                 </div>
               )}
