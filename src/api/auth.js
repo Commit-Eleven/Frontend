@@ -75,10 +75,19 @@ export async function completeGoogleLogin() {
       })
       const payload = await response.json().catch(() => ({}))
       const issued = payload?.data?.token ?? payload?.token
-      if (response.ok && typeof issued === 'string' && issued) setAccessToken(issued)
+      if (!response.ok || typeof issued !== 'string' || !issued.trim()) {
+        const reason = response.status === 401 ? 'invalid_callback' : 'exchange_failed'
+        location.replace('/auth/error?reason=' + reason)
+        return
+      }
+      setAccessToken(issued)
     } catch {
-      // 교환에 실패하면 로그인 없이 학습 화면으로 돌아갑니다.
+      location.replace('/auth/error?reason=exchange_failed')
+      return
     }
+  } else {
+    location.replace('/auth/error?reason=invalid_callback')
+    return
   }
 
   finishLogin()
