@@ -691,11 +691,13 @@
   background: var(--primary-wash);
   border-top: 1px solid var(--primary-border);
 }
-.auth-final-cta > span {
-  font-size: 40px;
-  font-weight: 900;
-  color: var(--primary);
+.auth-final-mascot {
+  display: block;
+  width: 96px;
+  height: 69px;
+  margin: 0 auto;
 }
+.auth-final-mascot svg { display: block; width: 100%; height: 100%; }
 .auth-final-cta h2 {
   font-size: 38px;
   line-height: 1.45;
