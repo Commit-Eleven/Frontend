@@ -17,3 +17,7 @@ test('keeps each language journey and valid lesson routes available', () => {
   assert.equal(getViewFromPath('/journeys/java/fundamentals/java-output'), 'lesson');
   assert.equal(getViewFromPath('/journeys/html/fundamentals/not-a-lesson'), 'home');
 });
+
+test('opens a dedicated page for auth errors', () => {
+  assert.equal(getViewFromPath('/auth/error'), 'auth-error');
+});

@@ -1,0 +1,59 @@
+.error-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 24px 20px 6em;
+  background: #fdfdfd;
+  color: #000;
+  text-align: center;
+  font-size: clamp(12px, .803vw, 16px);
+}
+.error-page h1 {
+  margin: 0;
+  min-block-size: 1.2em;
+  font-size: 3.25em;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.error-page p {
+  margin: 1.5em 0 0;
+  min-block-size: 2.9em;
+  font-size: 1.625em;
+  line-height: 1.45;
+  letter-spacing: -.025em;
+}
+.error-page p span { display: block; }
+.error-page img {
+  display: block;
+  width: min(35em, 100%);
+  height: auto;
+  margin: 2em 0 3.5em;
+}
+.error-page a {
+  display: grid;
+  place-items: center;
+  width: min(17.1em, 100%);
+  min-height: 2.32em;
+  padding: .3em .65em;
+  border-radius: .35em;
+  background: #04c8a2;
+  color: #fff;
+  font-size: 1.94em;
+  font-weight: 750;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.error-page a:hover { background: #00b394; }
+.error-page a:focus-visible {
+  outline: 3px solid #007c68;
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .error-page { padding: 24px 20px 48px; }
+  .error-page h1 { font-size: clamp(24px, 6vw, 36px); }
+  .error-page p { min-block-size: 4.35em; margin-top: 16px; font-size: 16px; max-width: 26em; }
+  .error-page img { width: min(290px, 100%); margin: 12px 0 18px; }
+  .error-page a { width: min(320px, 100%); min-height: 48px; font-size: 17px; }
+}

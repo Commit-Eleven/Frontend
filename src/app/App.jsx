@@ -5,6 +5,7 @@ import { SearchModal } from '../components/home/SearchModal.jsx';
 import { SyllabusModal } from '../components/home/SyllabusModal.jsx';
 import { useCodingLanguage } from '../hooks/useCodingLanguage.js';
 import { getViewFromPath } from './routes.js';
+import { AuthErrorPage } from '../pages/AuthErrorPage.jsx';
 import { AuthPage } from '../pages/AuthPage.jsx';
 import { logoutFromApp } from '../api/authSession.js';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton.jsx';
@@ -36,17 +37,18 @@ export default function App() {
       /* 저장소를 쓸 수 없으면 기억하지 않습니다. */
     }
   };
-  const [isAuthPage, setIsAuthPage] = useState(
-    () => getViewFromPath(window.location.pathname) === 'auth',
-  );
+  const [currentUrl, setCurrentUrl] = useState(() => window.location.href);
+  const { pathname, searchParams } = new URL(currentUrl);
+  const view = getViewFromPath(pathname);
 
   useEffect(() => {
-    const syncRoute = () => setIsAuthPage(getViewFromPath(window.location.pathname) === 'auth');
+    const syncRoute = () => setCurrentUrl(window.location.href);
     window.addEventListener('popstate', syncRoute);
     return () => window.removeEventListener('popstate', syncRoute);
   }, []);
 
-  if (isAuthPage) return <AuthPage />;
+  if (view === 'auth-error') return <AuthErrorPage reason={searchParams.get('reason')} />;
+  if (view === 'auth') return <AuthPage />;
 
   return (
     <JourneyApp
