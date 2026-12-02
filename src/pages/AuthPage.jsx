@@ -3,6 +3,7 @@ import { AuthFeatures } from '../components/auth/AuthFeatures.jsx';
 import { useEffect, useRef } from 'react';
 import { useScrollReveal } from '../hooks/useScrollReveal.js';
 import { AuthIllustration } from '../components/auth/AuthIllustration.jsx';
+import { AuthMascot } from '../components/auth/AuthMascot.jsx';
 import { GoogleLoginModal } from '../components/auth/GoogleLoginModal.jsx';
 import { useAuthModal } from '../hooks/useAuthModal.js';
 import './AuthPage.css';
@@ -52,7 +53,7 @@ export function AuthPage() {
       <AuthLanguageList />
       <AuthFeatures />
       <section className="auth-final-cta" aria-labelledby="auth-final-title">
-        <span aria-hidden="true">&lt;/&gt;</span>
+        <span className="auth-final-mascot"><AuthMascot /></span>
         <h2 id="auth-final-title">
           나의 첫 코딩 여정,
           <br />
