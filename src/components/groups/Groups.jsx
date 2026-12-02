@@ -252,7 +252,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
         <h1>{group?.name || lockedGroup?.name || '그룹 상세'}</h1>
       </div>
       <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="group-detail" label="그룹 정보를 불러오는 중" />}>
-        {error ? <p className="group-error" role="alert">{error}</p>
+        {loading ? null : error ? <p className="group-error" role="alert">{error}</p>
         : locked ? <>
           <p className="group-description">{lockedGroup.description || '아직 그룹 소개가 없어요.'}</p>
           <dl className="group-detail-meta">
