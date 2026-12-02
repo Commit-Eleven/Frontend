@@ -9,11 +9,11 @@ function journeyPath(language) {
   return `/journeys/${language}/fundamentals`;
 }
 
-function lessonFromPath(language, journey) {
+function lessonFromPath(language) {
   const prefix = journeyPath(language) + '/';
   if (!location.pathname.startsWith(prefix)) return null;
   const id = location.pathname.slice(prefix.length);
-  return journey.allNodes.some((node) => node.id === id) ? id : null;
+  return id && journeyFor(language).allNodes.some((node) => node.id === id) ? id : null;
 }
 
 function initialSession(language) {
@@ -44,9 +44,12 @@ export function useJourneyController(language) {
       ? progress.active
       : journey.defaultActive;
   const [selectedId, setSelectedId] = useState(active);
-  const initialLesson = lessonFromPath(language, journey) || active;
-  const [lessonId, setLessonId] = useState(initialLesson);
-  const [view, setView] = useState(lessonFromPath(language, journey) ? 'lesson' : 'home');
+  const [lessonId, setLessonId] = useState(() => lessonFromPath(language));
+  const canOpenLesson = (id) => {
+    const node = journey.allNodes.find((item) => item.id === id);
+    return Boolean(node && statusFor(node, completed, active) !== 'locked');
+  };
+  const view = lessonId === null ? 'home' : canOpenLesson(lessonId) ? 'lesson' : 'locked';
   const [searchOpen, setSearchOpen] = useState(false);
   const [syllabusOpen, setSyllabusOpen] = useState(false);
   const [jumpTo, setJumpTo] = useState(null);
@@ -54,11 +57,9 @@ export function useJourneyController(language) {
   // 언어별 학습 상태만 초기화하고 공통 레이아웃은 그대로 유지합니다.
   if (progress.language !== language) {
     const nextProgress = initialSession(language);
-    const nextLesson = lessonFromPath(language, journey);
     setProgress(nextProgress);
     setSelectedId(nextProgress.active);
-    setLessonId(nextLesson || nextProgress.active);
-    setView(nextLesson ? 'lesson' : 'home');
+    setLessonId(lessonFromPath(language));
     setSearchOpen(false);
     setSyllabusOpen(false);
     setJumpTo(null);
@@ -80,14 +81,13 @@ export function useJourneyController(language) {
 
   useEffect(() => {
     const onPop = () => {
-      const id = lessonFromPath(language, journey);
-      if (id) setLessonId(id);
-      else setJumpTo(null);
-      setView(id ? 'lesson' : 'home');
+      const id = lessonFromPath(language);
+      setLessonId(id);
+      if (!id) setJumpTo(null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [language, journey]);
+  }, [language]);
 
   useEffect(() => {
     const onKeys = (event) => {
@@ -105,15 +105,13 @@ export function useJourneyController(language) {
   }, []);
 
   const openLesson = (id) => {
-    const node = journey.allNodes.find((item) => item.id === id);
-    if (!node || statusFor(node, completed, active) === 'locked') return;
+    if (!canOpenLesson(id)) return;
     setLessonId(id);
-    setView('lesson');
     window.history.pushState({}, '', journeyPath(language) + '/' + id);
   };
 
   const goHome = () => {
-    setView('home');
+    setLessonId(null);
     setSelectedId(active);
     setJumpTo(null);
     window.history.pushState({}, '', journeyPath(language));
@@ -137,7 +135,7 @@ export function useJourneyController(language) {
 
   const pickSearch = (item) => {
     setSearchOpen(false);
-    setView('home');
+    setLessonId(null);
     window.history.pushState({}, '', journeyPath(language));
     if (item.id) setSelectedId(item.id);
     setJumpTo({ chapter: item.chapter });

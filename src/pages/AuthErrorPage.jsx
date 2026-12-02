@@ -31,7 +31,7 @@ const defaultError = {
   description: ['요청을 처리하지 못했어요.', '시작 화면으로 돌아가 다시 시도해 주세요.'],
 };
 
-function ErrorPage({ title, description, actionLabel, actionHref }) {
+export function ErrorPage({ title, description, actionLabel, actionHref, onAction }) {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = title + ' · Codegram';
@@ -41,9 +41,9 @@ function ErrorPage({ title, description, actionLabel, actionHref }) {
   return (
     <main className="error-page" aria-labelledby="error-title">
       <h1 id="error-title">{title}</h1>
-      <p><span>{description[0]}</span><span>{description[1]}</span></p>
+      <p>{description.map((line) => <span key={line}>{line}</span>)}</p>
       <img src="/images/error-illustration.png" width="1254" height="1254" alt="" />
-      <a href={actionHref}>{actionLabel}</a>
+      <a href={actionHref} onClick={onAction}>{actionLabel}</a>
     </main>
   );
 }

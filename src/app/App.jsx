@@ -5,7 +5,7 @@ import { SearchModal } from '../components/home/SearchModal.jsx';
 import { SyllabusModal } from '../components/home/SyllabusModal.jsx';
 import { useCodingLanguage } from '../hooks/useCodingLanguage.js';
 import { getViewFromPath } from './routes.js';
-import { AuthErrorPage } from '../pages/AuthErrorPage.jsx';
+import { AuthErrorPage, ErrorPage } from '../pages/AuthErrorPage.jsx';
 import { AuthPage } from '../pages/AuthPage.jsx';
 import { logoutFromApp } from '../api/authSession.js';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton.jsx';
@@ -64,6 +64,18 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
   useEffect(() => {
     document.title = 'Codegram';
   }, [journey.journey.title]);
+
+  if (journey.view === 'locked') {
+    return (
+      <ErrorPage
+        title="아직 열리지 않은 레슨이에요"
+        description={['앞 레슨을 먼저 완료해 주세요.']}
+        actionLabel="학습으로 돌아가기"
+        actionHref={`/journeys/${language.code}/fundamentals`}
+        onAction={() => onHomeItemChange('학습')}
+      />
+    );
+  }
 
   return (
     <>
