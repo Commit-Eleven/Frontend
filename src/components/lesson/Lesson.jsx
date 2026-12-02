@@ -12,7 +12,7 @@ import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
 import { LoadingTransition } from '../common/LoadingTransition.jsx';
 import './Lesson.css';
 
-export function Lesson({ lessonId, language, journey, onBack, onSuccess }) {
+export function Lesson({ lessonId, language, journey, locked = false, onBack, onSuccess }) {
   const lesson =
     journey.allNodes.find((node) => node.id === lessonId) ||
     journey.allNodes.find((node) => node.id === journey.defaultActive);
@@ -20,15 +20,18 @@ export function Lesson({ lessonId, language, journey, onBack, onSuccess }) {
   // Every entry from the journey map starts with the server-backed concept check.
   // Completing it only advances this lesson visit to the coding challenge.
   const modeKey = `codegram-lesson-mode-${lesson?.id}`;
-  const [mode, setMode] = useState(() => {
+  const [savedMode, setMode] = useState(() => {
+    if (locked) return 'concept';
     try {
       return sessionStorage.getItem(modeKey) === 'challenge' ? 'challenge' : 'concept';
     } catch {
       return 'concept';
     }
   });
+  const mode = locked ? 'concept' : savedMode;
   // 새로고침해도 코드 문제 단계에 머물도록 단계를 기억합니다. 화면을 떠나면 지웁니다.
   useEffect(() => {
+    if (locked) return undefined;
     try {
       if (mode === 'challenge') sessionStorage.setItem(modeKey, 'challenge');
       else sessionStorage.removeItem(modeKey);
@@ -42,7 +45,7 @@ export function Lesson({ lessonId, language, journey, onBack, onSuccess }) {
         /* noop */
       }
     };
-  }, [mode, modeKey]);
+  }, [locked, mode, modeKey]);
   const saveSolved = async (...args) => {
     const result = await onSuccess(...args);
     markProblemSolved();
@@ -125,6 +128,7 @@ export function Lesson({ lessonId, language, journey, onBack, onSuccess }) {
             <QuizWorkspace
               lesson={lesson}
               languageCode={language}
+              locked={locked}
               onExit={onBack}
               onComplete={finishConceptCheck}
               onLogin={() => beginGoogleLogin('quiz')}

@@ -4,9 +4,11 @@ import { Home } from '../components/home/Home.jsx';
 import { SearchModal } from '../components/home/SearchModal.jsx';
 import { SyllabusModal } from '../components/home/SyllabusModal.jsx';
 import { useCodingLanguage } from '../hooks/useCodingLanguage.js';
+import { journeyFor } from '../data/curricula.js';
 import { getViewFromPath } from './routes.js';
 import { AuthErrorPage } from '../pages/AuthErrorPage.jsx';
 import { AuthPage } from '../pages/AuthPage.jsx';
+import { beginGoogleLogin } from '../api/auth.js';
 import { logoutFromApp } from '../api/authSession.js';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton.jsx';
 import { OnboardingModal } from '../components/onboarding/OnboardingModal.jsx';
@@ -65,6 +67,36 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
     document.title = 'Codegram';
   }, [journey.journey.title]);
 
+  const goBack = () => {
+    onHomeItemChange('학습');
+    journey.goHome();
+  };
+
+  if (journey.view === 'loading') {
+    return <LoadingSkeleton variant="lesson" label="학습 기록을 확인하는 중" />;
+  }
+
+  if (journey.view === 'progress-error') {
+    return (
+      <main className="lesson-loading">
+        <div>
+          <p role="alert">{journey.needsLogin ? '로그인이 필요해요.' : '학습 기록을 불러오지 못했어요.'}</p>
+          {journey.needsLogin ? (
+            <button type="button" onClick={() => beginGoogleLogin('quiz')}>Google로 로그인</button>
+          ) : (
+            <button type="button" onClick={journey.retryProgress}>다시 시도</button>
+          )}
+          <button type="button" onClick={goBack}>여정으로 돌아가기</button>
+        </div>
+      </main>
+    );
+  }
+
+  const locked = journey.view === 'locked';
+  const lessonJourney = journey.lessonId && !journey.journey.allNodes.some((node) => node.id === journey.lessonId)
+    ? journeyFor(language.code)
+    : journey.journey;
+
   return (
     <>
       {journey.view === 'home' ? (
@@ -86,11 +118,12 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
       ) : (
         <Suspense fallback={<LoadingSkeleton variant="lesson" label="문제 화면을 불러오는 중" />}>
           <Lesson
-            key={language.code + '-' + journey.lessonId}
+            key={language.code + '-' + journey.lessonId + '-' + journey.view}
             lessonId={journey.lessonId}
             language={language.code}
-            journey={journey.journey}
-            onBack={journey.goHome}
+            journey={lessonJourney}
+            locked={locked}
+            onBack={locked ? goBack : journey.goHome}
             onSuccess={journey.completeLesson}
           />
         </Suspense>
