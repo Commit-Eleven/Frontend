@@ -76,6 +76,12 @@ function HomeContent({
   const centerRef = useRef(null);
   const activeRef = useRef(null);
   const [visibleChapter, setVisibleChapter] = useState(0);
+  // 등급을 낮추면 이전에 보던 챕터가 새 목록에 없을 수 있습니다.
+  const currentChapterIndex = chapterData[visibleChapter]
+    ? visibleChapter
+    : Math.max(0, chapterData.findIndex((chapter) => chapter.rows.some((row) => row.main.id === active)));
+  const currentChapter = chapterData[currentChapterIndex];
+  const currentSection = currentChapter?.section ?? 1;
   useEffect(() => {
     if (!selectedId) return;
 
@@ -101,7 +107,7 @@ function HomeContent({
       centerRef.current?.scrollTo(0, 0);
       return;
     }
-    if (jumpTo) return;
+    if (jumpTo && chapterData[jumpTo.chapter]) return;
     const timer = requestAnimationFrame(() => {
       if (!centerRef.current || !activeRef.current) return;
       const scroller = centerRef.current;
@@ -110,7 +116,7 @@ function HomeContent({
       scroller.scrollTop += top - 315;
     });
     return () => cancelAnimationFrame(timer);
-  }, [activeItem, jumpTo, language.code]);
+  }, [active, activeItem, chapterData, jumpTo]);
   useEffect(() => {
     if (!jumpTo || activeItem !== '학습') return;
     const target = document.getElementById('chapter-' + jumpTo.chapter);
@@ -167,9 +173,9 @@ function HomeContent({
                   강의 계획
                 </button>
                 <span className="course-breadcrumb">
-                  › 섹션 {chapterData[visibleChapter].section ?? 1} · 챕터 {chapterData[visibleChapter].sectionChapter ?? visibleChapter + 1}
+                  › 섹션 {currentSection} · 챕터 {currentChapter?.sectionChapter ?? currentChapterIndex + 1}
                 </span>
-                <h1>{chapterData[visibleChapter].title}</h1>
+                <h1>{currentChapter?.title ?? journey.title}</h1>
               </div>
               <button type="button" className="course-search" onClick={onSearch} aria-label="강의 검색">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
@@ -186,8 +192,8 @@ function HomeContent({
                     type="button"
                     role="tab"
                     key={tab.section}
-                    aria-selected={tab.section === (chapterData[visibleChapter].section ?? 1)}
-                    className={tab.section === (chapterData[visibleChapter].section ?? 1) ? 'is-active' : ''}
+                    aria-selected={tab.section === currentSection}
+                    className={tab.section === currentSection ? 'is-active' : ''}
                     onClick={() => goToChapter(tab.index)}
                   >
                     섹션 {tab.section} · {tab.title}
