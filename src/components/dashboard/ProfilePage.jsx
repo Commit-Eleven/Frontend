@@ -17,6 +17,8 @@ const languageNames = {
   css: 'CSS',
 }
 
+const avatarMaxBytes = 2 * 1024 * 1024
+
 const levelNames = { beginner: '초급', intermediate: '중급', advanced: '고급' }
 const typeNames = { mcq: '선택형', blank: '빈칸 채우기', parsons: '순서 맞추기', short: '단답형' }
 const tierNames = { normal: '학습자', creator: '크리에이터', admin: '관리자' }
@@ -132,7 +134,6 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(false)
   const [nickname, setNickname] = useState('')
-  const [avatarUrl, setAvatarUrl] = useState('')
   const [avatarEditing, setAvatarEditing] = useState(false)
   const [avatarSaving, setAvatarSaving] = useState(false)
   const [avatarFailed, setAvatarFailed] = useState(false)
@@ -156,7 +157,6 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
         setProfile(user)
         setStats(summary)
         setNickname(user.nickname || '')
-        setAvatarUrl(user.avatarUrl ?? user.imageUrl ?? '')
       })
       .catch((requestError) => {
         if (requestError.name !== 'CanceledError' && requestError.name !== 'AbortError') {
@@ -195,13 +195,11 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
     try {
       const user = await fetchMyProfile()
       const refreshedUrl = user.avatarUrl ?? user.imageUrl ?? fallbackUrl
-      setProfile({ ...user, avatarUrl: refreshedUrl })
-      setAvatarUrl(refreshedUrl || '')
+      setProfile((current) => ({ ...current, avatarUrl: refreshedUrl, imageUrl: refreshedUrl }))
       setAvatarFailed(false)
       return true
     } catch {
-      setProfile((current) => ({ ...current, avatarUrl: fallbackUrl }))
-      setAvatarUrl(fallbackUrl || '')
+      setProfile((current) => ({ ...current, avatarUrl: fallbackUrl, imageUrl: fallbackUrl }))
       setAvatarFailed(false)
       return false
     }
@@ -209,13 +207,18 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
 
   const saveAvatar = async (event) => {
     event.preventDefault()
-    const value = avatarUrl.trim()
-    if (!value || avatarSaving) return
+    if (avatarSaving) return
+    const image = event.currentTarget.elements.image.files[0]
+    if (!image) return
+    if (image.size > avatarMaxBytes) {
+      setNotice('프로필 사진은 2MB 이하로 선택해 주세요.')
+      return
+    }
     setAvatarSaving(true)
     setNotice('')
     try {
-      await updateMyAvatar(value)
-      const confirmed = await refreshAvatar(value)
+      const updated = await updateMyAvatar(image)
+      const confirmed = await refreshAvatar(updated.avatarUrl)
       setAvatarEditing(false)
       setNotice(confirmed ? '프로필 사진을 변경했어요.' : '사진은 저장했지만 최신 프로필을 다시 불러오지 못했어요.')
     } catch (requestError) {
@@ -279,7 +282,6 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
   const currentAvatarUrl = profile?.avatarUrl ?? profile?.imageUrl ?? ''
   const toggleAvatarEditor = () => {
     setAvatarEditing((value) => !value)
-    setAvatarUrl(currentAvatarUrl || '')
     setNotice('')
   }
 
@@ -344,13 +346,22 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
 
         {avatarEditing && (
           <form className="profile-avatar-form" onSubmit={saveAvatar}>
-            <label htmlFor="profile-avatar-url">프로필 사진 URL</label>
+            <label htmlFor="profile-avatar-file">프로필 사진</label>
             <div>
-              <input id="profile-avatar-url" type="url" value={avatarUrl} maxLength={2048} onChange={(event) => setAvatarUrl(event.target.value)} placeholder="https://example.com/avatar.png" required />
+              <input
+                id="profile-avatar-file"
+                name="image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-describedby="profile-avatar-formats"
+                onChange={() => setNotice('')}
+                disabled={avatarSaving}
+                required
+              />
               <button type="submit" disabled={avatarSaving}>{avatarSaving ? '저장 중…' : '저장'}</button>
               <button type="button" className="profile-avatar-cancel" onClick={() => setAvatarEditing(false)} disabled={avatarSaving}>취소</button>
             </div>
-            <small>웹에서 열 수 있는 이미지 주소를 입력해 주세요.</small>
+            <small id="profile-avatar-formats">JPG, PNG, WebP · 최대 2MB</small>
           </form>
         )}
 

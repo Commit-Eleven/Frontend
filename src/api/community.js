@@ -57,9 +57,11 @@ export function updateMyNickname(nickname, { signal } = {}) {
   return request({ url: '/users/me/nickname', method: 'PATCH', data: { nickname }, signal })
 }
 
-/** PATCH /me/avatar — 프로필 사진 URL 변경 */
-export function updateMyAvatar(avatarUrl, { signal } = {}) {
-  return request({ url: '/me/avatar', method: 'PATCH', data: { avatar_url: avatarUrl }, signal })
+/** PATCH /me/avatar — 프로필 사진 파일 업로드 */
+export function updateMyAvatar(image, { signal } = {}) {
+  const data = new FormData()
+  data.append('image', image)
+  return request({ url: '/me/avatar', method: 'PATCH', data, signal })
 }
 
 /** PATCH /users/me/avatar — 기본 프로필 사진으로 복원 */
