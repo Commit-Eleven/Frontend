@@ -4,16 +4,20 @@ import { useEffect, useState } from 'react'
 import { beginGoogleLogin } from '../../api/auth.js'
 import { fetchRanking } from '../../api/learning.js'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
+import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
+import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import './RankingPage.css'
 
 const PAGE_SIZE = 20
 
 /** GET /ranking — 전체 경험치 랭킹 */
 export function RankingPage() {
+  const anonymousPreview = isAnonymousUiPreview()
   const [page, setPage] = useState(1)
-  const [state, setState] = useState({ loading: true, data: null, error: null })
+  const [state, setState] = useState({ loading: !anonymousPreview, data: null, error: null })
 
   useEffect(() => {
+    if (anonymousPreview) return undefined
     const controller = new AbortController()
     fetchRanking({ page, size: PAGE_SIZE }, { signal: controller.signal })
       .then((data) => setState({ loading: false, data, error: null }))
@@ -21,7 +25,7 @@ export function RankingPage() {
         if (error.name !== 'CanceledError' && error.name !== 'AbortError') setState({ loading: false, data: null, error })
       })
     return () => controller.abort()
-  }, [page])
+  }, [anonymousPreview, page])
 
   const goPage = (next) => {
     setState((current) => ({ ...current, loading: true }))
@@ -31,7 +35,7 @@ export function RankingPage() {
   const header = <DashboardPageHeader eyebrow="이번 시즌" title="랭킹" description="XP를 모아 다른 학습자들과 순위를 겨뤄 보세요." />
   const { loading, data, error } = state
 
-  if (error?.status === 401) {
+  if (error?.status === 401 && !anonymousPreview) {
     return (
       <section className="ranking-page">
         {header}
@@ -49,6 +53,7 @@ export function RankingPage() {
   return (
     <section className="ranking-page">
       {header}
+      <LocalPreviewNotice visible={anonymousPreview} />
       {data?.me && (
         <article className="ranking-me">
           <span>내 순위</span>
@@ -75,7 +80,7 @@ export function RankingPage() {
                 </li>
               ))}
             </ol>
-          ) : <p className="ranking-muted">아직 랭킹에 오른 학습자가 없어요.</p>}
+          ) : <p className="ranking-muted">{anonymousPreview ? '로그인하면 학습자 랭킹이 표시돼요.' : '아직 랭킹에 오른 학습자가 없어요.'}</p>}
         </LoadingTransition>
       </article>
 

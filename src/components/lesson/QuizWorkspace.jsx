@@ -90,6 +90,13 @@ function supportsQuestionType(type, problem) {
   return !('starter_code' in content) && !('runtime' in content) && !('testcases' in content);
 }
 
+function problemLanguage(problem) {
+  const explicit = problem?.language ?? problem?.languageCode ?? problem?.problemLanguage ?? problem?.tag ?? ''
+  if (explicit) return normalizeProblemLanguage(explicit)
+  const idHint = String(problem?.id ?? '').match(/^(javascript|js|python|py|java|html|html_css)(?=[\s:_-]|$)/i)?.[1]
+  return idHint ? normalizeProblemLanguage(idHint) : ''
+}
+
 export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, onComplete, onLogin }) {
   const [step, setStep] = useState(0);
   const [request, setRequest] = useState(0);
@@ -130,15 +137,14 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
   useEffect(() => {
     if (locked) return undefined;
     const controller = new AbortController();
-    setPlan(null);
-    setStep(0);
-    setLoaded({ status: 'loading', problem: null });
     fetchLessonProblems(lesson.id, { signal: controller.signal })
       .then(({ problems }) => {
         if (controller.signal.aborted) return;
-        const usable = problems.filter(
-          (item) => item.type !== 'code' && supportsQuestionType(item.type, item),
-        );
+        const usable = problems.filter((item) => {
+          const itemLanguage = problemLanguage(item)
+          return item.type !== 'code' && supportsQuestionType(item.type, item) &&
+            (!itemLanguage || itemLanguage === language.code)
+        });
         const saved = readQuizSave(languageCode, lesson.id);
         if (saved && saved.ids.length > 0) {
           const restored = saved.ids.map((id) => usable.find((item) => item.id === id));
@@ -173,7 +179,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
         setPlan([]);
       });
     return () => controller.abort();
-  }, [locked, lesson.id, request]);
+  }, [locked, lesson.id, request, languageCode]);
 
   useEffect(() => {
     if (locked || plan === null) return undefined;
@@ -203,9 +209,9 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
       })
       .then((nextProblem) => {
         if (!nextProblem || controller.signal.aborted) return;
-        const problemLanguage = normalizeProblemLanguage(nextProblem.language);
+        const fetchedLanguage = problemLanguage(nextProblem);
         if (
-          (problemLanguage && problemLanguage !== language.code) ||
+          (fetchedLanguage && fetchedLanguage !== language.code) ||
           !supportsQuestionType(type, nextProblem)
         ) {
           show(examplePracticeProblem(type, lesson, language.code), 'language-unavailable');
@@ -225,7 +231,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
         }
       });
     return () => controller.abort();
-  }, [locked, plan, step, type, lesson, request, language.code]);
+  }, [locked, plan, step, type, lesson, request, language.code, lessonMode]);
 
   const continueAfterCorrectAnswer = () => {
     if (step === totalSteps - 1) {
@@ -241,6 +247,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
   };
   const retry = () => {
     setPlan(null);
+    setStep(0);
     setLoaded({ status: 'loading', problem: null });
     clearLessonProblemCache(lesson.id);
     setRequest((value) => value + 1);
@@ -293,7 +300,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
       }
     } catch (caught) {
       setError(
-        caught.status === 401 ? '로그인이 만료되었습니다. 다시 로그인해 주세요.' : caught.message,
+        caught.status === 401 ? '로그인이 만료되었습니다. 다시 로그인해 주세요.' : caught.message || '채점하지 못했어요. 다시 시도해 주세요.',
       );
     } finally {
       setSubmitting(false);
@@ -334,7 +341,12 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
         </div>
       </header>
       <div className="practice-scroll">
-        <div className="practice-card">
+        <div className="practice-card" onKeyDown={(event) => {
+          if (event.key === 'Enter' && event.target.tagName === 'INPUT' && (type === 'blank' || type === 'short') && !feedback && canSubmit) {
+            event.preventDefault();
+            submit();
+          }
+        }}>
           <QuestionHeader
             step={String(step + 1).padStart(2, '0')}
             label={`${language.label} · ${names[type]} · 개념 확인`}
@@ -450,9 +462,9 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                   <button
                     type="button"
                     className="precheck-submit"
-                    onClick={continueAfterCorrectAnswer}
+                    onClick={feedback.correct ? continueAfterCorrectAnswer : () => setFeedback(null)}
                   >
-                    {step === totalSteps - 1 ? '코드 문제 풀기' : '다음 문제'}
+                    {!feedback.correct ? '다시 풀기' : step === totalSteps - 1 ? '코드 문제 풀기' : '다음 문제'}
                   </button>
                 ) : (
                   <button

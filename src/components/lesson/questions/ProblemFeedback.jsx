@@ -2,7 +2,7 @@ import './ProblemFeedback.css';
 
 function feedbackDetail(feedback) {
   if (feedback.correct) return feedback.explanation ? <p>{feedback.explanation}</p> : null;
-  return <p>오답 노트에서 다시 풀어볼 수 있어요.</p>;
+  return <>{feedback.answer != null && <p>정답: {Array.isArray(feedback.answer) ? feedback.answer.join(', ') : String(feedback.answer)}</p>}{feedback.explanation && <p>{feedback.explanation}</p>}<p>답을 고쳐 다시 풀어보세요.</p></>;
 }
 
 export function ProblemFeedback({ feedback }) {

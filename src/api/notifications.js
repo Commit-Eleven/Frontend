@@ -42,6 +42,12 @@ export function normalizeNotification(item = {}) {
     message = '새 친구 요청이 도착했어요.'
   } else if (type === 'friend_accepted') {
     message = '친구 요청이 수락됐어요.'
+  } else if (type === 'document_submitted') {
+    title = '문서 제출'; message = String(payload.message ?? '문서가 제출되었어요.')
+  } else if (type === 'document_reviewed') {
+    title = '문서 검토'; message = String(payload.message ?? '문서 검토가 완료되었어요.')
+  } else if (type === 'document_comment') {
+    title = '문서 댓글'; message = String(payload.message ?? '문서에 새 댓글이 달렸어요.')
   } else if (type === 'group_joined') {
     message = '새 멤버가 그룹에 참여했어요.'
   }

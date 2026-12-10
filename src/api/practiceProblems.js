@@ -15,7 +15,7 @@ export function problemTagForLanguage(language) {
 
 export function normalizeProblemLanguage(language) {
   const normalized = String(language ?? '').toLowerCase()
-  return normalized === 'js' ? 'javascript' : normalized
+  return ({ js: 'javascript', py: 'python', html_css: 'html' })[normalized] || normalized
 }
 
 export async function fetchProblemTags({ signal } = {}) {
@@ -72,7 +72,7 @@ export function practiceAnswerBody(type, problem, answer) {
     if (!Array.isArray(blanks) || !blanks.length) throw new Error('빈칸 정보가 없습니다.')
     const values = blanks.map(({ no }) => String(answer?.[no] ?? '').trim())
     if (values.some((value) => !value)) throw new Error('모든 빈칸을 채워 주세요.')
-    return { id, answer: values.join(',') }
+    return { id, answer: values }
   }
   const shortAnswer = String(answer ?? '').trim()
   if (!shortAnswer) throw new Error('답을 입력해 주세요.')
@@ -92,11 +92,11 @@ export async function submitPracticeAnswer(type, problem, answer, { signal } = {
     ? result.isAnswer
     : typeof result.result === 'boolean'
       ? result.result
-      : result.answer !== undefined ? false : null
+      : (result.answer !== undefined || result.answerText !== undefined) ? false : null
   if (correct === null) throw new Error('채점 결과를 확인할 수 없습니다.')
   return {
     correct,
-    answer: result.answer,
+    answer: result.answer ?? result.answerText,
     explanation: result.explanation ?? problem.content?.explanation ?? '',
     results: Array.isArray(result.results) ? result.results : [],
   }
@@ -107,12 +107,12 @@ const lessonProblemCache = new Map()
 
 export function fetchLessonProblems(lessonId, { signal } = {}) {
   if (!lessonId) return Promise.reject(new Error('레슨 ID가 없습니다.'))
+  if (signal?.aborted) return Promise.reject(new DOMException('요청이 취소되었습니다.', 'AbortError'))
   const cached = lessonProblemCache.get(lessonId)
   if (cached) return cached
   const request = apiRequest({
     url: `/lessons/${encodeURIComponent(lessonId)}/problems`,
     method: 'GET',
-    signal,
   })
     .then((payload) => {
       const data = payload?.data && typeof payload.data === 'object' ? payload.data : payload

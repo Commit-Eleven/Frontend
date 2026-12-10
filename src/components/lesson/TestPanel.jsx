@@ -20,6 +20,7 @@ export function TestPanel({ result, submitting, error, authRequired, onLogin, op
               <strong>{result.correct ? '통과' : '다시 확인해 주세요'}</strong>
               <span>{result.passed} / {result.total}개 기준 통과</span>
             </div>
+            {result.syntaxError && <p className="code-grade-message">{String(result.syntaxError)}</p>}
             {result.failed.length > 0 && <ul className="code-grade-failures">
               {result.failed.map((message, index) => <li key={index}>{message}</li>)}
             </ul>}

@@ -149,7 +149,8 @@
     opacity 0.14s ease;
 }
 .practice-parsons-block:hover,
-.practice-parsons-block:focus-visible {
+.practice-parsons-block:focus-visible,
+.practice-parsons-block[aria-pressed='true'] {
   border-color: var(--primary);
   background: var(--primary-soft);
   color: var(--primary-strong);
@@ -171,3 +172,6 @@
     padding: 12px;
   }
 }
+
+.practice-parsons-slots.is-inline .practice-parsons-slot { max-width: 100%; white-space: normal; }
+.practice-parsons-slots.is-inline .practice-parsons-slot code { white-space: pre-wrap; overflow-wrap: anywhere; }

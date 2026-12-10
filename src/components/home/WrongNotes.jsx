@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from '../../api/client.js';
 import { fetchServerWrongNotes } from '../../api/learning.js';
 import { readWrongNotes, wrongNotesChangeEvent } from '../../lib/wrongNotes.js';
+import { languageContentFor } from '../../data/curricula.js';
+import { normalizeProblemLanguage } from '../../api/practiceProblems.js';
+import { isAnonymousUiPreview } from '../../lib/uiPreview.js';
+import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx';
 import { WrongNotesPractice } from './WrongNotesPractice.jsx';
 import './WrongNotes.css';
 
@@ -35,6 +39,7 @@ function useWrongNotes() {
   }, []);
   const [serverNotes, setServerNotes] = useState([]);
   useEffect(() => {
+    if (isAnonymousUiPreview()) return undefined;
     const controller = new AbortController();
     fetchServerWrongNotes({ signal: controller.signal }).then(setServerNotes).catch(() => {});
     return () => controller.abort();
@@ -46,8 +51,14 @@ function useWrongNotes() {
 
 export function WrongNotes({ language, onOpen }) {
   const allNotes = useWrongNotes();
+  const lessonContent = languageContentFor(language.code);
   const languageNotes = allNotes
-    .filter((note) => !note.language || note.language === language.code)
+    .filter((note) => {
+      const problemLanguage = normalizeProblemLanguage(
+        note.problem?.language ?? note.problem?.languageCode ?? note.problem?.tag ?? '',
+      );
+      return note.language === language.code && (!problemLanguage || problemLanguage === language.code);
+    })
     .sort((first, second) => new Date(second.lastWrongAt) - new Date(first.lastWrongAt));
   const [filter, setFilter] = useState('unresolved');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -112,6 +123,7 @@ export function WrongNotes({ language, onOpen }) {
       <div className="wrong-notes-intro">
         <h2>오답 노트</h2>
       </div>
+      <LocalPreviewNotice visible={isAnonymousUiPreview()} />
 
       <div className="wrong-notes-feature">
         <div className="wrong-notes-feature-copy">
@@ -195,7 +207,7 @@ export function WrongNotes({ language, onOpen }) {
               >
                 <div className="wrong-note-card-meta">
                   <span className="wrong-note-type">{typeLabels[note.type] || '문제'}</span>
-                  <span>{note.lessonTitle || language.label}</span>
+                  <span>{lessonContent[note.lessonId]?.title || note.lessonTitle || language.label}</span>
                   <span aria-hidden="true">·</span>
                   <span>{formatDate(note.lastWrongAt)}</span>
                 </div>

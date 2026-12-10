@@ -74,3 +74,6 @@
   font-size: 20px;
   font-weight: 700;
 }
+
+.precheck-option { text-align: left; }
+.precheck-option code { white-space: pre-wrap; overflow-wrap: anywhere; }
