@@ -7,7 +7,7 @@
 .onboarding-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .onboarding-options.is-levels { grid-template-columns: 1fr; }
 .onboarding-options label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 14px; }
-.onboarding-options label:hover { background: var(--primary-wash); }
+.onboarding-options label:hover { background: var(--hover-surface); }
 .onboarding-options label.is-selected { border-color: var(--primary); background: var(--primary-soft); }
 .onboarding-options label:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
 .onboarding-options input { position: absolute; opacity: 0; pointer-events: none; }

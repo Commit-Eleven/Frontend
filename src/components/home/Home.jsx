@@ -1,3 +1,5 @@
+import { SlidingTabs } from '../common/SlidingTabs.jsx';
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDashboardSummary } from '../../hooks/useDashboardSummary.js';
 import { Stats } from '../common/Stats.jsx';
@@ -13,6 +15,7 @@ import { HelpPage } from '../dashboard/HelpPage.jsx';
 import { NotificationsPage } from '../dashboard/NotificationsPage.jsx';
 import { RankingPage } from '../dashboard/RankingPage.jsx';
 import { Groups } from '../groups/Groups.jsx';
+import { pathForHomeItem } from '../../app/routes.js';
 import './Home.css';
 
 export function Home(props) {
@@ -22,6 +25,8 @@ export function Home(props) {
   const transitionTimer = useRef(null);
   const navigate = useCallback((label) => {
     window.clearTimeout(transitionTimer.current);
+    const nextPath = pathForHomeItem(label, language.code);
+    if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
     if (label === activeItem || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTransitionStage('idle');
       onActiveItemChange(label);
@@ -36,7 +41,7 @@ export function Home(props) {
       setTransitionStage('entering');
       transitionTimer.current = window.setTimeout(() => setTransitionStage('idle'), 200);
     }, 100);
-  }, [activeItem, onActiveItemChange, onSelect]);
+  }, [activeItem, language.code, onActiveItemChange, onSelect]);
 
   useEffect(() => {
     transitionTimer.current = window.setTimeout(() => setTransitionStage('idle'), 200);
@@ -46,7 +51,7 @@ export function Home(props) {
   return (
     <div className={'home-layout' + (activeItem === '그룹' ? ' groups-page' : '')}>
       <Sidebar activeItem={activeItem} onNavigate={navigate} onLogout={onLogout} homePath={`/journeys/${language.code}/fundamentals`} />
-      <HomeContent key={language.code} {...props} onNavigate={navigate} transitionStage={transitionStage} />
+      <HomeContent key={activeItem === '학습' ? language.code : 'dashboard'} {...props} onNavigate={navigate} transitionStage={transitionStage} />
       <RightRail onNavigate={navigate} summary={summary} journey={props.journey} completed={props.completed} active={props.active} onSyllabus={props.onSyllabus} />
       <div className="mobile-stats">
         <Stats compact streakDays={summary.home?.stats.streakDays ?? 0} />
@@ -75,6 +80,8 @@ function HomeContent({
   const { chapterData } = journey;
   const centerRef = useRef(null);
   const activeRef = useRef(null);
+  const sectionScrollTimer = useRef(null);
+  const pendingSection = useRef(null);
   const [visibleChapter, setVisibleChapter] = useState(0);
   // 등급을 낮추면 이전에 보던 챕터가 새 목록에 없을 수 있습니다.
   const currentChapterIndex = chapterData[visibleChapter]
@@ -121,8 +128,14 @@ function HomeContent({
     if (!jumpTo || activeItem !== '학습') return;
     const target = document.getElementById('chapter-' + jumpTo.chapter);
     if (!target || !centerRef.current) return;
+    pendingSection.current = jumpTo.chapter;
+    window.clearTimeout(sectionScrollTimer.current);
     centerRef.current.scrollTo({ top: target.offsetTop - 150, behavior: 'smooth' });
     setVisibleChapter(jumpTo.chapter);
+    sectionScrollTimer.current = window.setTimeout(() => {
+      setVisibleChapter(jumpTo.chapter);
+      pendingSection.current = null;
+    }, 700);
   }, [activeItem, jumpTo]);
   const sectionTabs = chapterData
     .map((chapter, index) => ({ section: chapter.section ?? 1, title: chapter.sectionTitle, index, start: chapter.sectionStart }))
@@ -130,11 +143,18 @@ function HomeContent({
   const goToChapter = (index) => {
     const target = document.getElementById('chapter-' + index);
     if (!target || !centerRef.current) return;
+    pendingSection.current = index;
+    window.clearTimeout(sectionScrollTimer.current);
     centerRef.current.scrollTo({ top: target.offsetTop - 150, behavior: 'smooth' });
     setVisibleChapter(index);
+    sectionScrollTimer.current = window.setTimeout(() => {
+      setVisibleChapter(index);
+      pendingSection.current = null;
+    }, 700);
   };
   const handleScroll = () => {
     if (!centerRef.current) return;
+    if (pendingSection.current !== null) return;
     const rect = centerRef.current.getBoundingClientRect();
     let found = 0;
     chapterData.forEach((_, index) => {
@@ -143,6 +163,7 @@ function HomeContent({
     });
     setVisibleChapter(found);
   };
+  useEffect(() => () => window.clearTimeout(sectionScrollTimer.current), []);
   return (
     <main className="center-pane" ref={centerRef} onScroll={activeItem === '학습' ? handleScroll : undefined}>
       <div
@@ -160,7 +181,7 @@ function HomeContent({
         ) : activeItem === '설정' ? (
           <SettingsPage language={language} onNavigate={onNavigate} onLogout={onLogout} />
         ) : activeItem === '도움말' ? (
-          <HelpPage onNavigate={onNavigate} />
+          <HelpPage />
         ) : activeItem === '랭킹' ? (
           <RankingPage />
         ) : activeItem === '알림' ? (
@@ -169,24 +190,21 @@ function HomeContent({
           <>
             <div className="floating-course-card">
               <div>
-                <button className="course-link" onClick={onSyllabus}>
+                <button className="course-link" onClick={() => onSyllabus(currentChapterIndex)}>
                   강의 계획
                 </button>
                 <span className="course-breadcrumb">
-                  › 섹션 {currentSection} · 챕터 {currentChapter?.sectionChapter ?? currentChapterIndex + 1}
+                  <MaterialIcon name="chevron_right" size={14} /> 섹션 {currentSection} · 챕터 {currentChapter?.sectionChapter ?? currentChapterIndex + 1}
                 </span>
                 <h1>{currentChapter?.title ?? journey.title}</h1>
               </div>
               <button type="button" className="course-search" onClick={onSearch} aria-label="강의 검색">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
-                  <circle cx="10.5" cy="10.5" r="6.5" />
-                  <path d="m15.5 15.5 5 5" />
-                </svg>
+                <MaterialIcon name="search" size={18} />
                 <kbd>⌘K</kbd>
               </button>
             </div>
             {sectionTabs.length > 1 && (
-              <div className="section-tabs" role="tablist" aria-label="섹션 이동">
+              <SlidingTabs className="section-tabs" label="섹션 이동" selected={currentSection}>
                 {sectionTabs.map((tab) => (
                   <button
                     type="button"
@@ -199,7 +217,7 @@ function HomeContent({
                     섹션 {tab.section} · {tab.title}
                   </button>
                 ))}
-              </div>
+              </SlidingTabs>
             )}
             {chapterData.map((chapter, index) => (
               <MapChapter

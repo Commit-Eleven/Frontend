@@ -94,7 +94,7 @@
 }
 .quiz-options button:hover {
   border-color: var(--primary);
-  background: var(--primary-wash);
+  background: var(--hover-surface);
 }
 .quiz-options button.chosen {
   border-color: var(--primary);
@@ -188,21 +188,6 @@
   border-bottom: 1px solid #e7e7e7;
   flex: none;
 }
-.practice-back {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fff;
-  color: #555;
-  font-size: 21px;
-}
-.practice-back:hover {
-  background: #f4f4f4;
-}
 .practice-heading {
   display: flex;
   align-items: baseline;
@@ -212,10 +197,8 @@
   font-size: 16px;
 }
 .practice-progress-track {
-  flex: 1 1 280px;
-  min-width: 96px;
+  width: 100%;
   height: 30px;
-  margin-left: 8px;
   padding: 1px;
   overflow: hidden;
   border: 1px solid #dedede;
@@ -317,10 +300,7 @@
     padding: 0 16px;
   }
   .practice-progress-track {
-    flex-basis: 100px;
-    min-width: 64px;
     height: 24px;
-    margin-left: 0;
   }
   .practice-scroll {
     padding: 24px 20px 40px;
@@ -329,3 +309,5 @@
     font-size: 16px;
   }
 }
+
+.practice-description { white-space: pre-wrap; overflow-wrap: anywhere; }

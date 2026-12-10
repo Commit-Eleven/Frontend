@@ -1,0 +1,10 @@
+.local-preview-notice {
+  margin: -5px 0 18px;
+  padding: 10px 13px;
+  border: 1px solid #c8eee5;
+  border-radius: 10px;
+  background: #f0fcf8;
+  color: #267a68;
+  font-size: 13px;
+  line-height: 1.5;
+}

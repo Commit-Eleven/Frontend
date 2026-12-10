@@ -65,13 +65,13 @@
   padding: 11px;
   text-align: left;
 }
-.syllabus-list button:hover {
-  background: var(--primary-wash);
+.syllabus-list button:hover:not([aria-current]) {
+  background: var(--hover-surface);
 }
-.syllabus-list button > span:last-child {
+.syllabus-list button[aria-current] { background: var(--primary-wash); }
+.syllabus-list button > .material-symbol {
   margin-left: auto;
   color: #aaa;
-  font-size: 22px;
 }
 .syllabus-list b,
 .syllabus-list small {

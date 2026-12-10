@@ -88,13 +88,8 @@
   justify-content: center;
   gap: 6px;
 }
-.course-search svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
 .course-search:hover {
-  background: var(--primary-wash);
+  background: var(--hover-surface);
   border-color: var(--primary);
 }
 .course-search kbd {
@@ -198,7 +193,8 @@
 }
 
 .section-tabs {
-  position: relative;
+  --tab-indicator-radius: 999px;
+  --tab-indicator-background: var(--primary-soft);
   z-index: 16;
   display: flex;
   gap: 8px;
@@ -206,8 +202,8 @@
   margin: -48px 0 28px;
 }
 .section-tabs button {
-  border: 1px solid #e7e7e7;
-  background: #fff;
+  border: 0;
+  background: transparent;
   color: #777;
   border-radius: 999px;
   padding: 6px 12px;
@@ -216,7 +212,5 @@
   cursor: pointer;
 }
 .section-tabs button.is-active {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: #fff;
+  color: var(--primary-strong);
 }

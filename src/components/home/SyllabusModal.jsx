@@ -1,7 +1,8 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { ModalBackdrop } from '../common/ModalBackdrop.jsx';
 import './SyllabusModal.css';
 
-export function SyllabusModal({ journey, onClose, onJump, completedCount }) {
+export function SyllabusModal({ journey, onClose, onJump, completedCount, currentChapter }) {
   const { chapterData } = journey;
 
   return (
@@ -20,7 +21,7 @@ export function SyllabusModal({ journey, onClose, onJump, completedCount }) {
             <p>각 단계를 따라가며 핵심 개념을 배우고 직접 코드를 작성해 보세요.</p>
           </div>
           <button onClick={onClose} aria-label="닫기">
-            ×
+            <MaterialIcon name="close" />
           </button>
         </div>
         <div className="syllabus-progress">
@@ -37,7 +38,7 @@ export function SyllabusModal({ journey, onClose, onJump, completedCount }) {
         </div>
         <div className="syllabus-list">
           {chapterData.map((chapter, index) => (
-            <button key={chapter.title + index} onClick={() => onJump(index)}>
+            <button key={chapter.title + index} aria-current={index === currentChapter ? 'step' : undefined} onClick={() => onJump(index)}>
               <span className="syllabus-number">{index + 1}</span>
               <span>
                 <b>{chapter.title}</b>
@@ -46,7 +47,7 @@ export function SyllabusModal({ journey, onClose, onJump, completedCount }) {
                   {chapter.rows.length}개 레슨
                 </small>
               </span>
-              <span>›</span>
+              <MaterialIcon name="chevron_right" size={20} />
             </button>
           ))}
         </div>

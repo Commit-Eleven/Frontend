@@ -1,3 +1,5 @@
+import { SlidingTabs } from '../common/SlidingTabs.jsx';
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -10,6 +12,9 @@ import {
   sendFriendRequest,
 } from '../../api/community.js'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
+import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
+import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
+import { useToast } from '../common/ToastContext.js'
 import './FriendsPage.css'
 
 function initialFor(name = '') {
@@ -26,7 +31,7 @@ function PersonIdentity({ user }) {
       <PersonAvatar name={user.nickname} />
       <div className="community-person-copy">
         <strong>{user.nickname || '코드 학습자'}</strong>
-        <span>#{user.tag || '----'} · {(user.totalExp ?? 0).toLocaleString()} XP</span>
+        <span>#{user.tag || '----'}</span>
       </div>
     </div>
   )
@@ -35,7 +40,6 @@ function PersonIdentity({ user }) {
 function EmptyFriends({ title, description }) {
   return (
     <div className="community-empty">
-      <span className="community-empty-mark" aria-hidden="true">＋</span>
       <h3>{title}</h3>
       <p>{description}</p>
     </div>
@@ -43,8 +47,10 @@ function EmptyFriends({ title, description }) {
 }
 
 export function FriendsPage() {
+  const anonymousPreview = isAnonymousUiPreview()
+  const notify = useToast()
   const [friends, setFriends] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!anonymousPreview)
   const [loadError, setLoadError] = useState(null)
   const [activeTab, setActiveTab] = useState('friends')
   const [query, setQuery] = useState('')
@@ -54,17 +60,18 @@ export function FriendsPage() {
   const [requestedIds, setRequestedIds] = useState(() => new Set())
   const [actionId, setActionId] = useState(null)
   const [confirmRemove, setConfirmRemove] = useState(null)
-  const [notice, setNotice] = useState('')
   const [removeError, setRemoveError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
   const reloadFriends = () => {
+    if (anonymousPreview) return
     setLoading(true)
     setLoadError(null)
     setReloadKey((key) => key + 1)
   }
 
   useEffect(() => {
+    if (anonymousPreview) return undefined
     const controller = new AbortController()
     fetchFriends({ signal: controller.signal })
       .then(setFriends)
@@ -76,11 +83,12 @@ export function FriendsPage() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [reloadKey])
+  }, [anonymousPreview, reloadKey])
 
   useEffect(() => {
     const term = query.trim()
     if (term.length < 2) return undefined
+    if (anonymousPreview) return undefined
 
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
@@ -101,7 +109,7 @@ export function FriendsPage() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [query])
+  }, [anonymousPreview, query])
 
   const accepted = useMemo(() => friends.filter((item) => item.status === 'accepted'), [friends])
   const incoming = useMemo(
@@ -116,11 +124,10 @@ export function FriendsPage() {
 
   const handleSendRequest = async (user) => {
     setActionId(user.id)
-    setNotice('')
     try {
       await sendFriendRequest(user.id)
       setRequestedIds((current) => new Set([...current, user.id]))
-      setNotice(user.nickname + ' 님에게 친구 요청을 보냈어요.')
+      notify(user.nickname + ' 님에게 친구 요청을 보냈어요.')
       reloadFriends()
     } catch (error) {
       setSearchError(error.status === 401 ? '로그인하면 친구 요청을 보낼 수 있어요.' : error.message)
@@ -131,13 +138,12 @@ export function FriendsPage() {
 
   const handleAccept = async (item) => {
     setActionId(item.friendshipId)
-    setNotice('')
     try {
       await acceptFriendRequest(item.friendshipId)
-      setNotice(item.user.nickname + ' 님과 친구가 되었어요.')
+      notify(item.user.nickname + ' 님과 친구가 되었어요.')
       reloadFriends()
     } catch (error) {
-      setLoadError(error)
+      setNotice(error.message || '친구 요청을 수락하지 못했어요. 다시 시도해 주세요.')
     } finally {
       setActionId(null)
     }
@@ -147,7 +153,6 @@ export function FriendsPage() {
     if (confirmRemove !== item.friendshipId) {
       setConfirmRemove(item.friendshipId)
       setRemoveError('')
-      setNotice('')
       return
     }
     setActionId(item.friendshipId)
@@ -161,7 +166,7 @@ export function FriendsPage() {
         return next
       })
       setConfirmRemove(null)
-      setNotice(item.status === 'accepted' ? item.user.nickname + ' 님을 친구 목록에서 삭제했습니다.' : '친구 요청을 정리했어요.')
+      notify(item.status === 'accepted' ? item.user.nickname + ' 님을 친구 목록에서 삭제했습니다.' : '친구 요청을 정리했어요.')
     } catch (error) {
       setRemoveError(error.status === 401 ? '로그인이 만료되었습니다. 다시 로그인해 주세요.' : '삭제하지 못했습니다. 다시 시도해 주세요.')
     } finally {
@@ -176,19 +181,14 @@ export function FriendsPage() {
         title="친구"
         description="친구를 찾고, 서로의 학습 기록을 응원해 보세요."
       />
+      <LocalPreviewNotice visible={anonymousPreview} />
 
       <div className="friends-search-card">
-        <div className="friends-section-title">
-          <div>
-            <h2>친구 찾기</h2>
-            <p>닉네임을 두 글자 이상 입력해 검색하세요.</p>
-          </div>
-          <span className="friends-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" /></svg></span>
-        </div>
-        <label className="friends-search-field">
-          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" /></svg></span>
+        <div className="search-field">
+          <MaterialIcon name="search" size={20} />
           <input
             type="search"
+            maxLength={35}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
@@ -204,15 +204,16 @@ export function FriendsPage() {
             setSearchResults([])
             setSearchError('')
             setSearching(false)
-          }} aria-label="검색어 지우기">×</button>}
-        </label>
-        {searchError && (
+          }} aria-label="검색어 지우기"><MaterialIcon name="close" size={18} /></button>}
+        </div>
+        {anonymousPreview && query.trim().length >= 2 ? (
+          <div className="friends-inline-error" role="status">친구 검색은 로그인 후 사용할 수 있어요.</div>
+        ) : searchError && (
           <div className="friends-inline-error" role="status">
             <span>{searchError}</span>
             {searchError.includes('로그인') && <button type="button" onClick={() => beginGoogleLogin()}>Google로 로그인</button>}
           </div>
         )}
-        {notice && <p className="friends-notice" role="status">{notice}</p>}
         {query.trim().length >= 2 && (
           <div className="friends-search-results" aria-live="polite">
             {searching ? <p className="friends-result-message">찾는 중…</p> : null}
@@ -242,12 +243,9 @@ export function FriendsPage() {
 
       <div className="friends-list-section">
         <div className="friends-list-heading">
-          <h2>내 네트워크</h2>
-          <button type="button" className="friends-refresh" onClick={reloadFriends} disabled={loading || actionId !== null}>
-            새로고침
-          </button>
+          <h2>내 친구</h2>
         </div>
-        <div className="friends-tabs" role="tablist" aria-label="친구 목록">
+        <SlidingTabs appearance="segmented" className="friends-tabs" label="친구 목록" selected={activeTab}>
           <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => { setActiveTab('friends'); setConfirmRemove(null); setRemoveError('') }}>
             친구 <span>{accepted.length}</span>
           </button>
@@ -257,7 +255,7 @@ export function FriendsPage() {
           <button type="button" role="tab" aria-selected={activeTab === 'outgoing'} className={activeTab === 'outgoing' ? 'is-active' : ''} onClick={() => { setActiveTab('outgoing'); setConfirmRemove(null); setRemoveError('') }}>
             보낸 요청 <span>{outgoing.length}</span>
           </button>
-        </div>
+        </SlidingTabs>
 
         {removeError && <p className="friends-remove-error" role="alert">{removeError}</p>}
         {loadError?.status === 401 ? (
@@ -314,8 +312,8 @@ export function FriendsPage() {
           </div>
         ) : (
           <EmptyFriends
-            title={activeTab === 'friends' ? '아직 친구가 없어요' : activeTab === 'incoming' ? '받은 요청이 없어요' : '보낸 요청이 없어요'}
-            description={activeTab === 'friends' ? '위 검색창에서 친구를 찾아 함께 학습을 시작해 보세요.' : '새로운 친구 요청이 오면 여기에서 확인할 수 있어요.'}
+            title={anonymousPreview ? '로그인 후 친구 목록이 표시돼요' : activeTab === 'friends' ? '아직 친구가 없어요' : activeTab === 'incoming' ? '받은 요청이 없어요' : '보낸 요청이 없어요'}
+            description={anonymousPreview ? '로컬 미리보기에서는 계정에 저장된 친구 데이터를 불러오지 않아요.' : activeTab === 'friends' ? '위 검색창에서 친구를 찾아 함께 학습을 시작해 보세요.' : '새로운 친구 요청이 오면 여기에서 확인할 수 있어요.'}
           />
         )}
           </LoadingTransition>

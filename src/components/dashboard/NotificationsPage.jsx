@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { SlidingTabs } from '../common/SlidingTabs.jsx';
+import { useEffect, useRef, useState } from 'react'
 import { beginGoogleLogin } from '../../api/auth.js'
 import {
   NOTIFICATION_TYPES,
@@ -11,34 +12,44 @@ import {
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
+import { useToast } from '../common/ToastContext.js'
+import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import './NotificationsPage.css'
 
 const PAGE_SIZE = 20
+const pendingNotices = { loading: true, items: [], total: 0, error: null }
 const isAbort = (error) => error?.name === 'CanceledError' || error?.name === 'AbortError'
 
-export function NotificationSettings() {
+export function NotificationSettings({ loggedIn }) {
+  const notify = useToast()
   const [settings, setSettings] = useState(null)
   const [error, setError] = useState('')
   const [savingType, setSavingType] = useState('')
 
   useEffect(() => {
+    if (!loggedIn) return undefined
     const controller = new AbortController()
     fetchNotificationSettings({ signal: controller.signal })
-      .then(setSettings)
-      .catch((err) => { if (!isAbort(err)) setError(err.message) })
+      .then((value) => { if (!controller.signal.aborted) setSettings(value) })
+      .catch((err) => {
+        if (!controller.signal.aborted && !isAbort(err)) {
+          setError(err.status === 401 ? '다시 로그인해 주세요.' : '알림 설정을 불러오지 못했어요.')
+        }
+      })
     return () => controller.abort()
-  }, [])
+  }, [loggedIn])
 
   async function toggle(type) {
     if (!settings || savingType) return
     const enabled = !settings[type]
-    setSavingType(type); setError('')
+    setSavingType(type)
     setSettings((current) => ({ ...current, [type]: enabled }))
     try {
       await updateNotificationSettings([{ type, enabled }])
+      notify('알림 설정을 저장했어요.')
     } catch (err) {
       setSettings((current) => ({ ...current, [type]: !enabled }))
-      setError(err.message || '알림 설정을 저장하지 못했어요.')
+      notify(err.message || '알림 설정을 저장하지 못했어요.', { tone: 'error' })
     } finally {
       setSavingType('')
     }
@@ -47,10 +58,10 @@ export function NotificationSettings() {
   return (
     <article className="notice-card">
       <h2>알림 설정</h2>
-      <p className="notice-muted">받고 싶은 알림만 켜 두세요.</p>
-      {error && <p className="notice-error" role="alert">{error}</p>}
-      <LoadingTransition loading={!settings && !error} skeleton={<LoadingSkeleton variant="settings" label="알림 설정을 불러오는 중" />}>
-      {settings && (
+      <p className="notice-muted">{loggedIn ? '받고 싶은 알림만 켜 두세요.' : '로그인하면 알림 설정을 변경할 수 있어요.'}</p>
+      {loggedIn && error && <p className="notice-error" role="status">{error}</p>}
+      <LoadingTransition loading={loggedIn && !settings && !error} skeleton={<LoadingSkeleton variant="settings" label="알림 설정을 불러오는 중" />}>
+      {loggedIn && settings && (
         <ul className="notice-settings">
           {NOTIFICATION_TYPES.map(({ type, label, description }) => (
             <li key={type}>
@@ -61,7 +72,7 @@ export function NotificationSettings() {
                 aria-checked={settings[type]}
                 aria-label={label + ' 알림'}
                 className={'notice-switch' + (settings[type] ? ' is-on' : '')}
-                disabled={savingType === type}
+                disabled={Boolean(savingType)}
                 onClick={() => toggle(type)}
               />
             </li>
@@ -85,25 +96,42 @@ const notificationTargets = {
 export function NotificationsPage({ onNavigate }) {
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [page, setPage] = useState(1)
-  const [state, setState] = useState({ loading: true, items: [], total: 0, error: null })
+  const [reloadKey, setReloadKey] = useState(0)
+  const [state, setState] = useState(pendingNotices)
+  const [hasLoaded, setHasLoaded] = useState(false)
+  const results = useRef(new Map())
+  const preview = isAnonymousUiPreview()
+  const loading = state.loading
 
   useEffect(() => {
+    if (preview || !loading) return undefined
     const controller = new AbortController()
     fetchNotifications({ page, limit: PAGE_SIZE, unreadOnly }, { signal: controller.signal })
-      .then((data) => setState((current) => ({
-        loading: false,
-        items: page === 1 ? data.items : [...current.items, ...data.items.filter((item) => !current.items.some((old) => old.id === item.id))],
-        total: data.total,
-        error: null,
-      })))
-      .catch((error) => { if (!isAbort(error)) setState({ loading: false, items: [], total: 0, error }) })
+      .then((data) => {
+        if (controller.signal.aborted) return
+        const previous = results.current.get(unreadOnly)?.state.items ?? []
+        const items = page === 1 ? data.items : [...previous, ...data.items.filter((item) => !previous.some((old) => old.id === item.id))]
+        const nextState = { loading: false, items, total: data.total, error: null }
+        results.current.set(unreadOnly, { page, state: nextState })
+        setHasLoaded(true)
+        setState(nextState)
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted && !isAbort(error)) setState((current) => ({ ...current, loading: false, error }))
+      })
     return () => controller.abort()
-  }, [page, unreadOnly])
+  }, [page, unreadOnly, reloadKey, loading, preview])
+
+  function retry() {
+    setState((current) => ({ ...current, loading: true, error: null }))
+    setReloadKey((key) => key + 1)
+  }
 
   function changeFilter(next) {
     if (next === unreadOnly) return
-    setState({ loading: true, items: [], total: 0, error: null })
-    setPage(1)
+    const cached = results.current.get(next)
+    setState(cached?.state ?? pendingNotices)
+    setPage(cached?.page ?? 1)
     setUnreadOnly(next)
   }
 
@@ -118,7 +146,16 @@ export function NotificationsPage({ onNavigate }) {
       if (target) onNavigate?.(target)
       return
     }
-    setState((current) => ({ ...current, items: current.items.map((row) => (row.id === item.id ? { ...row, isRead: true } : row)) }))
+    const markRead = (row) => row.id === item.id ? { ...row, isRead: true } : row
+    const updateItems = (current, onlyUnread) => ({
+      ...current,
+      items: onlyUnread ? current.items.filter((row) => row.id !== item.id) : current.items.map(markRead),
+      total: onlyUnread ? Math.max(0, current.total - 1) : current.total,
+    })
+    for (const [filter, result] of results.current) {
+      results.current.set(filter, { ...result, state: updateItems(result.state, filter) })
+    }
+    setState((current) => updateItems(current, unreadOnly))
     const marking = markNotificationRead(item.id).catch(() => {
       // 읽음 처리 API가 아직 서버에 없어도 화면에서는 읽은 것으로 보여줍니다.
     })
@@ -127,9 +164,10 @@ export function NotificationsPage({ onNavigate }) {
   }
 
   const header = <DashboardPageHeader eyebrow="소식" title="알림" description="친구, 팀, 서비스 소식을 한곳에서 확인해요." />
-  const { loading, items, total, error } = state
+  const { items, total, error } = state
+  const initialLoading = loading && !items.length && !hasLoaded
 
-  if (error?.status === 401) {
+  if (preview || error?.status === 401) {
     return (
       <section className="notice-page">
         {header}
@@ -145,17 +183,17 @@ export function NotificationsPage({ onNavigate }) {
   return (
     <section className="notice-page">
       {header}
-      <div className="notice-tabs" role="tablist" aria-label="알림 보기">
+      <SlidingTabs appearance="segmented" className="notice-tabs" label="알림 보기" selected={unreadOnly}>
         <button type="button" role="tab" aria-selected={!unreadOnly} className={!unreadOnly ? 'is-active' : ''} onClick={() => changeFilter(false)}>전체</button>
         <button type="button" role="tab" aria-selected={unreadOnly} className={unreadOnly ? 'is-active' : ''} onClick={() => changeFilter(true)}>안 읽은 알림</button>
-      </div>
+      </SlidingTabs>
 
       <article className="notice-card">
-        <LoadingTransition loading={loading && !items.length} skeleton={<LoadingSkeleton variant="notifications" label="알림을 불러오는 중" />}>
-          {error ? (
+        <LoadingTransition loading={initialLoading} skeleton={<LoadingSkeleton variant="notifications" label="알림을 불러오는 중" />}>
+          {loading && !items.length ? <p className="notice-muted" role="status">알림을 불러오는 중…</p> : error && !items.length ? (
             <p className="notice-error" role="alert">
               알림을 불러오지 못했어요. {error.message}
-              <button type="button" className="notice-text-button" onClick={() => changeFilter(unreadOnly)}>다시 시도</button>
+              <button type="button" className="notice-text-button" onClick={retry}>다시 시도</button>
             </p>
           ) : items.length ? (
             <ul className="notice-list">
@@ -174,6 +212,7 @@ export function NotificationsPage({ onNavigate }) {
             </ul>
           ) : <p className="notice-muted">{unreadOnly ? '안 읽은 알림이 없어요.' : '아직 받은 알림이 없어요.'}</p>}
         </LoadingTransition>
+        {error && items.length > 0 && <p className="notice-error" role="alert">알림을 더 불러오지 못했어요. <button type="button" className="notice-text-button" onClick={retry}>다시 시도</button></p>}
         {!error && items.length < total && (
           <button type="button" className="notice-more" disabled={loading} onClick={loadMore}>{loading ? '불러오는 중…' : '더 보기'}</button>
         )}

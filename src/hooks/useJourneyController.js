@@ -141,6 +141,7 @@ export function useJourneyController(language) {
     setSelectedId(active);
     setJumpTo(null);
     window.history.pushState({}, '', journeyPath(language));
+    window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
   const completeLesson = async (id, options) => {

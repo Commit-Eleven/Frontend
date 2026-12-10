@@ -3,30 +3,8 @@
   background: #fff;
   overflow: hidden;
 }
-.lesson-topbar {
-  height: 49px;
-  border-bottom: 2px solid #e5e5e5;
-  display: flex;
-  align-items: center;
-}
-.lesson-close {
-  height: 48px;
-  width: 49px;
-  border: 0;
-  border-right: 1px solid #e5e5e5;
-  background: #fff;
-  font-size: 27px;
-  color: #6b6b77;
-  font-weight: 300;
-}
-.lesson-close:hover {
-  color: var(--primary-strong);
-  background: var(--primary-wash);
-}
-.lesson-topbar > strong {
-  font-size: 22px;
-  margin-left: 16px;
-}
+.lesson-topbar { border-bottom: 1px solid #e5e5e5; }
+.lesson-header-progress { flex: 1; max-width: 480px; min-width: 0; }
 .lesson-body {
   display: grid;
   grid-template-columns:
@@ -34,7 +12,7 @@
     10px
     minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  height: calc(100vh - 49px);
+  height: calc(100vh - var(--study-header-height));
   min-height: 0;
   overflow: hidden;
 }
@@ -113,7 +91,7 @@
   border: 1px solid var(--primary-border);
 }
 .success-card .success-secondary:hover {
-  background: var(--primary-wash);
+  background: var(--hover-surface);
 }
 .success-card > small { display: block; color: #777; font-size: 12px; }
 .success-card .code-completion-error { color: #a63225; font-size: 13px; }
@@ -141,8 +119,5 @@
   .lesson-workspace {
     flex: 1;
     min-height: 0;
-  }
-  .lesson-topbar > strong {
-    font-size: 17px;
   }
 }

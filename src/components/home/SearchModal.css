@@ -5,6 +5,8 @@
   border-radius: 13px;
   box-shadow: 0 14px 40px #0003;
   overflow: hidden;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
 }
 .search-input-row {
   height: 58px;
@@ -14,7 +16,7 @@
   padding: 0 18px;
   border-bottom: 1px solid #e8e8e8;
 }
-.search-input-row span {
+.search-input-row > .material-symbol {
   font-size: 25px;
   color: #888;
 }
@@ -51,7 +53,7 @@
   text-align: left;
 }
 .search-results button:hover {
-  background: var(--primary-wash);
+  background: var(--hover-surface);
   color: var(--primary-strong);
 }
 .search-results small {

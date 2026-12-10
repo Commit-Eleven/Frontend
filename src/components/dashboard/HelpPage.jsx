@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
 import './HelpPage.css'
 
@@ -26,7 +27,7 @@ const helpTopics = [
   },
 ]
 
-export function HelpPage({ onNavigate }) {
+export function HelpPage() {
   return (
     <section className="help-page">
       <DashboardPageHeader
@@ -34,24 +35,18 @@ export function HelpPage({ onNavigate }) {
         title="무엇을 도와드릴까요?"
         description="학습, 문제 풀이, 계정 사용 방법을 확인해 보세요."
       />
-      <div className="help-search-hint"><span aria-hidden="true">⌕</span><p>아래 주제에서 필요한 내용을 찾아보세요.</p></div>
       <div className="help-topic-list">
         {helpTopics.map((topic) => (
           <section className="help-topic" key={topic.category}>
             <h2>{topic.category}</h2>
             {topic.questions.map(([question, answer]) => (
               <details className="help-question" key={question}>
-                <summary><span>{question}</span><b aria-hidden="true">＋</b></summary>
+                <summary><span>{question}</span><MaterialIcon name="expand_more" size={20} /></summary>
                 <p>{answer}</p>
               </details>
             ))}
           </section>
         ))}
-      </div>
-      <div className="help-cta">
-        <span aria-hidden="true">✦</span>
-        <div><strong>준비됐다면 다시 학습을 시작해요</strong><p>배운 내용을 직접 풀어보면서 익혀 보세요.</p></div>
-        <button type="button" onClick={() => onNavigate('학습')}>학습하기 <b aria-hidden="true">→</b></button>
       </div>
     </section>
   )

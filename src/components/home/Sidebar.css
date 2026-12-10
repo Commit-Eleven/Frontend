@@ -91,7 +91,7 @@
   top: 4px;
   left: calc(100% + 8px);
   width: 160px;
-  padding: 5px 0;
+  padding: 5px 6px;
   border: 1px solid #d7d7d7;
   border-radius: 7px;
   background: #fff;
@@ -101,7 +101,8 @@
   display: block;
   width: 100%;
   height: 40px;
-  padding: 0 18px;
+  padding: 0 12px;
+  border-radius: 4px;
   border: 0;
   background: #fff;
   color: #222;
@@ -114,8 +115,8 @@
 }
 .sidebar-more-menu button:hover,
 .sidebar-more-menu button:focus-visible {
-  background: var(--primary-wash);
-  color: var(--primary-strong);
+  background: var(--hover-surface);
+  color: #000;
   outline: none;
 }
 @media (max-width: 700px) {

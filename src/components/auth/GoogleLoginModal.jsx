@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef } from 'react';
 import { AuthMascot } from './AuthMascot.jsx';
 import { beginGoogleLogin } from '../../api/auth.js';
@@ -44,7 +45,7 @@ export function GoogleLoginModal({ onClose }) {
         aria-label="닫기"
         onClick={onClose}
       >
-        ×
+        <MaterialIcon name="close" />
       </button>
       <div className="auth-dialog-icon" aria-hidden="true">
         <AuthMascot />

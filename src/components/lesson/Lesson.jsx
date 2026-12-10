@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { chapterTitleFor } from '../../data/curricula.js';
 import { challengeFor } from '../../data/challenges.js';
@@ -12,13 +13,21 @@ import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
 import { LoadingTransition } from '../common/LoadingTransition.jsx';
 import './Lesson.css';
 
-export function Lesson({ lessonId, language, journey, locked = false, onBack, onSuccess }) {
+export function Lesson(props) {
+  if (!props.journey?.allNodes?.some((node) => node.id === props.lessonId || node.id === props.journey.defaultActive)) {
+    return <div className="code-problem-state" role="alert"><h2>레슨을 찾을 수 없어요.</h2><button type="button" onClick={props.onBack}>여정으로 돌아가기</button></div>;
+  }
+  return <LessonContent {...props} />;
+}
+
+function LessonContent({ lessonId, language, journey, locked = false, onBack, onSuccess }) {
   const lesson =
     journey.allNodes.find((node) => node.id === lessonId) ||
     journey.allNodes.find((node) => node.id === journey.defaultActive);
   const challenge = challengeFor(lesson, language);
   // Every entry from the journey map starts with the server-backed concept check.
   // Completing it only advances this lesson visit to the coding challenge.
+  const [progressTarget, setProgressTarget] = useState(null);
   const modeKey = `codegram-lesson-mode-${lesson?.id}`;
   const [savedMode, setMode] = useState(() => {
     if (locked) return 'concept';
@@ -92,16 +101,17 @@ export function Lesson({ lessonId, language, journey, locked = false, onBack, on
 
   return (
     <div className="lesson-page">
-      <header className="lesson-topbar">
+      <header className="lesson-topbar study-header-row">
         <button
           type="button"
-          className="lesson-close"
+          className="study-back-button"
           onClick={onBack}
           aria-label="여정으로 돌아가기"
         >
-          ×
+          <MaterialIcon name="arrow_back" size={20} />
         </button>
         <strong>{chapterTitleFor(lesson.id, journey)}</strong>
+        {mode === 'concept' && <div className="lesson-header-progress" ref={setProgressTarget} />}
       </header>
       <div
         className={`lesson-body${isResizingTheory ? ' is-resizing' : ''}`}
@@ -126,9 +136,11 @@ export function Lesson({ lessonId, language, journey, locked = false, onBack, on
         <main className={'lesson-workspace ' + (mode === 'concept' ? 'quiz-mode' : '')} inert={coding.showSuccess}>
           {mode === 'concept' ? (
             <QuizWorkspace
+              key={`${language}-${lesson.id}`}
               lesson={lesson}
               languageCode={language}
               locked={locked}
+              progressTarget={progressTarget}
               onExit={onBack}
               onComplete={finishConceptCheck}
               onLogin={() => beginGoogleLogin('quiz')}
@@ -169,7 +181,7 @@ export function Lesson({ lessonId, language, journey, locked = false, onBack, on
       {coding.showSuccess && (
         <div className="success-backdrop">
           <div className="success-card" role="dialog" aria-modal="true" aria-labelledby="code-success-title">
-            <span className="success-icon">✓</span>
+            <span className="success-icon"><MaterialIcon name="check" /></span>
             <h2 id="code-success-title">{coding.completion === 'saved' ? '레슨 완료!' : '정답입니다!'}</h2>
             <p role="status">{coding.completion === 'saving' ? '완료 기록을 저장하고 있어요…'
               : coding.completion === 'error' ? '정답은 확인했지만 레슨 완료 기록을 저장하지 못했어요.'

@@ -229,12 +229,16 @@ export function normalizeServerWrongNotes(data) {
     .map((item, index) => {
       const problem = item.problem && typeof item.problem === 'object' ? item.problem : item
       const id = item.problemId ?? item.id ?? problem.id ?? index
-      const language = toLanguageCode(item.language ?? item.tag ?? problem.tag ?? '')
+      const lessonId = String(item.lessonId ?? problem.lessonId ?? '')
+      const languageHint = item.language ?? item.languageCode ?? item.problemLanguage ?? item.tag ??
+        problem.language ?? problem.languageCode ?? problem.tag ?? ''
+      const idHint = `${lessonId} ${id}`.match(/(?:^|[\s:_-])(javascript|js|python|py|java|html|html_css)(?=[\s:_-]|$)/i)?.[1]
+      const language = toLanguageCode(languageHint || idHint || '')
       return {
         id: 'server::' + id,
         language,
-        lessonId: String(item.lessonId ?? ''),
-        lessonTitle: String(item.lessonTitle ?? ''),
+        lessonId,
+        lessonTitle: String(item.lessonTitle ?? problem.lessonTitle ?? ''),
         type: String(item.type ?? item.problemType ?? problem.type ?? 'mcq'),
         problem: {
           title: String(problem.title ?? item.problemTitle ?? '문제 ' + id),

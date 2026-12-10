@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { authorizationHeaders } from '../api/auth.js';
 import { expSummary, fetchHome, fetchMyExp, fetchRanking } from '../api/learning.js';
 
-const emptySummary = { exp: null, home: null, ranking: null };
+const emptySummary = { exp: null, expError: false, home: null, ranking: null };
 
 export function useDashboardSummary() {
   const authorization = authorizationHeaders().Authorization;
@@ -20,14 +20,14 @@ export function useDashboardSummary() {
         [key]: value,
       }));
     };
-    fetchMyExp({ signal }).then((data) => update('exp', expSummary(data))).catch(() => {});
+    fetchMyExp({ signal }).then((data) => update('exp', expSummary(data))).catch(() => update('expError', true));
     fetchHome({ signal }).then((data) => update('home', data)).catch(() => {});
     fetchRanking({ page: 1, size: 3 }, { signal }).then((data) => update('ranking', data)).catch(() => {});
     return () => controller.abort();
   }, [authorization]);
 
   return useMemo(() => {
-    const { exp, home, ranking } = snapshot.authorization === authorization ? snapshot : emptySummary;
-    return { exp, home, ranking, loggedIn: Boolean(authorization) };
+    const { exp, expError, home, ranking } = snapshot.authorization === authorization ? snapshot : emptySummary;
+    return { exp, expError, home, ranking, loggedIn: Boolean(authorization) };
   }, [snapshot, authorization]);
 }

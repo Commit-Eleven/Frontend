@@ -58,9 +58,7 @@
   filter: drop-shadow(0 1px 1px #00000017);
   -webkit-tap-highlight-color: transparent;
 }
-.hex-node:hover:not(:disabled) {
-  transform: translateY(0);
-}
+
 .hex-node:active:not(:disabled) {
   transform: translateY(0);
 }
@@ -93,23 +91,21 @@
   width: 56px;
 }
 .hex-symbol {
+  position: absolute;
+  color: #fff;
   top: 10px;
   left: 22px;
   width: 28px;
   max-height: 27px;
-  object-fit: contain;
   z-index: 4;
 }
-.hex-node:hover:not(:disabled) .hex-shadow {
-  transform: translateY(2px);
-}
+
+.hex-locked .hex-symbol { color: #636b70; }
+
 .hex-node:hover:not(:disabled) .hex-top {
-  transform: translateY(4px);
   filter: brightness(0.94);
 }
-.hex-node:hover:not(:disabled) .hex-symbol {
-  transform: translateY(4px);
-}
+
 .hex-node:active:not(:disabled) .hex-shadow {
   transform: translateY(4px);
 }
