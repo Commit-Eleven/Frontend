@@ -15,10 +15,14 @@
 .group-text-button.is-plain{border-color:#e0e0e0;color:#555}
 .group-card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
-.group-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid #e4e4e4}
-.group-tabs button{margin-bottom:-1px;padding:10px 12px;border:0;border-bottom:2px solid transparent;background:none;color:#888;font-size:var(--dashboard-text-body);font-weight:700}
-.group-tabs button.is-active{border-bottom-color:var(--primary);color:#222}
-.group-tabs span{margin-left:4px;color:var(--primary-strong)}
+.group-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.group-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#ececef}
+.group-tabs button{min-height:40px;padding:0 20px;border:2px solid transparent;border-radius:11px;background:transparent;color:#4a4a4f;font-size:var(--dashboard-text-body);font-weight:600;transition:color .15s ease,background-color .15s ease,border-color .15s ease}
+.group-tabs button:hover:not(.is-active){color:#222}
+.group-tabs button.is-active{border-color:var(--primary);background:#fff;color:var(--primary-strong)}
+.group-tabs span{margin-left:4px;color:inherit}
+.group-create-button{min-height:48px;padding:0 24px;border-radius:12px}
+@media (max-width:480px){.group-toolbar{align-items:stretch}.group-tabs{display:flex}.group-tabs button{flex:1;padding:0 8px}.group-create-button{width:100%}}
 
 .group-grid{display:grid;gap:12px}
 .group-card{min-width:0;padding:17px;border:1px solid #e4e4e4;border-radius:13px;background:#fff}

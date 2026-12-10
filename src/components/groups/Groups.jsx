@@ -581,7 +581,6 @@ export function Groups({ scrollRef }) {
         eyebrow={creating ? '새 그룹' : '함께 배우기'}
         title={creating ? '그룹 생성하기' : '그룹'}
         description={creating ? '함께 성장할 그룹의 이야기를 알려 주세요.' : '함께 배우고, 만들고, 한 걸음 더 성장해요.'}
-        action={!creating && loggedIn ? <button type="button" className="group-primary" onClick={openForm}>＋ 그룹 생성하기</button> : null}
       />
       {notice && <p className="group-notice" role="status">✓ {notice}</p>}
 
@@ -616,9 +615,12 @@ export function Groups({ scrollRef }) {
           </div>
         </form>
       ) : <>
-        <div className="group-tabs" role="tablist" aria-label="그룹 보기">
-          <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>나의 그룹 <span>{groups.length}</span></button>
-          <button type="button" role="tab" aria-selected={tab === 'find'} className={tab === 'find' ? 'is-active' : ''} onClick={() => { setTab('find'); setDetailId(null) }}>그룹 찾기</button>
+        <div className="group-toolbar">
+          <div className="group-tabs" role="tablist" aria-label="그룹 보기">
+            <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>나의 그룹 <span>{groups.length}</span></button>
+            <button type="button" role="tab" aria-selected={tab === 'find'} className={tab === 'find' ? 'is-active' : ''} onClick={() => { setTab('find'); setDetailId(null) }}>그룹 찾기</button>
+          </div>
+          <button type="button" className="group-primary group-create-button" onClick={openForm}>그룹 생성하기</button>
         </div>
 
         {tab === 'find' ? (
