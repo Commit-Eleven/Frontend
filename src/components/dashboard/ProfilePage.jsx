@@ -151,7 +151,10 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
     const controller = new AbortController()
     Promise.all([
       fetchMyProfile({ signal: controller.signal }),
-      fetchMyStats({ signal: controller.signal }),
+      fetchMyStats({ signal: controller.signal }).catch((error) => {
+        if (error.name === 'CanceledError' || error.name === 'AbortError') throw error
+        return null
+      }),
     ])
       .then(([user, summary]) => {
         setProfile(user)
@@ -210,6 +213,10 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
     if (avatarSaving) return
     const image = event.currentTarget.elements.image.files[0]
     if (!image) return
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type)) {
+      setNotice('PNG, JPG 또는 WebP 이미지를 선택해 주세요.')
+      return
+    }
     if (image.size > avatarMaxBytes) {
       setNotice('프로필 사진은 2MB 이하로 선택해 주세요.')
       return

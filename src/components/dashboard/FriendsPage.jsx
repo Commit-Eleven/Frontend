@@ -137,7 +137,7 @@ export function FriendsPage() {
       setNotice(item.user.nickname + ' 님과 친구가 되었어요.')
       reloadFriends()
     } catch (error) {
-      setLoadError(error)
+      setNotice(error.message || '친구 요청을 수락하지 못했어요. 다시 시도해 주세요.')
     } finally {
       setActionId(null)
     }
@@ -189,6 +189,7 @@ export function FriendsPage() {
           <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" /></svg></span>
           <input
             type="search"
+            maxLength={35}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
