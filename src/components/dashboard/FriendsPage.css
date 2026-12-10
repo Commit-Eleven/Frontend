@@ -106,3 +106,36 @@
 }
 
 .friends-section-icon svg, .friends-search-field svg { width: 18px; height: 18px; stroke-linecap: round; }
+
+/* 친구 찾기: 카드 없이 검색창만 */
+.friends-search-card { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.friends-search-card .friends-search-field { margin-top: 0; }
+/* 내 친구 탭: 세그먼트 형태 */
+.friends-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: #ececef;
+}
+.friends-tabs button {
+  min-height: 40px;
+  padding: 0 20px;
+  border: 2px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #4a4a4f;
+  font-size: var(--dashboard-text-body);
+  font-weight: 600;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.friends-tabs button:hover:not(.is-active) { color: #222; }
+.friends-tabs button.is-active { border-color: var(--primary); background: #fff; color: var(--primary-strong); }
+.friends-tabs button span,
+.friends-tabs button.is-active span { display: inline; min-width: 0; height: auto; padding: 0; border-radius: 0; background: transparent; color: inherit; font-size: inherit; }
+.friends-list { margin-top: 6px; }
+@media (max-width: 480px) {
+  .friends-tabs { display: flex; }
+  .friends-tabs button { flex: 1; justify-content: center; padding: 0 8px; font-size: var(--dashboard-text-sm); }
+}
