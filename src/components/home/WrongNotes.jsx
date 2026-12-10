@@ -1,3 +1,4 @@
+import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../../api/client.js';
 import { fetchServerWrongNotes } from '../../api/learning.js';
@@ -17,7 +18,6 @@ const typeLabels = {
   code: '코드 작성',
 };
 
-const conceptTypes = new Set(['mcq', 'blank', 'parsons', 'short']);
 
 function formatDate(value) {
   if (!value) return '';
@@ -101,7 +101,6 @@ export function WrongNotes({ language, onOpen }) {
   };
   const unresolved = languageNotes.filter((note) => note.status !== 'resolved');
   const resolved = languageNotes.filter((note) => note.status === 'resolved');
-  const conceptNotes = unresolved.filter((note) => conceptTypes.has(note.type));
   const statusNotes = filter === 'unresolved' ? unresolved : resolved;
   const availableTypes = [...new Set(statusNotes.map((note) => note.type))];
   const visibleNotes = typeFilter === 'all'
@@ -125,33 +124,10 @@ export function WrongNotes({ language, onOpen }) {
       </div>
       <LocalPreviewNotice visible={isAnonymousUiPreview()} />
 
-      <div className="wrong-notes-feature">
-        <div className="wrong-notes-feature-copy">
-          <span className="wrong-notes-feature-label">맞춤형 복습</span>
-          <h3>실수한 개념부터 다시 연습해요</h3>
-          <p>
-            {conceptNotes.length > 0
-              ? '개념 오답 ' + conceptNotes.length + '개를 한 문제씩 풀어볼 수 있어요.'
-              : '복습할 개념 오답이 생기면 여기서 시작할 수 있어요.'}
-          </p>
-          <button
-            type="button"
-            disabled={conceptNotes.length === 0}
-            onClick={() => setSessionNotes([...conceptNotes])}
-          >
-            복습 시작
-          </button>
-        </div>
-        <div className="wrong-notes-feature-art" aria-hidden="true">
-          <span className="wrong-notes-feature-card is-back" />
-          <span className="wrong-notes-feature-card is-front">✓</span>
-        </div>
-      </div>
-
       <div className="wrong-notes-list-heading">
         <h3>문제 기록</h3>
       </div>
-      <div className="wrong-notes-tabs" role="tablist" aria-label="오답 노트 보기">
+      <SlidingTabs appearance="segmented" className="wrong-notes-tabs" label="오답 노트 보기" selected={filter}>
         <button
           type="button"
           role="tab"
@@ -170,7 +146,7 @@ export function WrongNotes({ language, onOpen }) {
         >
           복습 완료 <span>{resolved.length}</span>
         </button>
-      </div>
+      </SlidingTabs>
 
       {availableTypes.length > 1 && (
         <div className="wrong-notes-type-filters" role="group" aria-label="문제 유형">
@@ -224,7 +200,6 @@ export function WrongNotes({ language, onOpen }) {
         </div>
       ) : (
         <div className="wrong-notes-empty">
-          <span className="wrong-notes-empty-icon" aria-hidden="true">✓</span>
           <h3>{filter === 'unresolved' ? '다시 풀 문제가 없어요' : '아직 완료한 복습이 없어요'}</h3>
           <p>{filter === 'unresolved'
             ? '학습 중 틀린 문제는 여기에 모아둘게요.'

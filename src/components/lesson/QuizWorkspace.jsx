@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react';
 import { codingLanguages } from '../../data/navigation.js';
 import {
@@ -97,7 +99,7 @@ function problemLanguage(problem) {
   return idHint ? normalizeProblemLanguage(idHint) : ''
 }
 
-export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, onComplete, onLogin }) {
+export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, onComplete, onLogin, progressTarget }) {
   const [step, setStep] = useState(0);
   const [request, setRequest] = useState(0);
   // 레슨에 붙은 문제 목록. null 은 아직 확인 전, [] 는 레슨 문제가 없어 기존 방식으로 가져오는 경우입니다.
@@ -312,15 +314,17 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
       <header className="practice-topbar">
         <button
           type="button"
-          className="practice-back"
+          className="study-back-button"
           onClick={exitQuiz}
           aria-label="여정으로 돌아가기"
         >
-          ←
+          <MaterialIcon name="arrow_back" size={20} />
         </button>
         <div className="practice-heading">
           <strong>개념 확인</strong>
         </div>
+      </header>
+      {progressTarget && createPortal(
         <div
           className="practice-progress-track"
           role="progressbar"
@@ -338,8 +342,9 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
               {step + 1}/{totalSteps}
             </span>
           </div>
-        </div>
-      </header>
+        </div>,
+        progressTarget,
+      )}
       <div className="practice-scroll">
         <div className="practice-card" onKeyDown={(event) => {
           if (event.key === 'Enter' && event.target.tagName === 'INPUT' && (type === 'blank' || type === 'short') && !feedback && canSubmit) {

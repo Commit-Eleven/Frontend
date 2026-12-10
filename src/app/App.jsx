@@ -48,6 +48,7 @@ export default function App() {
 }
 
 function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
+  const [syllabusChapter, setSyllabusChapter] = useState(null);
   const journey = useJourneyController(language.code);
   useEffect(() => {
     document.title = 'Codegram';
@@ -98,7 +99,12 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
           onOpen={journey.openLesson}
           onLogout={logoutFromApp}
           onSearch={() => journey.setSearchOpen(true)}
-          onSyllabus={() => journey.setSyllabusOpen(true)}
+          onSyllabus={(index) => {
+            setSyllabusChapter(Number.isInteger(index) ? index : journey.journey.chapterData.findIndex(
+              (chapter) => chapter.rows.some((row) => row.main.id === journey.active),
+            ));
+            journey.setSyllabusOpen(true);
+          }}
           jumpTo={journey.jumpTo}
         />
       ) : (
@@ -126,6 +132,7 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
         <SyllabusModal
           onClose={() => journey.setSyllabusOpen(false)}
           completedCount={journey.completed.length}
+          currentChapter={syllabusChapter}
           journey={journey.journey}
           onJump={(index) => {
             journey.setSyllabusOpen(false);

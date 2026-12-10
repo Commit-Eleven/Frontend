@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { createPortal } from 'react-dom'
@@ -271,7 +272,6 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
       <section className="profile-page">
         <DashboardPageHeader eyebrow="내 학습 기록" title="프로필" description="학습 진행 상황과 계정 정보를 확인해요." />
         <div className="profile-auth-state">
-          <span aria-hidden="true">○</span>
           <h2>로그인하면 프로필이 보여요</h2>
           <p>학습 기록과 XP를 계정에 저장하고 여러 기기에서 이어서 학습하세요.</p>
           <button type="button" onClick={() => beginGoogleLogin()}>Google로 로그인</button>
@@ -350,9 +350,9 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
         <div className="profile-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving && !avatarSaving) setEditing(false) }}>
           <section className="profile-edit-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
             <ToastViewport scope="profile-modal" />
-            <button type="button" className="profile-modal-close" aria-label="프로필 수정 닫기" onClick={() => setEditing(false)} disabled={saving || avatarSaving}>×</button>
+            <button type="button" className="profile-modal-close" aria-label="프로필 수정 닫기" onClick={() => setEditing(false)} disabled={saving || avatarSaving}><MaterialIcon name="close" /></button>
             <div className="profile-modal-heading">
-              <span aria-hidden="true">✦</span>
+              <MaterialIcon name="person" size={20} />
               <div><h2 id="profile-modal-title">프로필 수정</h2><p>닉네임과 프로필 사진을 함께 바꿀 수 있어요.</p></div>
             </div>
             <form className="profile-edit-form" onSubmit={saveNickname}>
@@ -389,17 +389,17 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
 
       <div className="profile-stat-grid" aria-label="학습 통계">
         <article className="profile-stat-card">
-          <span className="profile-stat-icon xp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="8" /><path d="M12 7v10M9.5 9.5h5M9.5 14.5h5" /></svg></span>
+          <span className="profile-stat-icon xp" aria-hidden="true"><MaterialIcon name="bolt" size={20} /></span>
           <strong>{(stats?.totalExp ?? profile?.totalExp ?? 0).toLocaleString()}</strong>
           <small>총 XP</small>
         </article>
         <article className="profile-stat-card">
-          <span className="profile-stat-icon solved" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 12 4.5 4.5L19 7" /></svg></span>
+          <span className="profile-stat-icon solved" aria-hidden="true"><MaterialIcon name="check" size={20} /></span>
           <strong>{solved.toLocaleString()}</strong>
           <small>푼 문제</small>
         </article>
         <article className="profile-stat-card">
-          <span className="profile-stat-icon accuracy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></svg></span>
+          <span className="profile-stat-icon accuracy" aria-hidden="true"><MaterialIcon name="track_changes" size={20} /></span>
           <strong>{stats?.accuracy ?? 0}%</strong>
           <small>정답률</small>
         </article>

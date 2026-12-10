@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react';
 import { submitPracticeAnswer } from '../../api/practiceProblems.js';
 import { gradeExamplePractice } from '../../data/practiceProblems.js';
@@ -197,13 +198,13 @@ export function WrongNotesPractice({ notes, language, onExit }) {
   return (
     <div className="wrong-practice" role="dialog" aria-modal="true" aria-label="오답 복습">
       <header className="wrong-practice-header">
-        <div className="wrong-practice-header-inner">
+        <div className="wrong-practice-header-inner study-header-row">
           <button
             type="button"
-            className="wrong-practice-close"
+            className="study-back-button"
             aria-label="복습 종료"
             onClick={() => finished ? onExit() : setConfirmExit(true)}
-          >×</button>
+          ><MaterialIcon name="arrow_back" size={20} /></button>
           <strong>{finished ? '복습 결과' : language.label + ' 오답 복습'}</strong>
           <span>{finished ? notes.length + '문제 완료' : index + 1 + ' / ' + notes.length}</span>
         </div>
@@ -221,7 +222,7 @@ export function WrongNotesPractice({ notes, language, onExit }) {
 
       {finished ? (
         <main className="wrong-practice-result">
-          <div className="wrong-practice-result-icon" aria-hidden="true">✓</div>
+          <div className="wrong-practice-result-icon" aria-hidden="true"><MaterialIcon name="check" /></div>
           <h2>{successfulIds.length === notes.length ? '모두 다시 맞혔어요!' : '오늘의 복습을 마쳤어요'}</h2>
           <p>{notes.length}문제 중 {successfulIds.length}문제를 다시 맞혔어요.</p>
           {successfulIds.length < notes.length && (
@@ -243,17 +244,18 @@ export function WrongNotesPractice({ notes, language, onExit }) {
       )}
 
       {confirmExit && (
-        <div className="wrong-practice-modal-backdrop">
-          <div className="wrong-practice-modal" role="alertdialog" aria-modal="true" aria-labelledby="wrong-practice-exit-title">
-            <h2 id="wrong-practice-exit-title">복습을 종료할까요?</h2>
-            <p>맞힌 문제는 복습 완료로 저장되고, 아직 틀린 문제는 오답 노트에 남아요.</p>
-            <div>
-              <button type="button" className="wrong-practice-secondary" onClick={() => setConfirmExit(false)}>
-                계속 풀기
+        <div className="standard-modal-backdrop wrong-practice-modal-backdrop">
+          <div className="standard-modal" role="alertdialog" aria-modal="true" aria-labelledby="wrong-practice-exit-title">
+            <div className="standard-modal-heading">
+              <h2 id="wrong-practice-exit-title">복습을 종료할까요?</h2>
+              <button type="button" className="standard-modal-close" aria-label="닫기" onClick={() => setConfirmExit(false)}>
+                <MaterialIcon name="close" size={26} />
               </button>
-              <button type="button" className="wrong-practice-primary" onClick={onExit}>
-                복습 종료
-              </button>
+            </div>
+            <p className="standard-modal-copy">맞힌 문제는 복습 완료로 저장되고, 아직 틀린 문제는 오답 노트에 남아요.</p>
+            <div className="standard-modal-actions">
+              <button type="button" className="standard-modal-primary" onClick={onExit}>복습 종료</button>
+              <button type="button" className="standard-modal-secondary" onClick={() => setConfirmExit(false)}>계속 풀기</button>
             </div>
           </div>
         </div>

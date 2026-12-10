@@ -91,13 +91,16 @@
   width: 56px;
 }
 .hex-symbol {
+  position: absolute;
+  color: #fff;
   top: 10px;
   left: 22px;
   width: 28px;
   max-height: 27px;
-  object-fit: contain;
   z-index: 4;
 }
+
+.hex-locked .hex-symbol { color: #636b70; }
 
 .hex-node:hover:not(:disabled) .hex-top {
   filter: brightness(0.94);

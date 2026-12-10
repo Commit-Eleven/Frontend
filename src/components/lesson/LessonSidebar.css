@@ -109,7 +109,7 @@
   border-radius: 7px;
 }
 .lesson-small-top button:hover {
-  background: var(--primary-wash);
+  background: var(--hover-surface);
   border-color: var(--primary);
 }
 .challenge-info h2 small {
@@ -134,7 +134,7 @@
   padding: 9px 12px;
 }
 .outline-button:hover {
-  background: var(--primary-wash);
+  background: var(--hover-surface);
   border-color: var(--primary);
 }
 .challenge-info .quiz-title {
@@ -156,7 +156,7 @@
 }
 .quiz-card:hover {
   border-color: var(--primary);
-  background: var(--primary-wash);
+  background: var(--hover-surface);
 }
 .quiz-card span,
 .quiz-card small {

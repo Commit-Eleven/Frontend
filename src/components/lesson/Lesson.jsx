@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { chapterTitleFor } from '../../data/curricula.js';
 import { challengeFor } from '../../data/challenges.js';
@@ -26,6 +27,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
   const challenge = challengeFor(lesson, language);
   // Every entry from the journey map starts with the server-backed concept check.
   // Completing it only advances this lesson visit to the coding challenge.
+  const [progressTarget, setProgressTarget] = useState(null);
   const modeKey = `codegram-lesson-mode-${lesson?.id}`;
   const [savedMode, setMode] = useState(() => {
     if (locked) return 'concept';
@@ -99,16 +101,17 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
 
   return (
     <div className="lesson-page">
-      <header className="lesson-topbar">
+      <header className="lesson-topbar study-header-row">
         <button
           type="button"
-          className="lesson-close"
+          className="study-back-button"
           onClick={onBack}
           aria-label="여정으로 돌아가기"
         >
-          ×
+          <MaterialIcon name="arrow_back" size={20} />
         </button>
         <strong>{chapterTitleFor(lesson.id, journey)}</strong>
+        {mode === 'concept' && <div className="lesson-header-progress" ref={setProgressTarget} />}
       </header>
       <div
         className={`lesson-body${isResizingTheory ? ' is-resizing' : ''}`}
@@ -137,6 +140,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
               lesson={lesson}
               languageCode={language}
               locked={locked}
+              progressTarget={progressTarget}
               onExit={onBack}
               onComplete={finishConceptCheck}
               onLogin={() => beginGoogleLogin('quiz')}
@@ -177,7 +181,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
       {coding.showSuccess && (
         <div className="success-backdrop">
           <div className="success-card" role="dialog" aria-modal="true" aria-labelledby="code-success-title">
-            <span className="success-icon">✓</span>
+            <span className="success-icon"><MaterialIcon name="check" /></span>
             <h2 id="code-success-title">{coding.completion === 'saved' ? '레슨 완료!' : '정답입니다!'}</h2>
             <p role="status">{coding.completion === 'saving' ? '완료 기록을 저장하고 있어요…'
               : coding.completion === 'error' ? '정답은 확인했지만 레슨 완료 기록을 저장하지 못했어요.'

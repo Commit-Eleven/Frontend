@@ -1,5 +1,4 @@
 import { memo, useMemo } from 'react';
-import { icon } from '../../lib/assets.js';
 import { wasSolvedOnDate } from '../../lib/studyActivity.js';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
 import { LoadingTransition } from '../common/LoadingTransition.jsx';
@@ -109,7 +108,6 @@ export const RightRail = memo(function RightRail({ onNavigate, summary, journey,
           </>
         ) : (
           <div className="leaderboard-inner">
-            <img src={icon('leaderboard/locked')} alt="" />
             <p>{loggedIn ? '학습을 시작하여 XP를 획득하고 리더보드에 참여하세요!' : '로그인하면 리더보드에 참여할 수 있어요!'}</p>
           </div>
         )}

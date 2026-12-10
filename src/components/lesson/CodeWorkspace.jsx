@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { HtmlEditor } from './HtmlEditor.jsx';
 import { TextCodeEditor } from './TextCodeEditor.jsx';
@@ -102,7 +103,7 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
                   setMobilePreviewOpen(true);
                 }}
               >
-                ›
+                <MaterialIcon name="chevron_right" />
               </button>
             )}
           </div>

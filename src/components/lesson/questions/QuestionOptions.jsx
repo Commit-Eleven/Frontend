@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../../common/MaterialIcon.jsx';
 import './QuestionOptions.css';
 
 /** 객관식 답안 목록을 일관된 선택 UI로 표시합니다. */
@@ -36,8 +37,8 @@ export function QuestionOptions({
           >
             <span className="precheck-option-number">{index + 1}</span>
             <code>{choice}</code>
-            {correct && <span className="precheck-result-icon" aria-label="정답">✓</span>}
-            {wrong && <span className="precheck-result-icon" aria-label="오답">×</span>}
+            {correct && <MaterialIcon name="check" className="precheck-result-icon" label="정답" />}
+            {wrong && <MaterialIcon name="close" className="precheck-result-icon" label="오답" />}
           </button>
         );
       })}

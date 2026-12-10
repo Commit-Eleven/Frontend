@@ -16,7 +16,7 @@
   padding: 0 18px;
   border-bottom: 1px solid #e8e8e8;
 }
-.search-input-row span {
+.search-input-row > .material-symbol {
   font-size: 25px;
   color: #888;
 }
@@ -53,7 +53,7 @@
   text-align: left;
 }
 .search-results button:hover {
-  background: var(--primary-wash);
+  background: var(--hover-surface);
   color: var(--primary-strong);
 }
 .search-results small {

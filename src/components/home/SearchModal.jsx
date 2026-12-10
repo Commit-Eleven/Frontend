@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ModalBackdrop } from '../common/ModalBackdrop.jsx';
 import './SearchModal.css';
@@ -57,7 +58,7 @@ export function SearchModal({ journey, onClose, onPick }) {
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="search-input-row">
-          <span>⌕</span>
+          <MaterialIcon name="search" />
           <input
             ref={searchRef}
             value={query}
@@ -70,7 +71,7 @@ export function SearchModal({ journey, onClose, onPick }) {
             aria-label="모든 콘텐츠 검색"
           />
           <button aria-label="검색 닫기" onClick={onClose}>
-            ×
+            <MaterialIcon name="close" />
           </button>
         </div>
         <div className="search-results">
