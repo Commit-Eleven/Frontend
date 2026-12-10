@@ -329,3 +329,5 @@
     font-size: 16px;
   }
 }
+
+.practice-description { white-space: pre-wrap; overflow-wrap: anywhere; }

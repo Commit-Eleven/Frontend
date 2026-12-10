@@ -18,6 +18,7 @@ export function FillBlankQuestion({ problem, values, onChange, disabled }) {
                 value={values[no] ?? ''}
                 onChange={(event) => onChange({ ...values, [no]: event.target.value })}
                 disabled={disabled}
+                placeholder={blank?.hint || undefined}
                 autoComplete="off"
                 spellCheck={false}
                 style={{ width: `${Math.max(8, String(values[no] ?? '').length + 2)}ch` }}

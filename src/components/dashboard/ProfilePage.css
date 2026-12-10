@@ -32,7 +32,7 @@
 .profile-avatar-action:disabled { opacity: .6; }
 .profile-identity-copy { min-width: 0; }
 .profile-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.profile-name-row h2 { overflow: hidden; max-width: 100%; margin: 0; font-size: var(--dashboard-text-3xl); text-overflow: ellipsis; }
+.profile-name-row h2 { white-space: nowrap; overflow: hidden; max-width: 100%; margin: 0; font-size: var(--dashboard-text-3xl); text-overflow: ellipsis; }
 .profile-tier { padding: 4px 7px; border-radius: 99px; background: #f4f4f4; color: #777; font-size: var(--dashboard-text-xxs); font-weight: 800; letter-spacing: .35px; }
 .profile-identity-copy > p { margin: 5px 0 8px; color: #888; font-size: var(--dashboard-text-sm); }
 .profile-level { color: var(--primary-strong); font-size: var(--dashboard-text-sm); font-weight: 650; }

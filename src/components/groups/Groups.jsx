@@ -362,7 +362,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
             <div className="group-confirm" role="alertdialog" aria-label="작업 확인">
               <p>{confirm.type === 'delete'
                 ? '그룹을 삭제할까요? 멤버 기록도 함께 사라지고 되돌릴 수 없어요.'
-                : `${displayName(confirm.member)}님에게 방장을 넘길까요? 나는 멤버이 돼요.`}</p>
+                : `${displayName(confirm.member)}님에게 방장을 넘길까요? 나는 멤버가 돼요.`}</p>
               <div>
                 <button type="button" className="group-secondary" onClick={() => setConfirm(null)} disabled={busy}>취소</button>
                 <button type="button" className={confirm.type === 'delete' ? 'group-danger' : 'group-primary'} onClick={runConfirmed} disabled={busy}>

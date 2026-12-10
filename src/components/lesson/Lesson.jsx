@@ -12,7 +12,14 @@ import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
 import { LoadingTransition } from '../common/LoadingTransition.jsx';
 import './Lesson.css';
 
-export function Lesson({ lessonId, language, journey, locked = false, onBack, onSuccess }) {
+export function Lesson(props) {
+  if (!props.journey?.allNodes?.some((node) => node.id === props.lessonId || node.id === props.journey.defaultActive)) {
+    return <div className="code-problem-state" role="alert"><h2>레슨을 찾을 수 없어요.</h2><button type="button" onClick={props.onBack}>여정으로 돌아가기</button></div>;
+  }
+  return <LessonContent {...props} />;
+}
+
+function LessonContent({ lessonId, language, journey, locked = false, onBack, onSuccess }) {
   const lesson =
     journey.allNodes.find((node) => node.id === lessonId) ||
     journey.allNodes.find((node) => node.id === journey.defaultActive);
@@ -126,6 +133,7 @@ export function Lesson({ lessonId, language, journey, locked = false, onBack, on
         <main className={'lesson-workspace ' + (mode === 'concept' ? 'quiz-mode' : '')} inert={coding.showSuccess}>
           {mode === 'concept' ? (
             <QuizWorkspace
+              key={`${language}-${lesson.id}`}
               lesson={lesson}
               languageCode={language}
               locked={locked}

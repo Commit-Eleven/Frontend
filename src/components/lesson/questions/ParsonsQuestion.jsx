@@ -18,7 +18,7 @@ function shuffledIndexes(fragments) {
 
 function isInlineParsons(fragments) {
   if (!Array.isArray(fragments) || fragments.length === 0) return false;
-  if (fragments.some((item) => String(item).includes('\n'))) return false;
+  if (fragments.some((item) => /\n|^\s+|:\s*$/.test(String(item)))) return false;
   const texts = fragments.map((item) => String(item).trim());
   // ( ) ; . 처럼 기호만 있는 조각이 있으면 한 줄을 쪼갠 문제로 봅니다.
   if (texts.some((item) => /^[().,;:[\]'"=+\-*/<>!?]+$/.test(item))) return true;
