@@ -171,3 +171,6 @@
     padding: 12px;
   }
 }
+
+.practice-parsons-slots.is-inline .practice-parsons-slot { max-width: 100%; white-space: normal; }
+.practice-parsons-slots.is-inline .practice-parsons-slot code { white-space: pre-wrap; overflow-wrap: anywhere; }

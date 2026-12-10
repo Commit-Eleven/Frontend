@@ -52,6 +52,7 @@ export async function submitCodeAnswer(problemId, code, { signal } = {}) {
   }
   return {
     correct: result.isAnswer,
+    ...((result.syntaxError ?? result.syntax_error) ? { syntaxError: result.syntaxError ?? result.syntax_error } : {}),
     passed: result.passed,
     total: result.total,
     failed: Array.isArray(result.failed) ? result.failed.filter((message) => typeof message === 'string') : [],
