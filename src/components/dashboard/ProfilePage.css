@@ -47,7 +47,7 @@
 .profile-edit-form small { color: #888; font-size: var(--dashboard-text-xs); }
 .profile-avatar-form { display: grid; gap: 7px; margin-top: 17px; padding-top: 14px; border-top: 1px solid #eee; }
 .profile-avatar-form > label { font-size: var(--dashboard-text-sm); font-weight: 700; }
-.profile-avatar-form > div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.profile-avatar-form > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .profile-avatar-form input { min-width: 0; min-height: 36px; padding: 3px 6px; border: 1px solid #ddd; border-radius: 7px; outline-color: var(--primary); font-size: var(--dashboard-text-body); }
 .profile-avatar-form input::file-selector-button { min-height: 28px; margin-right: 8px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--primary-soft); color: var(--primary-strong); font: inherit; cursor: pointer; }
 .profile-avatar-form button { min-width: 48px; border: 0; border-radius: 7px; background: var(--primary); color: #fff; font-size: var(--dashboard-text-sm); font-weight: 700; }
@@ -108,6 +108,23 @@
   .profile-stat-card { min-height: 96px; }
 }
 .profile-history-list { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.profile-modal-backdrop { position: fixed; z-index: 1100; inset: 0; display: grid; place-items: center; padding: 20px; background: #15231f70; animation: profile-modal-fade 160ms ease-out both; }
+.profile-edit-modal { position: relative; width: min(100%, 500px); max-height: min(88vh, 680px); overflow-y: auto; padding: 28px; border: 1px solid #d8eee8; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px #082e2433; animation: profile-modal-rise 200ms ease-out both; }
+.profile-modal-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 21px; padding-right: 26px; }
+.profile-modal-heading > span { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 13px; background: var(--primary-soft); color: var(--primary-strong); font-size: 22px; }
+.profile-modal-heading h2 { margin: 0; font-size: var(--dashboard-text-2xl); }
+.profile-modal-heading p { margin: 5px 0 0; color: #888; font-size: var(--dashboard-text-sm); line-height: 1.5; }
+.profile-modal-close { position: absolute; top: 15px; right: 15px; width: 34px; height: 34px; border: 0; border-radius: 9px; background: #f5f7f6; color: #777; font-size: 23px; line-height: 1; }
+.profile-edit-modal .profile-edit-form,
+.profile-edit-modal .profile-avatar-form { margin-top: 0; padding-top: 0; border-top: 0; }
+.profile-modal-divider { height: 1px; margin: 22px 0; background: #eee; }
+.profile-modal-avatar-preview { width: 64px; height: 64px; border: 1px solid #eee; border-radius: 50%; object-fit: cover; }
+.profile-avatar-reset-modal { justify-self: end; padding: 8px 0; }
+.profile-modal-close:disabled { cursor: wait; opacity: .6; }
+@keyframes profile-modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes profile-modal-rise { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .profile-modal-backdrop, .profile-edit-modal { animation: none; } }
+@media (max-width: 440px) { .profile-edit-modal { padding: 24px 19px; border-radius: 16px; } }
 .profile-history-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: var(--dashboard-text-body); }
 .profile-history-list li:last-child { border-bottom: 0; }
 .profile-history-list li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

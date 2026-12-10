@@ -11,12 +11,14 @@ import {
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
+import { useToast } from '../common/ToastContext.js'
 import './NotificationsPage.css'
 
 const PAGE_SIZE = 20
 const isAbort = (error) => error?.name === 'CanceledError' || error?.name === 'AbortError'
 
 export function NotificationSettings() {
+  const notify = useToast()
   const [settings, setSettings] = useState(null)
   const [error, setError] = useState('')
   const [savingType, setSavingType] = useState('')
@@ -25,9 +27,9 @@ export function NotificationSettings() {
     const controller = new AbortController()
     fetchNotificationSettings({ signal: controller.signal })
       .then(setSettings)
-      .catch((err) => { if (!isAbort(err)) setError(err.message) })
+      .catch((err) => { if (!isAbort(err)) { setError(err.message); notify(err.message, { tone: 'error' }) } })
     return () => controller.abort()
-  }, [])
+  }, [notify])
 
   async function toggle(type) {
     if (!settings || savingType) return
@@ -36,9 +38,10 @@ export function NotificationSettings() {
     setSettings((current) => ({ ...current, [type]: enabled }))
     try {
       await updateNotificationSettings([{ type, enabled }])
+      notify('알림 설정을 저장했어요.')
     } catch (err) {
       setSettings((current) => ({ ...current, [type]: !enabled }))
-      setError(err.message || '알림 설정을 저장하지 못했어요.')
+      notify(err.message || '알림 설정을 저장하지 못했어요.', { tone: 'error' })
     } finally {
       setSavingType('')
     }
@@ -48,7 +51,6 @@ export function NotificationSettings() {
     <article className="notice-card">
       <h2>알림 설정</h2>
       <p className="notice-muted">받고 싶은 알림만 켜 두세요.</p>
-      {error && <p className="notice-error" role="alert">{error}</p>}
       <LoadingTransition loading={!settings && !error} skeleton={<LoadingSkeleton variant="settings" label="알림 설정을 불러오는 중" />}>
       {settings && (
         <ul className="notice-settings">

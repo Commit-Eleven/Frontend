@@ -149,7 +149,8 @@
     opacity 0.14s ease;
 }
 .practice-parsons-block:hover,
-.practice-parsons-block:focus-visible {
+.practice-parsons-block:focus-visible,
+.practice-parsons-block[aria-pressed='true'] {
   border-color: var(--primary);
   background: var(--primary-soft);
   color: var(--primary-strong);

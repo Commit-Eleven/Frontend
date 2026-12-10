@@ -6,14 +6,14 @@ import { codingLanguages } from '../../data/navigation.js'
 import { selectCodingLanguage } from '../../hooks/useCodingLanguage.js'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
 import { NotificationSettings } from './NotificationsPage.jsx'
+import { useToast } from '../common/ToastContext.js'
 import './SettingsPage.css'
 
 export function SettingsPage({ language, onNavigate, onLogout }) {
+  const notify = useToast()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const [notice, setNotice] = useState('')
   const [level, setLevel] = useState(() => readStudyLevel(language.code))
-  const [learningNotice, setLearningNotice] = useState('')
   const loggedIn = Boolean(authorizationHeaders().Authorization)
 
   // 로그인 상태면 서버에 저장된 학습 등급을 불러옵니다.
@@ -31,12 +31,15 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
   }, [loggedIn, language.code])
 
   const saveLearning = async (change) => {
-    if (!loggedIn) return
-    setLearningNotice('')
+    if (!loggedIn) {
+      notify('학습 설정을 이 브라우저에 저장했어요.')
+      return
+    }
     try {
       await updateLearningSettings(change)
+      notify('학습 설정을 저장했어요.')
     } catch (requestError) {
-      setLearningNotice(requestError.message || '학습 설정을 저장하지 못했어요.')
+      notify(requestError.message || '학습 설정을 저장하지 못했어요.', { tone: 'error' })
     }
   }
 
@@ -53,16 +56,15 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
   const deleteAccount = async () => {
     setDeleting(true)
-    setNotice('')
     try {
       await deleteMyAccount()
       clearAccessToken()
       localStorage.clear()
       location.replace('/')
     } catch (requestError) {
-      setNotice(requestError.status === 401
+      notify(requestError.status === 401
         ? '로그인한 뒤에 탈퇴할 수 있어요.'
-        : requestError.message || '탈퇴하지 못했어요.')
+        : requestError.message || '탈퇴하지 못했어요.', { tone: 'error' })
       setDeleting(false)
       setConfirmDelete(false)
     }
@@ -123,7 +125,6 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
             )
           })}
         </div>
-        {learningNotice && <p className="settings-delete-notice" role="alert">{learningNotice}</p>}
         {!loggedIn && <p className="settings-learning-hint">로그인하면 학습 언어와 등급이 계정에 저장돼요.</p>}
       </article>
 
@@ -162,7 +163,6 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
         ) : (
           <button type="button" className="settings-delete-button" onClick={() => setConfirmDelete(true)}>회원 탈퇴</button>
         )}
-        {notice && <p className="settings-delete-notice" role="alert">{notice}</p>}
       </article>
     </section>
   )

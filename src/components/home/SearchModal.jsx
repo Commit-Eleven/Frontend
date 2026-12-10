@@ -13,10 +13,14 @@ export function SearchModal({ journey, onClose, onPick }) {
     const q = query.trim().toLocaleLowerCase();
     if (!q)
       return [
-        { label: journey.title, subtitle: '섹션 1 · 현재', chapter: 0 },
+        {
+          label: chapterData[0]?.title ?? journey.title,
+          subtitle: `섹션 ${chapterData[0]?.section ?? 1} · 챕터 ${chapterData[0]?.sectionChapter ?? 1} · 현재`,
+          chapter: 0,
+        },
         {
           label: chapterData[1]?.title ?? chapterData[0]?.title,
-          subtitle: '섹션 1 · 챕터 2',
+          subtitle: `섹션 ${chapterData[1]?.section ?? chapterData[0]?.section ?? 1} · 챕터 ${chapterData[1]?.sectionChapter ?? 2}`,
           chapter: 1,
         },
         ...(journey.nextSectionTitle
@@ -29,12 +33,16 @@ export function SearchModal({ journey, onClose, onPick }) {
         subtitle: `섹션 ${c.section ?? 1} · 챕터 ${c.sectionChapter ?? index + 1}`,
         chapter: index,
       })),
-      ...allMainLessons.map((lesson) => ({
-        label: lesson.title,
-        subtitle: journey.title + ' · 레슨',
-        id: lesson.id,
-        chapter: chapterData.findIndex((c) => c.rows.some((r) => r.main.id === lesson.id)),
-      })),
+      ...allMainLessons.map((lesson) => {
+        const chapter = chapterData.findIndex((item) => item.rows.some((row) => row.main.id === lesson.id));
+        const details = chapterData[chapter];
+        return {
+          label: lesson.title,
+          subtitle: `섹션 ${details?.section ?? 1} · ${details?.title ?? journey.title} · 레슨`,
+          id: lesson.id,
+          chapter,
+        };
+      }),
     ]
       .filter((item) => item.label.toLocaleLowerCase().includes(q))
       .slice(0, 12);
