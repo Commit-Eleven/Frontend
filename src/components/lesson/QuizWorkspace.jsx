@@ -452,7 +452,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                     className="precheck-submit"
                     onClick={continueAfterCorrectAnswer}
                   >
-                    {step === totalSteps - 1 ? '코드 문제 풀기 →' : '다음 문제 →'}
+                    {step === totalSteps - 1 ? '코드 문제 풀기' : '다음 문제'}
                   </button>
                 ) : (
                   <button

@@ -572,7 +572,7 @@ export function Groups({ scrollRef }) {
     <>
       {detailId && !creating ? (
         <>
-          <button type="button" className="group-back" onClick={closeDetail}><span aria-hidden="true">←</span> 그룹 목록</button>
+          <button type="button" className="group-back" onClick={closeDetail}>그룹 목록</button>
           {notice && <p className="group-notice" role="status">✓ {notice}</p>}
           <GroupDetail key={detailId} groupId={detailId} preview={detailPreview} onClose={closeDetail} onChanged={changed} />
         </>
@@ -631,7 +631,7 @@ export function Groups({ scrollRef }) {
               <div className="group-grid">
                 {groups.map((group) => (
                   <GroupCard group={group} key={group.id}>
-                    <button className="group-text-button" onClick={() => openDetail(group.id)} aria-label={`${group.name} 상세 보기`}>상세 보기 <span aria-hidden="true">→</span></button>
+                    <button className="group-text-button" onClick={() => openDetail(group.id)} aria-label={`${group.name} 상세 보기`}>상세 보기</button>
                   </GroupCard>
                 ))}
               </div>

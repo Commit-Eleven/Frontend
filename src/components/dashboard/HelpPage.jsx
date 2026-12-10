@@ -51,7 +51,7 @@ export function HelpPage({ onNavigate }) {
       <div className="help-cta">
         <span aria-hidden="true">✦</span>
         <div><strong>준비됐다면 다시 학습을 시작해요</strong><p>배운 내용을 직접 풀어보면서 익혀 보세요.</p></div>
-        <button type="button" onClick={() => onNavigate('학습')}>학습하기 <b aria-hidden="true">→</b></button>
+        <button type="button" onClick={() => onNavigate('학습')}>학습하기</button>
       </div>
     </section>
   )

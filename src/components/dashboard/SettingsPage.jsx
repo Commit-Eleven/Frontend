@@ -136,10 +136,10 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
         </div>
         <div className="settings-action-list">
           <button type="button" onClick={() => onNavigate('프로필')}>
-            <span><strong>프로필 보기</strong><small>닉네임과 학습 통계를 확인해요.</small></span><b aria-hidden="true">→</b>
+            <span><strong>프로필 보기</strong><small>닉네임과 학습 통계를 확인해요.</small></span>
           </button>
           <button type="button" onClick={() => onNavigate('도움말')}>
-            <span><strong>도움말</strong><small>자주 묻는 질문과 문제 해결 방법</small></span><b aria-hidden="true">→</b>
+            <span><strong>도움말</strong><small>자주 묻는 질문과 문제 해결 방법</small></span>
           </button>
         </div>
       </article>
