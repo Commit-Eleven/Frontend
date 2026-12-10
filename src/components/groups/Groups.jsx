@@ -1,3 +1,5 @@
+import { SlidingTabs } from '../common/SlidingTabs.jsx';
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -34,7 +36,7 @@ import { ToastViewport } from '../common/Toast.jsx'
 import { useToast } from '../common/ToastContext.js'
 import './Groups.css'
 
-const emptyGroup = () => ({ name: '', description: '', capacity: '' })
+const emptyGroup = () => ({ name: '', description: '', capacity: String(GROUP_CAPACITY_DEFAULT) })
 // 예전 버전이 브라우저에 저장하던 그룹 데이터 키. 서버 저장으로 바뀌어 지웁니다.
 const legacyGroupsKey = 'codegram.groups.v1'
 const isAbort = (error) => error?.name === 'CanceledError' || error?.name === 'AbortError'
@@ -47,7 +49,7 @@ function resizeDescription(textarea) {
 }
 
 function GroupImage({ group }) {
-  return <div className="group-avatar"><span aria-hidden="true">{group.name.trim().slice(0, 1) || '〈/〉'}</span></div>
+  return <div className="group-avatar"><span aria-hidden="true">{group.name.trim().slice(0, 1) || <MaterialIcon name="groups" />}</span></div>
 }
 
 function GroupCard({ group, children }) {
@@ -107,7 +109,10 @@ function InviteMembers({ groupId, memberIds }) {
     <section className="group-detail-section">
       <h3>멤버 초대</h3>
       <form className="group-search" onSubmit={search}>
-        <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={35} placeholder="닉네임 또는 닉네임#1234" aria-label="초대할 사용자 검색" />
+        <div className="search-field">
+          <MaterialIcon name="search" size={20} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={35} placeholder="닉네임 또는 닉네임#1234" aria-label="초대할 사용자 검색" />
+        </div>
         <button type="submit" className="group-secondary" disabled={searching}>{searching ? '찾는 중…' : '검색'}</button>
       </form>
       {results.length > 0 && (
@@ -344,7 +349,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
                   <label className="group-field">정원 ({GROUP_CAPACITY_MIN}~{GROUP_CAPACITY_MAX}명, 현재 멤버 수보다 작게는 못 줄여요)
                     <input type="number" min={GROUP_CAPACITY_MIN} max={GROUP_CAPACITY_MAX} value={editing.capacity} onChange={(event) => setEditing({ ...editing, capacity: event.target.value })} />
                   </label>
-                  <div className="group-form-actions">
+                  <div className="standard-modal-actions">
                     <button type="button" className="group-secondary" onClick={() => setEditing(null)} disabled={busy}>취소</button>
                     <button type="submit" className="group-primary" disabled={busy}>{busy ? '저장 중…' : '저장'}</button>
                   </div>
@@ -479,7 +484,10 @@ function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
   return (
     <>
       <form className="group-search" onSubmit={submit}>
-        <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={50} placeholder="그룹 이름으로 찾기" aria-label="그룹 이름 검색" />
+        <div className="search-field">
+          <MaterialIcon name="search" size={20} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={50} placeholder="그룹 이름으로 찾기" aria-label="그룹 이름 검색" />
+        </div>
         <button type="submit" className="group-secondary">검색</button>
       </form>
       {message && <p className="group-error" role="alert">{message}</p>}
@@ -509,7 +517,7 @@ function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
             </div>
           )}
         </>
-        : <div className="group-empty"><div aria-hidden="true">〈/〉</div><h2>찾는 그룹이 없어요</h2><p>다른 이름으로 찾아보거나<br />직접 그룹을 만들어 보세요.</p></div>}
+        : <div className="group-empty"><h2>찾는 그룹이 없어요</h2><p>다른 이름으로 찾아보거나<br />직접 그룹을 만들어 보세요.</p></div>}
       </LoadingTransition>
     </>
   )
@@ -606,20 +614,22 @@ export function Groups({ scrollRef }) {
       <LocalPreviewNotice visible={anonymousPreview} />
       {!loggedIn && !anonymousPreview ? (
         <div className="group-empty">
-          <div aria-hidden="true">〈/〉</div>
           <h2>로그인하고 그룹을 만들어 보세요</h2>
           <p>Google 계정으로 로그인하면<br />그룹을 만들고 함께 학습할 수 있어요.</p>
           <button className="group-primary" onClick={() => beginGoogleLogin()}>Google로 로그인</button>
         </div>
       ) : creating ? (
-        <div className="group-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) closeForm() }}>
-        <section className="group-create-modal" role="dialog" aria-modal="true" aria-labelledby="group-create-title">
+        <div className="standard-modal-backdrop group-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) closeForm() }}>
+        <section className="standard-modal group-create-modal" role="dialog" aria-modal="true" aria-labelledby="group-create-title">
         <ToastViewport scope="group-create" />
-        <button type="button" className="group-modal-close" aria-label="그룹 생성 닫기" onClick={closeForm}>×</button>
-        <div className="group-modal-heading"><span aria-hidden="true">〈/〉</span><div><h2 id="group-create-title">그룹 만들기</h2><p>함께 성장할 그룹의 정보를 입력해 주세요.</p></div></div>
+        <div className="standard-modal-heading">
+          <h2 id="group-create-title">그룹 만들기</h2>
+          <button type="button" className="standard-modal-close" aria-label="그룹 생성 닫기" onClick={closeForm}>
+            <MaterialIcon name="close" size={26} />
+          </button>
+        </div>
         <form className="group-form" onSubmit={save}>
           <section className="group-section">
-            <div className="group-section-heading"><span>01</span><div><h2>그룹 프로필</h2><p>그룹 이름은 꼭 필요하고, 소개와 정원은 비워 둬도 돼요.</p></div></div>
             <label className="group-field">그룹명 <span className="group-required">필수</span>
               <input ref={titleRef} autoComplete="off" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={GROUP_NAME_MAX} placeholder="예: 알고리즘 스터디" required />
               <small>{draft.name.length}/{GROUP_NAME_MAX}</small>
@@ -628,24 +638,30 @@ export function Groups({ scrollRef }) {
               <textarea ref={descriptionRef} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={GROUP_DESCRIPTION_MAX} rows={4} placeholder="예: 매주 3문제씩 함께 풀어요." />
               <small>{draft.description.length}/{GROUP_DESCRIPTION_MAX}</small>
             </label>
-            <label className="group-field">정원 <span className="group-required">선택</span>
-              <input type="number" min={GROUP_CAPACITY_MIN} max={GROUP_CAPACITY_MAX} inputMode="numeric" value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: e.target.value })} placeholder={`비워 두면 ${GROUP_CAPACITY_DEFAULT}명`} />
+            <label className="group-field">정원
+              <input
+                type="text"
+                inputMode="numeric"
+                value={draft.capacity}
+                onChange={(event) => setDraft({ ...draft, capacity: event.target.value.replace(/[^0-9]/g, '') })}
+                required
+              />
               <small>{GROUP_CAPACITY_MIN}~{GROUP_CAPACITY_MAX}명</small>
             </label>
           </section>
-          <div className="group-form-actions">
-            <button type="button" className="group-secondary" onClick={closeForm}>취소</button>
-            <button className="group-primary" disabled={saving || anonymousPreview} type="submit" title={anonymousPreview ? '로컬 미리보기에서는 저장할 수 없어요.' : undefined}>{saving ? '만드는 중…' : '그룹 생성하기'}</button>
+          <div className="standard-modal-actions">
+            <button className="standard-modal-primary" disabled={saving || anonymousPreview} type="submit" title={anonymousPreview ? '로컬 미리보기에서는 저장할 수 없어요.' : undefined}>{saving ? '만드는 중…' : '그룹 생성하기'}</button>
+            <button type="button" className="standard-modal-secondary" onClick={closeForm}>취소</button>
           </div>
         </form>
         </section>
         </div>
       ) : <>
         <div className="group-toolbar">
-          <div className="group-tabs" role="tablist" aria-label="그룹 보기">
+          <SlidingTabs appearance="segmented" className="group-tabs" label="그룹 보기" selected={tab}>
             <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>나의 그룹 <span>{groups.length}</span></button>
             <button type="button" role="tab" aria-selected={tab === 'find'} className={tab === 'find' ? 'is-active' : ''} onClick={() => { setTab('find'); setDetailId(null) }}>그룹 찾기</button>
-          </div>
+          </SlidingTabs>
           <button type="button" className="group-primary group-create-button" onClick={openForm}>그룹 생성하기</button>
         </div>
 
@@ -665,7 +681,6 @@ export function Groups({ scrollRef }) {
               </div>
             ) : (
               <div className="group-empty">
-                <div aria-hidden="true">〈/〉</div>
                 <h2>{anonymousPreview ? '로그인 후 내 그룹이 표시돼요' : '아직 참여한 그룹이 없어요'}</h2>
                 <p>{anonymousPreview ? '로컬 미리보기에서는 계정의 그룹 데이터를 불러오지 않아요.' : <>그룹을 직접 만들거나<br />그룹 찾기에서 마음에 드는 그룹에 참여해 보세요.</>}</p>
                 <div className="group-empty-actions">

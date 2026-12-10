@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react'
 import { fetchUnit } from '../../api/learning.js'
 import { ModalBackdrop } from '../common/ModalBackdrop.jsx'
@@ -37,7 +38,7 @@ export function UnitDetailModal({ unitId, onClose }) {
             <small>{unit?.courseTitle || '단원'}</small>
             <h2 id="unit-modal-title">{unit?.title || '단원 상세'}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="닫기">×</button>
+          <button type="button" onClick={onClose} aria-label="닫기"><MaterialIcon name="close" /></button>
         </header>
         {loading ? <p className="unit-modal-muted">단원 정보를 불러오는 중…</p>
           : error ? <p className="unit-modal-muted" role="alert">{error}</p>
@@ -64,7 +65,7 @@ export function UnitDetailModal({ unitId, onClose }) {
             ) : <p className="unit-modal-muted">이 단원에는 아직 문제가 없어요.</p>}
             {unit.nextUnit && (
               <div className={'unit-modal-next' + (unit.nextUnit.unlocked ? ' is-open' : '')}>
-                <span aria-hidden="true">{unit.nextUnit.unlocked ? '→' : '🔒'}</span>
+                <MaterialIcon name={unit.nextUnit.unlocked ? "arrow_forward" : "lock"} />
                 <div>
                   <strong>다음 단원 · {unit.nextUnit.title}</strong>
                   <small>{unit.nextUnit.unlocked ? '열렸어요! 이어서 학습해 보세요.' : `이 단원 문제를 모두 맞히면 열려요. (${unit.remaining}문제 남음)`}</small>

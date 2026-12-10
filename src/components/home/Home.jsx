@@ -1,3 +1,5 @@
+import { SlidingTabs } from '../common/SlidingTabs.jsx';
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDashboardSummary } from '../../hooks/useDashboardSummary.js';
 import { Stats } from '../common/Stats.jsx';
@@ -49,7 +51,7 @@ export function Home(props) {
   return (
     <div className={'home-layout' + (activeItem === '그룹' ? ' groups-page' : '')}>
       <Sidebar activeItem={activeItem} onNavigate={navigate} onLogout={onLogout} homePath={`/journeys/${language.code}/fundamentals`} />
-      <HomeContent key={language.code} {...props} onNavigate={navigate} transitionStage={transitionStage} />
+      <HomeContent key={activeItem === '학습' ? language.code : 'dashboard'} {...props} onNavigate={navigate} transitionStage={transitionStage} />
       <RightRail onNavigate={navigate} summary={summary} journey={props.journey} completed={props.completed} active={props.active} onSyllabus={props.onSyllabus} />
       <div className="mobile-stats">
         <Stats compact streakDays={summary.home?.stats.streakDays ?? 0} />
@@ -179,7 +181,7 @@ function HomeContent({
         ) : activeItem === '설정' ? (
           <SettingsPage language={language} onNavigate={onNavigate} onLogout={onLogout} />
         ) : activeItem === '도움말' ? (
-          <HelpPage onNavigate={onNavigate} />
+          <HelpPage />
         ) : activeItem === '랭킹' ? (
           <RankingPage />
         ) : activeItem === '알림' ? (
@@ -188,24 +190,21 @@ function HomeContent({
           <>
             <div className="floating-course-card">
               <div>
-                <button className="course-link" onClick={onSyllabus}>
+                <button className="course-link" onClick={() => onSyllabus(currentChapterIndex)}>
                   강의 계획
                 </button>
                 <span className="course-breadcrumb">
-                  › 섹션 {currentSection} · 챕터 {currentChapter?.sectionChapter ?? currentChapterIndex + 1}
+                  <MaterialIcon name="chevron_right" size={14} /> 섹션 {currentSection} · 챕터 {currentChapter?.sectionChapter ?? currentChapterIndex + 1}
                 </span>
                 <h1>{currentChapter?.title ?? journey.title}</h1>
               </div>
               <button type="button" className="course-search" onClick={onSearch} aria-label="강의 검색">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
-                  <circle cx="10.5" cy="10.5" r="6.5" />
-                  <path d="m15.5 15.5 5 5" />
-                </svg>
+                <MaterialIcon name="search" size={18} />
                 <kbd>⌘K</kbd>
               </button>
             </div>
             {sectionTabs.length > 1 && (
-              <div className="section-tabs" role="tablist" aria-label="섹션 이동">
+              <SlidingTabs className="section-tabs" label="섹션 이동" selected={currentSection}>
                 {sectionTabs.map((tab) => (
                   <button
                     type="button"
@@ -218,7 +217,7 @@ function HomeContent({
                     섹션 {tab.section} · {tab.title}
                   </button>
                 ))}
-              </div>
+              </SlidingTabs>
             )}
             {chapterData.map((chapter, index) => (
               <MapChapter

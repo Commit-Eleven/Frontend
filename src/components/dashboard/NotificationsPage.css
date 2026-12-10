@@ -1,7 +1,5 @@
+.notice-tabs { justify-self: start; }
 .notice-page { display: grid; gap: 14px; padding-bottom: 26px; }
-.notice-tabs { display: flex; gap: 6px; border-bottom: 1px solid #e4e4e4; }
-.notice-tabs button { margin-bottom: -1px; padding: 10px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: #888; font-size: var(--dashboard-text-body); font-weight: 700; }
-.notice-tabs button.is-active { border-bottom-color: var(--primary); color: #222; }
 .notice-card { padding: 6px 17px 14px; border: 1px solid #e4e4e4; border-radius: 13px; background: #fff; }
 .notice-card h2 { margin: 14px 0 4px; font-size: var(--dashboard-text-xl); }
 .notice-muted { margin: 14px 0; color: #888; font-size: var(--dashboard-text-body); }
@@ -10,7 +8,7 @@
 .notice-card:has(.loading-skeleton--notifications), .notice-card:has(.notice-list) { padding: 0; border: 0; border-radius: 0; background: none; }
 .notice-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .notice-list li { border: 1px solid #e4e4e4; border-radius: 13px; background: #fff; overflow: hidden; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
-.notice-list li:hover { background: var(--primary-wash); }
+.notice-list li:hover { background: var(--hover-surface); }
 .notice-list li:active { transform: scale(.995); }
 .notice-list li:has(.notice-item:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .notice-item { display: grid; width: 100%; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 20px 24px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -25,7 +23,7 @@
 .notice-item time { color: #999; font-size: var(--dashboard-text-sm); white-space: nowrap; }
 .notice-more { display: block; margin: 8px auto 0; min-height: 32px; padding: 0 16px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; color: #444; font-size: var(--dashboard-text-body); font-weight: 700; }
 .notice-more { transition: background .15s ease, border-color .15s ease; }
-.notice-more:hover:not(:disabled) { background: var(--primary-wash); border-color: var(--primary-border); }
+.notice-more:hover:not(:disabled) { background: var(--hover-surface); border-color: var(--primary-border); }
 .notice-more:disabled { opacity: .45; }
 .notice-text-button { margin-left: 6px; border: 0; background: none; color: var(--primary-strong); font-size: var(--dashboard-text-sm); font-weight: 700; }
 .notice-settings { margin: 0; padding: 0; list-style: none; }

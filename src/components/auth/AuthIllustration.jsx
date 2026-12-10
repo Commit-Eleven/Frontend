@@ -1,9 +1,10 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 /** 코딩 여정을 소개하는 장식 일러스트를 표시합니다. */
 export function AuthIllustration() {
   return (
     <div className="auth-art" aria-hidden="true">
-      <span className="auth-spark spark-one">✦</span>
-      <span className="auth-spark spark-two">✧</span>
+      <span className="auth-spark spark-one"><MaterialIcon name="auto_awesome" /></span>
+      <span className="auth-spark spark-two"><MaterialIcon name="auto_awesome" /></span>
       <div className="auth-float float-html">
         <span>HTML</span><img src="/coddy/auth-languages/html.svg" alt="" />
       </div>
@@ -29,9 +30,9 @@ export function AuthIllustration() {
       <div className="auth-mini-code">
         <span>● ● ●</span>
         <code>&lt;h1&gt;Hello, world!&lt;/h1&gt;</code>
-        <b>✓ 잘했어요!</b>
+        <b><MaterialIcon name="check" size={16} /> 잘했어요!</b>
       </div>
-      <span className="auth-star">★</span>
+      <span className="auth-star"><MaterialIcon name="star" /></span>
     </div>
   );
 }

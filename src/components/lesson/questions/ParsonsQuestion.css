@@ -77,7 +77,7 @@
 .practice-parsons-slot.is-filled,
 .practice-parsons-slot.is-filled:hover:not(:disabled) {
   border-color: var(--primary);
-  background: var(--primary-soft);
+  background: var(--hover-surface);
   color: var(--primary-strong);
 }
 .practice-parsons-slot.is-filled .practice-line-number {
@@ -152,7 +152,7 @@
 .practice-parsons-block:focus-visible,
 .practice-parsons-block[aria-pressed='true'] {
   border-color: var(--primary);
-  background: var(--primary-soft);
+  background: var(--hover-surface);
   color: var(--primary-strong);
   outline: none;
 }

@@ -324,7 +324,7 @@
   color: #4b4b4b;
 }
 .auth-google:hover {
-  background: #f7faf8;
+  background: var(--hover-surface);
 }
 .auth-google svg {
   width: 23px;

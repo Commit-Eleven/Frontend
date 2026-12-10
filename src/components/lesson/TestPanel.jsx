@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import './TestPanel.css';
 
 export function TestPanel({ result, submitting, error, authRequired, onLogin, open, onToggle }) {
@@ -6,7 +7,7 @@ export function TestPanel({ result, submitting, error, authRequired, onLogin, op
       <div className="test-tabs">
         <span className="current">채점 결과</span>
         <button type="button" className="collapse-button" onClick={onToggle} aria-label={open ? '채점 결과 접기' : '채점 결과 펼치기'}>
-          {open ? '⌄' : '⌃'}
+          <MaterialIcon name={open ? "expand_more" : "expand_less"} size={20} />
         </button>
       </div>
       {open && <div className="test-content" aria-live="polite" aria-busy={submitting}>

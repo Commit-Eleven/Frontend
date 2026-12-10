@@ -129,11 +129,8 @@
 .stat b {
   font-weight: 600;
 }
-.stat img {
-  width: 20px;
-  height: 24px;
-  opacity: 0.75;
-}
+.stat-fire > .material-symbol { color: #787878; }
+.stat-fire.is-active > .material-symbol { color: #d8561e; }
 .stat-fire {
   flex: none;
   min-height: 44px;

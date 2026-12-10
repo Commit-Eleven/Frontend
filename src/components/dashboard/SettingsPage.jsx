@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
+import { useEffect, useRef, useState } from 'react'
 import { authorizationHeaders, clearAccessToken } from '../../api/auth.js'
 import { deleteMyAccount, fetchLearningSettings, updateLearningSettings } from '../../api/learning.js'
 import { hasSavedStudyLevel, readStudyLevel, saveStudyLevel, studyLevels } from '../../lib/studyLevel.js'
@@ -13,6 +14,8 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
   const notify = useToast()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [savingLearning, setSavingLearning] = useState(false)
+  const learningRequest = useRef(false)
   const [level, setLevel] = useState(() => readStudyLevel(language.code))
   const loggedIn = Boolean(authorizationHeaders().Authorization)
 
@@ -22,7 +25,7 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
     const controller = new AbortController()
     fetchLearningSettings({ signal: controller.signal })
       .then((settings) => {
-        if (!settings?.studyLevel || hasSavedStudyLevel(language.code)) return
+        if (controller.signal.aborted || !settings?.studyLevel || hasSavedStudyLevel(language.code)) return
         setLevel(settings.studyLevel)
         saveStudyLevel(settings.studyLevel, language.code)
       })
@@ -30,28 +33,37 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
     return () => controller.abort()
   }, [loggedIn, language.code])
 
-  const saveLearning = async (change) => {
-    if (!loggedIn) {
-      notify('학습 설정을 이 브라우저에 저장했어요.')
-      return
-    }
+  const saveLearning = async (change, apply) => {
+    if (learningRequest.current) return
+    learningRequest.current = true
+    setSavingLearning(true)
     try {
-      await updateLearningSettings(change)
-      notify('학습 설정을 저장했어요.')
+      if (loggedIn) await updateLearningSettings(change)
+      apply()
     } catch (requestError) {
-      notify(requestError.message || '학습 설정을 저장하지 못했어요.', { tone: 'error' })
+      notify(requestError.status === 401
+        ? '로그인 세션이 만료됐어요. 다시 로그인해 주세요.'
+        : requestError.message || '학습 설정을 저장하지 못했어요.', { tone: 'error' })
+    } finally {
+      learningRequest.current = false
+      setSavingLearning(false)
     }
   }
 
   const chooseLanguage = (option) => {
-    selectCodingLanguage(option)
-    saveLearning({ language: option.code })
+    if (option.code === language.code) return
+    saveLearning({ language: option.code }, () => {
+      selectCodingLanguage(option)
+      setLevel(readStudyLevel(option.code))
+    })
   }
 
   const chooseLevel = (code) => {
-    setLevel(code)
-    saveStudyLevel(code, language.code)
-    saveLearning({ language: language.code, level: code })
+    if (code === level) return
+    saveLearning({ language: language.code, level: code }, () => {
+      saveStudyLevel(code, language.code)
+      setLevel(code)
+    })
   }
 
   const deleteAccount = async () => {
@@ -80,7 +92,7 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
       <article className="settings-section-card">
         <div className="settings-section-heading">
-          <span className="settings-section-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12" /></svg></span>
+          <span className="settings-section-symbol" aria-hidden="true"><MaterialIcon name="code" size={20} /></span>
           <div><h2>학습 언어</h2><p>언어를 바꾸면 해당 과정과 문제가 열려요.</p></div>
         </div>
         <div className="settings-language-list" role="group" aria-label="학습 언어 선택">
@@ -92,11 +104,12 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
                 key={option.code}
                 className={'settings-language-option' + (selected ? ' is-selected' : '')}
                 aria-pressed={selected}
+                disabled={savingLearning}
                 onClick={() => chooseLanguage(option)}
               >
                 <img src={option.icon} alt="" />
                 <span><strong>{option.label}</strong><small>{option.description}</small></span>
-                {selected && <b aria-hidden="true">✓</b>}
+                {selected && <MaterialIcon name="check" size={18} />}
               </button>
             )
           })}
@@ -105,7 +118,7 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
       <article className="settings-section-card">
         <div className="settings-section-heading">
-          <span className="settings-section-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19h4v-5H4zm6 0h4V9h-4zm6 0h4V5h-4z" /></svg></span>
+          <span className="settings-section-symbol" aria-hidden="true"><MaterialIcon name="bar_chart" size={20} /></span>
           <div><h2>학습 등급</h2><p>{language.label}의 등급이에요. 등급에 따라 열리는 섹션이 달라져요.</p></div>
         </div>
         <div className="settings-language-list" role="group" aria-label="학습 등급 선택">
@@ -117,10 +130,11 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
                 key={option.code}
                 className={'settings-language-option' + (selected ? ' is-selected' : '')}
                 aria-pressed={selected}
+                disabled={savingLearning}
                 onClick={() => chooseLevel(option.code)}
               >
                 <span><strong>{option.label}</strong><small>{option.description}</small></span>
-                {selected && <b aria-hidden="true">✓</b>}
+                {selected && <MaterialIcon name="check" size={18} />}
               </button>
             )
           })}
@@ -128,11 +142,11 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
         {!loggedIn && <p className="settings-learning-hint">로그인하면 학습 언어와 등급이 계정에 저장돼요.</p>}
       </article>
 
-      <NotificationSettings />
+      <NotificationSettings loggedIn={loggedIn} />
 
       <article className="settings-section-card settings-account-card">
         <div className="settings-section-heading">
-          <span className="settings-section-symbol account" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1a7 7 0 0 1 14 0v1" /></svg></span>
+          <span className="settings-section-symbol account" aria-hidden="true"><MaterialIcon name="person" size={20} /></span>
           <div><h2>계정</h2><p>학습 기록을 계정에 안전하게 저장하세요.</p></div>
         </div>
         <div className="settings-action-list">
@@ -142,26 +156,21 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
           <button type="button" onClick={() => onNavigate('도움말')}>
             <span><strong>도움말</strong><small>자주 묻는 질문과 문제 해결 방법</small></span>
           </button>
+          <button type="button" className="settings-account-danger" onClick={onLogout}>
+            <strong>로그아웃</strong>
+          </button>
+          <button type="button" className="settings-account-danger" onClick={() => setConfirmDelete((open) => !open)} aria-expanded={confirmDelete} disabled={deleting}>
+            <strong>회원 탈퇴</strong>
+          </button>
         </div>
-      </article>
-
-      <button type="button" className="settings-logout-button" onClick={onLogout}>로그아웃</button>
-
-      <article className="settings-section-card settings-danger-card">
-        <div className="settings-section-heading">
-          <span className="settings-section-symbol account" aria-hidden="true">!</span>
-          <div><h2>회원 탈퇴</h2><p>탈퇴하면 계정과 학습 기록이 삭제돼요.</p></div>
-        </div>
-        {confirmDelete ? (
-          <div className="settings-delete-confirm" role="alertdialog" aria-label="회원 탈퇴 확인">
-            <p>정말 탈퇴할까요? 이 작업은 되돌릴 수 없어요.</p>
+        {confirmDelete && (
+          <div className="settings-delete-confirm" role="alertdialog" aria-labelledby="settings-delete-title">
+            <p id="settings-delete-title">정말 탈퇴할까요? 계정과 학습 기록이 삭제되며 되돌릴 수 없어요.</p>
             <div>
               <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소</button>
               <button type="button" className="is-danger" onClick={deleteAccount} disabled={deleting}>{deleting ? '처리 중…' : '탈퇴하기'}</button>
             </div>
           </div>
-        ) : (
-          <button type="button" className="settings-delete-button" onClick={() => setConfirmDelete(true)}>회원 탈퇴</button>
         )}
       </article>
     </section>

@@ -1,3 +1,5 @@
+import { SlidingTabs } from '../common/SlidingTabs.jsx';
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -182,8 +184,8 @@ export function FriendsPage() {
       <LocalPreviewNotice visible={anonymousPreview} />
 
       <div className="friends-search-card">
-        <label className="friends-search-field">
-          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" /></svg></span>
+        <div className="search-field">
+          <MaterialIcon name="search" size={20} />
           <input
             type="search"
             maxLength={35}
@@ -202,8 +204,8 @@ export function FriendsPage() {
             setSearchResults([])
             setSearchError('')
             setSearching(false)
-          }} aria-label="검색어 지우기">×</button>}
-        </label>
+          }} aria-label="검색어 지우기"><MaterialIcon name="close" size={18} /></button>}
+        </div>
         {anonymousPreview && query.trim().length >= 2 ? (
           <div className="friends-inline-error" role="status">친구 검색은 로그인 후 사용할 수 있어요.</div>
         ) : searchError && (
@@ -243,7 +245,7 @@ export function FriendsPage() {
         <div className="friends-list-heading">
           <h2>내 친구</h2>
         </div>
-        <div className="friends-tabs" role="tablist" aria-label="친구 목록">
+        <SlidingTabs appearance="segmented" className="friends-tabs" label="친구 목록" selected={activeTab}>
           <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => { setActiveTab('friends'); setConfirmRemove(null); setRemoveError('') }}>
             친구 <span>{accepted.length}</span>
           </button>
@@ -253,7 +255,7 @@ export function FriendsPage() {
           <button type="button" role="tab" aria-selected={activeTab === 'outgoing'} className={activeTab === 'outgoing' ? 'is-active' : ''} onClick={() => { setActiveTab('outgoing'); setConfirmRemove(null); setRemoveError('') }}>
             보낸 요청 <span>{outgoing.length}</span>
           </button>
-        </div>
+        </SlidingTabs>
 
         {removeError && <p className="friends-remove-error" role="alert">{removeError}</p>}
         {loadError?.status === 401 ? (

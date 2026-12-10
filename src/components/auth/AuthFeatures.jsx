@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 /** 문제 풀이·오류 수정·경쟁 학습을 예시 화면과 함께 소개합니다. */
 export function AuthFeatures() {
   return (
@@ -32,14 +33,14 @@ export function AuthFeatures() {
           <div className="auth-quiz-choice is-correct">
             <span>2</span>
             <code>&lt;p&gt;</code>
-            <b>✓</b>
+            <b><MaterialIcon name="check" size={16} /></b>
           </div>
           <div className="auth-quiz-choice">
             <span>3</span>
             <code>&lt;span&gt;</code>
           </div>
           <div className="auth-demo-feedback">
-            ✓ 정답이에요! 한 걸음 더 나아갔어요.
+            <MaterialIcon name="check" size={16} /> 정답이에요! 한 걸음 더 나아갔어요.
           </div>
         </div>
       </section>
@@ -78,7 +79,7 @@ export function AuthFeatures() {
               <i>2</i> &lt;body&gt;
             </span>
             <span className="auth-code-fixed">
-              <i>3</i> &lt;h1&gt;Hello, Codegram!&lt;/h1&gt;<b>✓</b>
+              <i>3</i> &lt;h1&gt;Hello, Codegram!&lt;/h1&gt;<b><MaterialIcon name="check" size={16} /></b>
             </span>
             <span>
               <i>4</i> &lt;/body&gt;
@@ -90,7 +91,7 @@ export function AuthFeatures() {
           <div className="auth-editor-output">
             <small>실행 결과</small>
             <strong>Hello, Codegram!</strong>
-            <span>✓ 모든 테스트를 통과했어요</span>
+            <span><MaterialIcon name="check" size={16} /> 모든 테스트를 통과했어요</span>
           </div>
         </div>
       </section>
@@ -113,7 +114,7 @@ export function AuthFeatures() {
           role="img"
           aria-label="경험치와 순위로 성장하는 경쟁 학습 예시"
         >
-          <div className="auth-growth-star">★</div>
+          <div className="auth-growth-star"><MaterialIcon name="star" /></div>
           <div className="auth-growth-xp">
             오늘도 성장했어요! <strong>+20 XP</strong>
           </div>
