@@ -121,9 +121,7 @@ export function WrongNotes({ language, onOpen }) {
   return (
     <section className="wrong-notes-page" aria-label="오답 노트">
       <div className="wrong-notes-intro">
-        <p className="wrong-notes-eyebrow">{language.label} · 학습 기록</p>
         <h2>오답 노트</h2>
-        <p>틀렸던 문제를 다시 풀고, 이해한 개념을 확인해 보세요.</p>
       </div>
       <LocalPreviewNotice visible={isAnonymousUiPreview()} />
 
@@ -141,7 +139,7 @@ export function WrongNotes({ language, onOpen }) {
             disabled={conceptNotes.length === 0}
             onClick={() => setSessionNotes([...conceptNotes])}
           >
-            복습 시작 <span aria-hidden="true">→</span>
+            복습 시작
           </button>
         </div>
         <div className="wrong-notes-feature-art" aria-hidden="true">
@@ -152,7 +150,6 @@ export function WrongNotes({ language, onOpen }) {
 
       <div className="wrong-notes-list-heading">
         <h3>문제 기록</h3>
-        <span>코드 오답은 원래 문제에서 다시 풀 수 있어요.</span>
       </div>
       <div className="wrong-notes-tabs" role="tablist" aria-label="오답 노트 보기">
         <button
@@ -194,7 +191,6 @@ export function WrongNotes({ language, onOpen }) {
       {visibleNotes.length ? (
         <div className="wrong-notes-list">
           {visibleNotes.map((note) => {
-            const codeNote = note.type === 'code';
             return (
               <article
                 className="wrong-note-card is-clickable"
@@ -220,9 +216,7 @@ export function WrongNotes({ language, onOpen }) {
                 {openError[note.id] && <p className="wrong-note-error" role="alert">{openError[note.id]}</p>}
                 <div className="wrong-note-card-bottom">
                   <span>{note.status === 'resolved' ? '복습 완료' : note.wrongCount + '회 오답'}</span>
-                  <span className="wrong-note-open">
-                    {openingId === note.id ? '불러오는 중...' : codeNote ? '코드 문제로 이동' : '다시 풀기'} <span aria-hidden="true">→</span>
-                  </span>
+                  {openingId === note.id && <span className="wrong-note-open">불러오는 중...</span>}
                 </div>
               </article>
             );

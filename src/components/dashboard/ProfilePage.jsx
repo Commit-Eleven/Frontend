@@ -409,7 +409,7 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
         <article className="profile-progress-card">
           <div className="profile-section-heading">
             <div><h3>학습 진행</h3><p>섹션별로 차근차근 채워 가요.</p></div>
-            <button type="button" onClick={() => onNavigate('학습')}>학습 계속하기 <b aria-hidden="true">→</b></button>
+            <button type="button" onClick={() => onNavigate('학습')}>학습 계속하기</button>
           </div>
           <ul className="profile-section-list">
             {visibleSections.map((item) => {
@@ -435,7 +435,7 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
             <strong>{solved} <span>/ {total}</span></strong>
           </div>
           <div className="profile-progress-track" aria-label={`학습 진행률 ${progress}%`}><span style={{ width: progress + '%' }} /></div>
-          <div className="profile-progress-foot"><span>{progress}% 완료</span><button type="button" onClick={() => onNavigate('학습')}>학습 계속하기 <b aria-hidden="true">→</b></button></div>
+          <div className="profile-progress-foot"><span>{progress}% 완료</span><button type="button" onClick={() => onNavigate('학습')}>학습 계속하기</button></div>
         </article>
       )}
 

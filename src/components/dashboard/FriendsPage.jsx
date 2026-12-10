@@ -29,7 +29,7 @@ function PersonIdentity({ user }) {
       <PersonAvatar name={user.nickname} />
       <div className="community-person-copy">
         <strong>{user.nickname || '코드 학습자'}</strong>
-        <span>#{user.tag || '----'} · {(user.totalExp ?? 0).toLocaleString()} XP</span>
+        <span>#{user.tag || '----'}</span>
       </div>
     </div>
   )
@@ -38,7 +38,6 @@ function PersonIdentity({ user }) {
 function EmptyFriends({ title, description }) {
   return (
     <div className="community-empty">
-      <span className="community-empty-mark" aria-hidden="true">＋</span>
       <h3>{title}</h3>
       <p>{description}</p>
     </div>
@@ -183,13 +182,6 @@ export function FriendsPage() {
       <LocalPreviewNotice visible={anonymousPreview} />
 
       <div className="friends-search-card">
-        <div className="friends-section-title">
-          <div>
-            <h2>친구 찾기</h2>
-            <p>닉네임을 두 글자 이상 입력해 검색하세요.</p>
-          </div>
-          <span className="friends-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" /></svg></span>
-        </div>
         <label className="friends-search-field">
           <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" /></svg></span>
           <input
@@ -249,10 +241,7 @@ export function FriendsPage() {
 
       <div className="friends-list-section">
         <div className="friends-list-heading">
-          <h2>내 네트워크</h2>
-          <button type="button" className="friends-refresh" onClick={reloadFriends} disabled={loading || actionId !== null}>
-            새로고침
-          </button>
+          <h2>내 친구</h2>
         </div>
         <div className="friends-tabs" role="tablist" aria-label="친구 목록">
           <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => { setActiveTab('friends'); setConfirmRemove(null); setRemoveError('') }}>

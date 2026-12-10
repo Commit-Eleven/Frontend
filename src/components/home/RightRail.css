@@ -50,6 +50,10 @@
   white-space: nowrap;
   font-size: 14px;
 }
+.level-top .level-xp {
+  font-size: 22px;
+  font-weight: 800;
+}
 .level-tier {
   font-size: 11px;
   color: var(--primary-strong);

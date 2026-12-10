@@ -46,7 +46,6 @@ export function SyllabusModal({ journey, onClose, onJump, completedCount }) {
                   {chapter.rows.length}개 레슨
                 </small>
               </span>
-              <span>›</span>
             </button>
           ))}
         </div>

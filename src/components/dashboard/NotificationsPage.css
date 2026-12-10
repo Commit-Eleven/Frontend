@@ -17,8 +17,7 @@
 .notice-item:focus-visible { outline: none; }
 .notice-list li:hover .notice-body b { color: var(--primary-strong); }
 .notice-list li:hover time { color: #666; }
-.notice-dot { width: 8px; height: 8px; border-radius: 50%; background: transparent; transition: transform .15s ease; }
-.notice-list li:hover .notice-dot { transform: scale(1.3); }
+.notice-dot { width: 8px; height: 8px; border-radius: 50%; background: transparent; }
 .notice-item.is-unread .notice-dot { background: var(--primary); }
 .notice-body { display: grid; gap: 3px; min-width: 0; font-size: var(--dashboard-text-body); color: #777; overflow-wrap: anywhere; }
 .notice-body b { color: #333; font-size: var(--dashboard-text-body); transition: color .15s ease; }

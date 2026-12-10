@@ -594,7 +594,7 @@ export function Groups({ scrollRef }) {
     <>
       {detailId && !creating ? (
         <>
-          <button type="button" className="group-back" onClick={closeDetail}><span aria-hidden="true">←</span> 그룹 목록</button>
+          <button type="button" className="group-back" onClick={closeDetail}>그룹 목록</button>
           <GroupDetail key={detailId} groupId={detailId} preview={detailPreview} onClose={closeDetail} onChanged={changed} />
         </>
       ) : <>
@@ -602,7 +602,6 @@ export function Groups({ scrollRef }) {
         eyebrow="함께 배우기"
         title="그룹"
         description="함께 배우고, 만들고, 한 걸음 더 성장해요."
-        action={!creating && (loggedIn || anonymousPreview) ? <button type="button" className="group-primary" onClick={openForm}>＋ 그룹 생성하기</button> : null}
       />
       <LocalPreviewNotice visible={anonymousPreview} />
       {!loggedIn && !anonymousPreview ? (
@@ -642,9 +641,12 @@ export function Groups({ scrollRef }) {
         </section>
         </div>
       ) : <>
-        <div className="group-tabs" role="tablist" aria-label="그룹 보기">
-          <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>나의 그룹 <span>{groups.length}</span></button>
-          <button type="button" role="tab" aria-selected={tab === 'find'} className={tab === 'find' ? 'is-active' : ''} onClick={() => { setTab('find'); setDetailId(null) }}>그룹 찾기</button>
+        <div className="group-toolbar">
+          <div className="group-tabs" role="tablist" aria-label="그룹 보기">
+            <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>나의 그룹 <span>{groups.length}</span></button>
+            <button type="button" role="tab" aria-selected={tab === 'find'} className={tab === 'find' ? 'is-active' : ''} onClick={() => { setTab('find'); setDetailId(null) }}>그룹 찾기</button>
+          </div>
+          <button type="button" className="group-primary group-create-button" onClick={openForm}>그룹 생성하기</button>
         </div>
 
         {tab === 'find' ? (
@@ -657,7 +659,7 @@ export function Groups({ scrollRef }) {
               <div className="group-grid">
                 {groups.map((group) => (
                   <GroupCard group={group} key={group.id}>
-                    <button className="group-text-button" onClick={() => openDetail(group.id)} aria-label={`${group.name} 상세 보기`}>상세 보기 <span aria-hidden="true">→</span></button>
+                    <button className="group-text-button" onClick={() => openDetail(group.id)} aria-label={`${group.name} 상세 보기`}>상세 보기</button>
                   </GroupCard>
                 ))}
               </div>
