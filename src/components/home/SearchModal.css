@@ -5,6 +5,8 @@
   border-radius: 13px;
   box-shadow: 0 14px 40px #0003;
   overflow: hidden;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
 }
 .search-input-row {
   height: 58px;
