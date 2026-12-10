@@ -28,6 +28,7 @@ function isInlineParsons(fragments) {
 
 export function ParsonsQuestion({ problem, order, onChange, disabled }) {
   const [draggedFragment, setDraggedFragment] = useState(null);
+  const [selectedFragment, setSelectedFragment] = useState(null);
   const fragments = problem.content.fragments;
   const bankOrder = useMemo(() => shuffledIndexes(fragments), [problem.id, fragments]);
 
@@ -40,6 +41,7 @@ export function ParsonsQuestion({ problem, order, onChange, disabled }) {
     if (sourceSlot !== -1) next[sourceSlot] = displacedFragment ?? null;
     next[targetSlot] = fragmentIndex;
     onChange(next);
+    setSelectedFragment(null);
   };
 
   const handleDrop = (event, targetSlot) => {
@@ -85,10 +87,17 @@ export function ParsonsQuestion({ problem, order, onChange, disabled }) {
               aria-label={`${position + 1}번 위치${fragmentIndex === null ? ', 비어 있음' : `, ${fragments[fragmentIndex]}. 클릭하여 비우기`}`}
               disabled={disabled}
               draggable={fragmentIndex !== null && !disabled}
-              onClick={() =>
-                fragmentIndex !== null &&
-                onChange(order.map((item, index) => (index === position ? null : item)))
-              }
+              data-slot-index={position}
+              onClick={() => {
+                if (selectedFragment !== null) {
+                  placeFragment(selectedFragment, position);
+                  return;
+                }
+                if (fragmentIndex !== null) {
+                  setSelectedFragment(null);
+                  onChange(order.map((item, index) => (index === position ? null : item)));
+                }
+              }}
               onDragStart={(event) => {
                 event.dataTransfer.effectAllowed = 'move';
                 event.dataTransfer.setData('text/plain', String(fragmentIndex));
@@ -133,8 +142,18 @@ export function ParsonsQuestion({ problem, order, onChange, disabled }) {
                 type="button"
                 key={fragmentIndex}
                 className={`practice-parsons-block${draggedFragment === fragmentIndex ? ' is-dragging' : ''}`}
+                data-fragment-index={fragmentIndex}
                 draggable={!disabled}
-                onClick={() => addNext(fragmentIndex)}
+                aria-pressed={selectedFragment === fragmentIndex}
+                onClick={() => {
+                  if (disabled) return;
+                  const emptySlot = order.indexOf(null);
+                  if (emptySlot !== -1) {
+                    addNext(fragmentIndex);
+                  } else {
+                    setSelectedFragment((current) => current === fragmentIndex ? null : fragmentIndex);
+                  }
+                }}
                 onDragStart={(event) => {
                   event.dataTransfer.effectAllowed = 'move';
                   event.dataTransfer.setData('text/plain', String(fragmentIndex));

@@ -28,6 +28,10 @@ import {
   updateGroup,
 } from '../../api/groups.js'
 import { groupErrorMessage, validateGroup } from '../../lib/groups.js'
+import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
+import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
+import { ToastViewport } from '../common/Toast.jsx'
+import { useToast } from '../common/ToastContext.js'
 import './Groups.css'
 
 const emptyGroup = () => ({ name: '', description: '', capacity: '' })
@@ -65,6 +69,7 @@ function GroupCard({ group, children }) {
 }
 
 function InviteMembers({ groupId, memberIds }) {
+  const notify = useToast()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [searching, setSearching] = useState(false)
@@ -92,7 +97,7 @@ function InviteMembers({ groupId, memberIds }) {
     try {
       await inviteToGroup(groupId, person.id)
       setInvited((list) => [...list, person.id])
-      setMessage(`${displayName(person)}님에게 초대를 보냈어요.`)
+      notify(`${displayName(person)}님에게 초대를 보냈어요.`)
     } catch (error) {
       setMessage(groupErrorMessage(error, '초대를 보내지 못했어요.'))
     }
@@ -128,6 +133,7 @@ function InviteMembers({ groupId, memberIds }) {
 }
 
 function GroupDetail({ groupId, preview, onClose, onChanged }) {
+  const notify = useToast()
   const [state, setState] = useState({ loading: true, data: null, ranking: null, rankingError: '', error: '' })
   const [reloadKey, setReloadKey] = useState(0)
   const [confirm, setConfirm] = useState(null)
@@ -143,6 +149,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
   }, [editing?.description])
 
   useEffect(() => {
+    if (isAnonymousUiPreview()) return undefined
     const controller = new AbortController()
     const { signal } = controller
     Promise.all([
@@ -205,7 +212,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
         return
       }
       await transferGroupOwner(groupId, confirm.member.id)
-      setMessage(`${displayName(confirm.member)}님에게 방장을 넘겼어요.`)
+      notify(`${displayName(confirm.member)}님에게 방장을 넘겼어요.`)
       setConfirm(null)
       setReloadKey((key) => key + 1)
       onChanged()
@@ -230,7 +237,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
     try {
       await updateGroup(groupId, body)
       setEditing(null)
-      setMessage('그룹 정보를 수정했어요.')
+      notify('그룹 정보를 수정했어요.')
       setReloadKey((key) => key + 1)
       onChanged()
     } catch (error) {
@@ -378,6 +385,7 @@ function ReceivedInvites({ reloadKey, onAccepted }) {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
+    if (isAnonymousUiPreview()) return undefined
     const controller = new AbortController()
     fetchMyGroupInvites({ signal: controller.signal }).then(setInvites).catch(() => {})
     return () => controller.abort()
@@ -420,15 +428,16 @@ function ReceivedInvites({ reloadKey, onAccepted }) {
   )
 }
 
-function FindGroups({ myGroupIds, onJoined, onOpen }) {
+function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState({ query: '', page: 1 })
-  const [result, setResult] = useState({ loading: true, items: [], total: 0, error: '' })
+  const [result, setResult] = useState({ loading: !preview, items: [], total: 0, error: '' })
   const [joining, setJoining] = useState('')
   const [message, setMessage] = useState('')
   const limit = 12
 
   useEffect(() => {
+    if (preview) return undefined
     const controller = new AbortController()
     searchGroups({ ...search, limit }, { signal: controller.signal })
       .then((data) => setResult({ loading: false, items: data.items, total: data.total, error: '' }))
@@ -436,10 +445,14 @@ function FindGroups({ myGroupIds, onJoined, onOpen }) {
         if (!isAbort(error)) setResult({ loading: false, items: [], total: 0, error: groupErrorMessage(error, '그룹을 불러오지 못했어요.') })
       })
     return () => controller.abort()
-  }, [search])
+  }, [preview, search])
 
   function submit(event) {
     event.preventDefault()
+    if (preview) {
+      setMessage('그룹 검색은 로그인 후 사용할 수 있어요.')
+      return
+    }
     setResult((current) => ({ ...current, loading: true }))
     setSearch({ query, page: 1 })
   }
@@ -504,6 +517,8 @@ function FindGroups({ myGroupIds, onJoined, onOpen }) {
 
 export function Groups({ scrollRef }) {
   const loggedIn = canUseGroupApi()
+  const anonymousPreview = isAnonymousUiPreview()
+  const notify = useToast()
   const [tab, setTab] = useState('mine')
   const [groups, setGroups] = useState([])
   const [loading, setLoading] = useState(loggedIn)
@@ -511,8 +526,6 @@ export function Groups({ scrollRef }) {
   const [reloadKey, setReloadKey] = useState(0)
   const [creating, setCreating] = useState(false)
   const [draft, setDraft] = useState(emptyGroup)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
   const [detailId, setDetailId] = useState(null)
   const [detailPreview, setDetailPreview] = useState(null)
@@ -522,6 +535,15 @@ export function Groups({ scrollRef }) {
   useLayoutEffect(() => {
     resizeDescription(descriptionRef.current)
   }, [creating, draft.description])
+
+  useEffect(() => {
+    if (!creating) return undefined
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape' && !saving) setCreating(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [creating, saving])
 
   useEffect(() => {
     try { window.localStorage.removeItem(legacyGroupsKey) } catch { /* 저장소를 쓸 수 없으면 무시합니다. */ }
@@ -540,21 +562,21 @@ export function Groups({ scrollRef }) {
   }, [loggedIn, reloadKey])
 
   function reload() { setLoading(true); setLoadError(''); setReloadKey((key) => key + 1) }
-  function changed(text) { if (text) setNotice(text); reload() }
+  function changed(text) { if (text) notify(text); reload() }
   function openForm() {
-    setDraft(emptyGroup()); setCreating(true); setError(''); setNotice(''); setDetailId(null)
+    setDraft(emptyGroup()); setCreating(true); setDetailId(null)
     requestAnimationFrame(() => titleRef.current?.focus())
   }
-  function closeForm() { setCreating(false); setError('') }
-  function openDetail(groupId, preview = null) { setDetailId(groupId); setDetailPreview(preview); setNotice(''); scrollRef.current?.scrollTo(0, 0) }
+  function closeForm() { setCreating(false) }
+  function openDetail(groupId, preview = null) { setDetailId(groupId); setDetailPreview(preview); scrollRef.current?.scrollTo(0, 0) }
   function closeDetail() { setDetailId(null); scrollRef.current?.scrollTo(0, 0) }
 
   async function save(event) {
     event.preventDefault()
-    if (saving) return
+    if (saving || anonymousPreview) return
     const validation = validateGroup(draft)
-    if (validation) { setError(validation); return }
-    setSaving(true); setError('')
+    if (validation) { notify(validation, { tone: 'error', scope: 'group-create' }); return }
+    setSaving(true)
     try {
       const created = await createGroup(draft)
       closeForm()
@@ -562,7 +584,7 @@ export function Groups({ scrollRef }) {
       changed(`'${created.group.name || draft.name.trim()}' 그룹을 만들었어요.`)
       if (created.group.id) openDetail(created.group.id)
     } catch (requestError) {
-      setError(groupErrorMessage(requestError, '그룹을 만들지 못했어요.'))
+      notify(groupErrorMessage(requestError, '그룹을 만들지 못했어요.'), { tone: 'error', scope: 'group-create' })
     } finally {
       setSaving(false)
     }
@@ -573,19 +595,17 @@ export function Groups({ scrollRef }) {
       {detailId && !creating ? (
         <>
           <button type="button" className="group-back" onClick={closeDetail}><span aria-hidden="true">←</span> 그룹 목록</button>
-          {notice && <p className="group-notice" role="status">✓ {notice}</p>}
           <GroupDetail key={detailId} groupId={detailId} preview={detailPreview} onClose={closeDetail} onChanged={changed} />
         </>
       ) : <>
       <DashboardPageHeader
-        eyebrow={creating ? '새 그룹' : '함께 배우기'}
-        title={creating ? '그룹 생성하기' : '그룹'}
-        description={creating ? '함께 성장할 그룹의 이야기를 알려 주세요.' : '함께 배우고, 만들고, 한 걸음 더 성장해요.'}
-        action={!creating && loggedIn ? <button type="button" className="group-primary" onClick={openForm}>＋ 그룹 생성하기</button> : null}
+        eyebrow="함께 배우기"
+        title="그룹"
+        description="함께 배우고, 만들고, 한 걸음 더 성장해요."
+        action={!creating && (loggedIn || anonymousPreview) ? <button type="button" className="group-primary" onClick={openForm}>＋ 그룹 생성하기</button> : null}
       />
-      {notice && <p className="group-notice" role="status">✓ {notice}</p>}
-
-      {!loggedIn ? (
+      <LocalPreviewNotice visible={anonymousPreview} />
+      {!loggedIn && !anonymousPreview ? (
         <div className="group-empty">
           <div aria-hidden="true">〈/〉</div>
           <h2>로그인하고 그룹을 만들어 보세요</h2>
@@ -593,6 +613,11 @@ export function Groups({ scrollRef }) {
           <button className="group-primary" onClick={() => beginGoogleLogin()}>Google로 로그인</button>
         </div>
       ) : creating ? (
+        <div className="group-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) closeForm() }}>
+        <section className="group-create-modal" role="dialog" aria-modal="true" aria-labelledby="group-create-title">
+        <ToastViewport scope="group-create" />
+        <button type="button" className="group-modal-close" aria-label="그룹 생성 닫기" onClick={closeForm}>×</button>
+        <div className="group-modal-heading"><span aria-hidden="true">〈/〉</span><div><h2 id="group-create-title">그룹 만들기</h2><p>함께 성장할 그룹의 정보를 입력해 주세요.</p></div></div>
         <form className="group-form" onSubmit={save}>
           <section className="group-section">
             <div className="group-section-heading"><span>01</span><div><h2>그룹 프로필</h2><p>그룹 이름은 꼭 필요하고, 소개와 정원은 비워 둬도 돼요.</p></div></div>
@@ -609,12 +634,13 @@ export function Groups({ scrollRef }) {
               <small>{GROUP_CAPACITY_MIN}~{GROUP_CAPACITY_MAX}명</small>
             </label>
           </section>
-          {error && <p className="group-error" role="alert">{error}</p>}
           <div className="group-form-actions">
             <button type="button" className="group-secondary" onClick={closeForm}>취소</button>
-            <button className="group-primary" disabled={saving} type="submit">{saving ? '만드는 중…' : '그룹 생성하기'}</button>
+            <button className="group-primary" disabled={saving || anonymousPreview} type="submit" title={anonymousPreview ? '로컬 미리보기에서는 저장할 수 없어요.' : undefined}>{saving ? '만드는 중…' : '그룹 생성하기'}</button>
           </div>
         </form>
+        </section>
+        </div>
       ) : <>
         <div className="group-tabs" role="tablist" aria-label="그룹 보기">
           <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>나의 그룹 <span>{groups.length}</span></button>
@@ -622,7 +648,7 @@ export function Groups({ scrollRef }) {
         </div>
 
         {tab === 'find' ? (
-          <FindGroups myGroupIds={groups.map((group) => group.id)} onJoined={(text) => { changed(text); setTab('mine') }} onOpen={(group) => openDetail(group.id, group)} />
+          <FindGroups myGroupIds={groups.map((group) => group.id)} onJoined={(text) => { changed(text); setTab('mine') }} onOpen={(group) => openDetail(group.id, group)} preview={anonymousPreview} />
         ) : <>
           <ReceivedInvites reloadKey={reloadKey} onAccepted={changed} />
           <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="groups" label="그룹 목록을 불러오는 중" />}>
@@ -638,8 +664,8 @@ export function Groups({ scrollRef }) {
             ) : (
               <div className="group-empty">
                 <div aria-hidden="true">〈/〉</div>
-                <h2>아직 참여한 그룹이 없어요</h2>
-                <p>그룹을 직접 만들거나<br />그룹 찾기에서 마음에 드는 그룹에 참여해 보세요.</p>
+                <h2>{anonymousPreview ? '로그인 후 내 그룹이 표시돼요' : '아직 참여한 그룹이 없어요'}</h2>
+                <p>{anonymousPreview ? '로컬 미리보기에서는 계정의 그룹 데이터를 불러오지 않아요.' : <>그룹을 직접 만들거나<br />그룹 찾기에서 마음에 드는 그룹에 참여해 보세요.</>}</p>
                 <div className="group-empty-actions">
                   <button className="group-secondary" onClick={() => setTab('find')}>그룹 찾기</button>
                   <button className="group-primary" onClick={openForm}>첫 그룹 만들기</button>

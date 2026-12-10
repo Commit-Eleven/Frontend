@@ -90,6 +90,13 @@ function supportsQuestionType(type, problem) {
   return !('starter_code' in content) && !('runtime' in content) && !('testcases' in content);
 }
 
+function problemLanguage(problem) {
+  const explicit = problem?.language ?? problem?.languageCode ?? problem?.problemLanguage ?? problem?.tag ?? ''
+  if (explicit) return normalizeProblemLanguage(explicit)
+  const idHint = String(problem?.id ?? '').match(/^(javascript|js|python|py|java|html|html_css)(?=[\s:_-]|$)/i)?.[1]
+  return idHint ? normalizeProblemLanguage(idHint) : ''
+}
+
 export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, onComplete, onLogin }) {
   const [step, setStep] = useState(0);
   const [request, setRequest] = useState(0);
@@ -136,9 +143,11 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
     fetchLessonProblems(lesson.id, { signal: controller.signal })
       .then(({ problems }) => {
         if (controller.signal.aborted) return;
-        const usable = problems.filter(
-          (item) => item.type !== 'code' && supportsQuestionType(item.type, item),
-        );
+        const usable = problems.filter((item) => {
+          const itemLanguage = problemLanguage(item)
+          return item.type !== 'code' && supportsQuestionType(item.type, item) &&
+            (!itemLanguage || itemLanguage === language.code)
+        });
         const saved = readQuizSave(languageCode, lesson.id);
         if (saved && saved.ids.length > 0) {
           const restored = saved.ids.map((id) => usable.find((item) => item.id === id));
@@ -203,9 +212,9 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
       })
       .then((nextProblem) => {
         if (!nextProblem || controller.signal.aborted) return;
-        const problemLanguage = normalizeProblemLanguage(nextProblem.language);
+        const fetchedLanguage = problemLanguage(nextProblem);
         if (
-          (problemLanguage && problemLanguage !== language.code) ||
+          (fetchedLanguage && fetchedLanguage !== language.code) ||
           !supportsQuestionType(type, nextProblem)
         ) {
           show(examplePracticeProblem(type, lesson, language.code), 'language-unavailable');

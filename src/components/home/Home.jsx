@@ -13,6 +13,7 @@ import { HelpPage } from '../dashboard/HelpPage.jsx';
 import { NotificationsPage } from '../dashboard/NotificationsPage.jsx';
 import { RankingPage } from '../dashboard/RankingPage.jsx';
 import { Groups } from '../groups/Groups.jsx';
+import { pathForHomeItem } from '../../app/routes.js';
 import './Home.css';
 
 export function Home(props) {
@@ -22,6 +23,8 @@ export function Home(props) {
   const transitionTimer = useRef(null);
   const navigate = useCallback((label) => {
     window.clearTimeout(transitionTimer.current);
+    const nextPath = pathForHomeItem(label, language.code);
+    if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
     if (label === activeItem || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTransitionStage('idle');
       onActiveItemChange(label);
@@ -36,7 +39,7 @@ export function Home(props) {
       setTransitionStage('entering');
       transitionTimer.current = window.setTimeout(() => setTransitionStage('idle'), 200);
     }, 100);
-  }, [activeItem, onActiveItemChange, onSelect]);
+  }, [activeItem, language.code, onActiveItemChange, onSelect]);
 
   useEffect(() => {
     transitionTimer.current = window.setTimeout(() => setTransitionStage('idle'), 200);
@@ -75,6 +78,8 @@ function HomeContent({
   const { chapterData } = journey;
   const centerRef = useRef(null);
   const activeRef = useRef(null);
+  const sectionScrollTimer = useRef(null);
+  const pendingSection = useRef(null);
   const [visibleChapter, setVisibleChapter] = useState(0);
   // 등급을 낮추면 이전에 보던 챕터가 새 목록에 없을 수 있습니다.
   const currentChapterIndex = chapterData[visibleChapter]
@@ -121,8 +126,14 @@ function HomeContent({
     if (!jumpTo || activeItem !== '학습') return;
     const target = document.getElementById('chapter-' + jumpTo.chapter);
     if (!target || !centerRef.current) return;
+    pendingSection.current = jumpTo.chapter;
+    window.clearTimeout(sectionScrollTimer.current);
     centerRef.current.scrollTo({ top: target.offsetTop - 150, behavior: 'smooth' });
     setVisibleChapter(jumpTo.chapter);
+    sectionScrollTimer.current = window.setTimeout(() => {
+      setVisibleChapter(jumpTo.chapter);
+      pendingSection.current = null;
+    }, 700);
   }, [activeItem, jumpTo]);
   const sectionTabs = chapterData
     .map((chapter, index) => ({ section: chapter.section ?? 1, title: chapter.sectionTitle, index, start: chapter.sectionStart }))
@@ -130,11 +141,18 @@ function HomeContent({
   const goToChapter = (index) => {
     const target = document.getElementById('chapter-' + index);
     if (!target || !centerRef.current) return;
+    pendingSection.current = index;
+    window.clearTimeout(sectionScrollTimer.current);
     centerRef.current.scrollTo({ top: target.offsetTop - 150, behavior: 'smooth' });
     setVisibleChapter(index);
+    sectionScrollTimer.current = window.setTimeout(() => {
+      setVisibleChapter(index);
+      pendingSection.current = null;
+    }, 700);
   };
   const handleScroll = () => {
     if (!centerRef.current) return;
+    if (pendingSection.current !== null) return;
     const rect = centerRef.current.getBoundingClientRect();
     let found = 0;
     chapterData.forEach((_, index) => {
@@ -143,6 +161,7 @@ function HomeContent({
     });
     setVisibleChapter(found);
   };
+  useEffect(() => () => window.clearTimeout(sectionScrollTimer.current), []);
   return (
     <main className="center-pane" ref={centerRef} onScroll={activeItem === '학습' ? handleScroll : undefined}>
       <div

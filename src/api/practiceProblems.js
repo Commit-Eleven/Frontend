@@ -15,7 +15,7 @@ export function problemTagForLanguage(language) {
 
 export function normalizeProblemLanguage(language) {
   const normalized = String(language ?? '').toLowerCase()
-  return normalized === 'js' ? 'javascript' : normalized
+  return ({ js: 'javascript', py: 'python', html_css: 'html' })[normalized] || normalized
 }
 
 export async function fetchProblemTags({ signal } = {}) {

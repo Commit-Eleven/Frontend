@@ -5,7 +5,7 @@ import { SearchModal } from '../components/home/SearchModal.jsx';
 import { SyllabusModal } from '../components/home/SyllabusModal.jsx';
 import { useCodingLanguage } from '../hooks/useCodingLanguage.js';
 import { journeyFor } from '../data/curricula.js';
-import { getViewFromPath } from './routes.js';
+import { getViewFromPath, homeItemFromPath } from './routes.js';
 import { AuthErrorPage } from '../pages/AuthErrorPage.jsx';
 import { AuthPage } from '../pages/AuthPage.jsx';
 import { beginGoogleLogin } from '../api/auth.js';
@@ -18,33 +18,19 @@ const Lesson = lazy(() =>
   import('../components/lesson/Lesson.jsx').then(({ Lesson: Screen }) => ({ default: Screen })),
 );
 
-const homeItemKey = 'codegram-home-item';
-
 export default function App() {
   const language = useCodingLanguage();
-  // 프로필·랭킹 같은 화면은 주소가 바뀌지 않으므로, 새로고침해도 같은 화면에 머물도록 기억합니다.
-  const [activeHomeItem, setActiveHomeItemState] = useState(() => {
-    try {
-      return sessionStorage.getItem(homeItemKey) || '학습';
-    } catch {
-      return '학습';
-    }
-  });
-  const setActiveHomeItem = (item) => {
-    setActiveHomeItemState(item);
-    try {
-      if (item && item !== '학습') sessionStorage.setItem(homeItemKey, item);
-      else sessionStorage.removeItem(homeItemKey);
-    } catch {
-      /* 저장소를 쓸 수 없으면 기억하지 않습니다. */
-    }
-  };
+  const [activeHomeItem, setActiveHomeItemState] = useState(() => homeItemFromPath(window.location.pathname));
+  const setActiveHomeItem = (item) => setActiveHomeItemState(item);
   const [currentUrl, setCurrentUrl] = useState(() => window.location.href);
   const { pathname, searchParams } = new URL(currentUrl);
   const view = getViewFromPath(pathname);
 
   useEffect(() => {
-    const syncRoute = () => setCurrentUrl(window.location.href);
+    const syncRoute = () => {
+      setCurrentUrl(window.location.href);
+      setActiveHomeItemState(homeItemFromPath(window.location.pathname));
+    };
     window.addEventListener('popstate', syncRoute);
     return () => window.removeEventListener('popstate', syncRoute);
   }, []);
