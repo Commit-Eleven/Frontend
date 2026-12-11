@@ -37,6 +37,14 @@ test('wrong answers are deduplicated, resolved, and reopened by another miss', (
     assert.equal(readWrongNotes()[0].wrongCount, 2);
     assert.equal(readWrongNotes()[0].status, 'unresolved');
 
+    assert.equal(resolveWrongNoteForProblem({
+      language: context.language,
+      lessonId: 'another-lesson',
+      type: context.type,
+      problemId: context.problem.id,
+    }), null);
+    assert.equal(readWrongNotes()[0].status, 'unresolved');
+
     resolveWrongNoteForProblem({
       language: context.language,
       lessonId: context.lessonId,
