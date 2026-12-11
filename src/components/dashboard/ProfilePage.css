@@ -35,14 +35,17 @@
 .profile-edit-button:hover { background: var(--hover-surface); }
 .profile-edit-form {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   align-items: start;
-  gap: 20px 24px;
+  gap: 20px;
 }
 .profile-edit-form .group-field { margin-bottom: 0; }
+.profile-nickname-field { align-self: start; padding-top: 2px; }
+.profile-edit-form .profile-nickname-field small { text-align: start; }
 .profile-edit-form .standard-modal-actions { grid-column: 1 / -1; }
 @media (max-width: 420px) {
   .profile-edit-form { grid-template-columns: minmax(0, 1fr); }
+  .profile-nickname-field { padding-top: 0; }
 }
 .profile-avatar-error { margin: 0; color: #a63225; font-size: var(--dashboard-text-sm); }
 .profile-notice { margin: 10px 0 0; color: var(--primary-strong); font-size: var(--dashboard-text-sm); }
@@ -134,18 +137,31 @@
 .profile-section-list li > div:first-child { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: var(--dashboard-text-sm); }
 .profile-section-list small { flex: none; color: #888; }
 
+.profile-edit-form .profile-avatar-field {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
 .profile-avatar-field input[hidden] { display: none; }
 .profile-avatar-pick {
   display: grid;
-  width: 112px;
-  height: 112px;
-  margin-top: 10px;
+  width: 100px;
+  height: 100px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: var(--primary-soft);
   cursor: pointer;
 }
+.profile-avatar-reset {
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--primary-strong);
+  font-size: var(--dashboard-text-xs);
+}
+.profile-avatar-reset:hover:not(:disabled) { text-decoration: underline; }
 .profile-avatar-pick:hover:not(:disabled) { box-shadow: 0 0 0 3px var(--primary-soft); }
 .profile-modal-avatar-preview { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .profile-avatar-placeholder { display: grid; place-items: center; color: var(--primary-strong); font-size: 24px; }
