@@ -13,7 +13,7 @@ import {
   searchPeople,
   sendFriendRequest,
 } from '../../api/community.js'
-import { DashboardPageHeader } from './DashboardPageHeader.jsx'
+import { DashboardPageHeader, DashboardToolbarButton } from './DashboardPageHeader.jsx'
 import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
 import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import { useToast } from '../common/ToastContext.js'
@@ -46,6 +46,24 @@ function EmptyFriends({ title, description }) {
       <p>{description}</p>
     </div>
   )
+}
+
+export function FriendSearchHint({ query }) {
+  if (query.trim().length >= 2) return null;
+  return (
+    <div className="friends-search-hint">
+      <p>닉네임으로 친구를 찾아보세요</p>
+      <span>두 글자 이상 입력하면 검색 결과가 표시돼요.</span>
+    </div>
+  );
+}
+
+export function FriendSearchAction({ requested, sending, disabled, onClick }) {
+  return (
+    <button type="button" className="friends-search-action" disabled={disabled} onClick={onClick}>
+      {requested ? '요청됨' : sending ? '전송 중' : '친구 추가'}
+    </button>
+  );
 }
 
 export function FriendsPage() {
@@ -215,6 +233,7 @@ export function FriendsPage() {
             />
             {query && <button type="button" onClick={() => { updateSearch(''); searchInputRef.current?.focus() }} aria-label="검색어 지우기"><MaterialIcon name="close" size={18} /></button>}
           </div>
+          <FriendSearchHint query={query} />
           {anonymousPreview && query.trim().length >= 2 ? (
             <div className="friends-inline-error" role="status">친구 검색은 로그인 후 사용할 수 있어요.</div>
           ) : searchError && (
@@ -235,14 +254,8 @@ export function FriendsPage() {
                 return (
                   <div className="friends-search-result" key={user.id}>
                     <PersonIdentity user={user} />
-                    <button
-                      type="button"
-                      className={requested ? 'friends-small-button is-sent' : 'friends-small-button'}
-                      disabled={requested || actionId !== null}
-                      onClick={() => handleSendRequest(user)}
-                    >
-                      {requested ? '요청됨' : actionId === user.id ? '전송 중' : '친구 추가'}
-                    </button>
+                    <FriendSearchAction requested={requested} sending={actionId === user.id}
+                      disabled={requested || actionId !== null} onClick={() => handleSendRequest(user)} />
                   </div>
                 )
               })}
@@ -264,7 +277,7 @@ export function FriendsPage() {
               보낸 요청 <span>{outgoing.length}</span>
             </button>
           </SlidingTabs>
-          <button type="button" className="friends-add-button" aria-haspopup="dialog" onClick={() => setAddingFriend(true)}>친구 추가하기</button>
+          <DashboardToolbarButton onClick={() => setAddingFriend(true)}>친구 추가하기</DashboardToolbarButton>
         </div>
 
         {removeError && <p className="friends-remove-error" role="alert">{removeError}</p>}

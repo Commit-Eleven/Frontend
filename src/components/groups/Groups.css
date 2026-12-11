@@ -15,8 +15,7 @@
 .group-text-button.is-plain{border-color:#e0e0e0;color:#555}
 
 .group-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.group-create-button{min-height:48px;padding:0 24px;border-radius:12px}
-@media (max-width:480px){.group-toolbar{align-items:stretch}.group-tabs{display:flex}.group-tabs button{flex:1}.group-create-button{width:100%}}
+@media (max-width:480px){.group-toolbar{align-items:stretch}.group-tabs{display:flex}.group-tabs button{flex:1}}
 
 .group-grid{display:grid;gap:12px}
 .group-card{position:relative;min-width:0;padding:17px;border:var(--panel-border-width) solid #e4e4e4;border-radius:13px;background:#fff}
@@ -68,10 +67,24 @@
 .group-detail-heading h1 { margin: 0; font-size: var(--dashboard-text-4xl); line-height: 1.25; letter-spacing: -.4px; overflow-wrap: anywhere; }
 .group-detail-heading .group-description { margin: 6px 0 0; }
 .group-detail-state { margin: 10px 0 0; color: #777; font-size: var(--dashboard-text-body); line-height: 1.6; }
-.group-detail-meta { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 18px 0 0; }
-.group-detail-meta > div { display: grid; align-content: start; gap: 4px; min-width: 0; }
-.group-detail-meta dt { color: #6b6b6b; font-size: var(--dashboard-text-xs); }
-.group-detail-meta dd { margin: 0; font-size: var(--dashboard-text-body); font-weight: 700; overflow-wrap: anywhere; }
+.group-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin: 14px 0 0;
+  font-size: var(--dashboard-text-sm);
+  line-height: 1.45;
+}
+.group-detail-meta > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.group-detail-meta > div:not(:last-child) { padding-inline-end: 10px; margin-inline-end: 10px; border-inline-end: 1px solid #dedede; }
+.group-detail-meta dt { flex: none; color: #6b6b6b; }
+.group-detail-meta dd { margin: 0; color: #222; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .group-detail-section { margin-top: 12px; }
 .group-detail-section h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: var(--dashboard-text-lg); }
 .group-detail-count { border-radius: 99px; padding: 2px 8px; background: #f2f3f3; color: #555; font-size: var(--dashboard-text-xs); }
@@ -155,5 +168,55 @@
 .group-more-popover .group-more-danger { color: var(--danger-text); }
 .group-more-popover .group-more-danger:is(:hover, :focus-visible) { background: var(--danger-hover-surface); }
 .group-invite-dialog .toast-viewport.is-scoped { margin: 12px 0 0; }
-.group-invite-dialog .group-search { margin: 20px 0 0; }
-.group-invite-dialog .group-detail-members { margin-top: 12px; }
+.group-invite-help { margin: 5px 0 16px; color: #596762; font-size: var(--dashboard-text-sm); line-height: 1.55; }
+.group-invite-dialog .group-search { margin: 0; }
+.group-invite-result .group-text-button { color: #087962; }
+.group-invite-results { margin-top: 18px; }
+.group-invite-results h3 {
+  margin: 0 0 9px;
+  font-size: var(--dashboard-text-sm);
+}
+.group-invite-results ul {
+  display: grid;
+  gap: 7px;
+  max-height: min(300px, 36vh);
+  overflow: auto;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+}
+.group-invite-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border: 1px solid #e8efed;
+  border-radius: 11px;
+  background: #fff;
+}
+.group-invite-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: #087962;
+}
+.group-invite-person { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.group-invite-person strong { font-size: var(--dashboard-text-body); }
+.group-invite-person small { color: #596762; font-size: var(--dashboard-text-xs); }
+.group-invite-result .group-text-button:disabled { color: #596762; opacity: 1; }
+.group-invite-message {
+  margin: 13px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f6f8f7;
+  color: #596762;
+  font-size: var(--dashboard-text-sm);
+  line-height: 1.5;
+}
+@media (max-width: 430px) {
+  .group-invite-result { gap: 7px; padding: 8px; }
+}

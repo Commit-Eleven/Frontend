@@ -78,7 +78,6 @@ function HomeContent({
 }) {
   const { chapterData } = journey;
   const centerRef = useRef(null);
-  const courseCardRef = useRef(null);
   const activeRef = useRef(null);
   const sectionScrollTimer = useRef(null);
   const pendingSection = useRef(null);
@@ -116,24 +115,21 @@ function HomeContent({
     }
     if (jumpTo && chapterData[jumpTo.chapter]) return;
     const timer = requestAnimationFrame(() => {
-      if (!centerRef.current || !activeRef.current) return;
       const scroller = centerRef.current;
-      if (chapterData[0]?.rows[0]?.main.id === active) {
+      if (!scroller) return;
+
+      // 첫 챕터에서는 진행 중인 레슨과 상관없이 지도 맨 위를 보여줍니다.
+      const inFirstChapter = chapterData[0]?.rows.some(
+        ({ main, side }) => main.id === active || side?.id === active,
+      );
+      if (inFirstChapter) {
         scroller.scrollTop = 0;
         return;
       }
-      const paneTop = scroller.getBoundingClientRect().top;
-      const nodeTop = activeRef.current.getBoundingClientRect().top - paneTop;
-      const nodeScrollTop = scroller.scrollTop + nodeTop - 315;
-      const firstTitle = scroller.querySelector('.first-chapter-title');
-      const card = courseCardRef.current;
-      if (firstTitle && card && firstTitle.closest('.map-chapter') === activeRef.current.closest('.map-chapter')) {
-        const titleTop = scroller.scrollTop + firstTitle.getBoundingClientRect().top - paneTop;
-        const headerHeight = card.offsetHeight + Number.parseFloat(getComputedStyle(card).top);
-        scroller.scrollTop = Math.min(nodeScrollTop, titleTop - headerHeight - 16);
-      } else {
-        scroller.scrollTop = nodeScrollTop;
-      }
+
+      if (!activeRef.current) return;
+      const nodeTop = activeRef.current.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      scroller.scrollTop += nodeTop - 315;
     });
     return () => cancelAnimationFrame(timer);
   }, [active, activeItem, chapterData, jumpTo]);
@@ -186,7 +182,7 @@ function HomeContent({
           <NotificationsPage onNavigate={onNavigate} />
         ) : (
           <>
-            <div className="floating-course-card" ref={courseCardRef}>
+            <div className="floating-course-card">
               <div>
                 <button className="course-link" onClick={() => onSyllabus(currentChapterIndex)}>
                   강의 계획
