@@ -6,7 +6,7 @@ import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { beginGoogleLogin } from '../../api/auth.js'
-import { fetchMyProfile, fetchMyStats, updateMyAvatar, updateMyNickname } from '../../api/community.js'
+import { fetchMyProfile, fetchMyStats, resetMyAvatar, updateMyAvatar, updateMyNickname } from '../../api/community.js'
 import { expSummary, fetchMyExp, fetchMySubmissions } from '../../api/learning.js'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
 import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
@@ -157,6 +157,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
   const [editing, setEditing] = useState(false)
   const [nickname, setNickname] = useState('')
   const [avatarDraft, setAvatarDraft] = useState(null)
+  const [useDefaultAvatar, setUseDefaultAvatar] = useState(false)
   const [cropSource, setCropSource] = useState(null)
   const [cropping, setCropping] = useState(false)
   const [avatarError, setAvatarError] = useState('')
@@ -225,6 +226,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
   function closeEditor() {
     setNickname(profile?.nickname || '')
     setAvatarDraft(null)
+    setUseDefaultAvatar(false)
     setAvatarError('')
     setEditing(false)
   }
@@ -249,7 +251,14 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
     requestAnimationFrame(() => avatarPickRef.current?.focus())
   }
 
+  function previewDefaultAvatar() {
+    setAvatarDraft(null)
+    setUseDefaultAvatar(true)
+    setAvatarError('')
+  }
+
   function applyAvatarCrop(image) {
+    setUseDefaultAvatar(false)
     setAvatarDraft({ image, url: URL.createObjectURL(image) })
     closeCrop()
   }
@@ -274,15 +283,16 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
         setNickname(updated.nickname || value)
         nicknameSaved = true
       }
-      if (avatarDraft) {
-        const updated = await updateMyAvatar(avatarDraft.image)
-        const confirmed = await refreshAvatar(updated.avatarUrl)
+      if (avatarDraft || useDefaultAvatar) {
+        const updated = useDefaultAvatar ? await resetMyAvatar() : await updateMyAvatar(avatarDraft.image)
+        const confirmed = await refreshAvatar(updated?.avatarUrl ?? updated?.imageUrl ?? null)
         if (!confirmed) notify('변경사항을 저장했지만 최신 사진을 다시 불러오지 못했어요.', { tone: 'error' })
         else notify('프로필을 저장했어요.')
       } else if (nicknameSaved) {
         notify('프로필을 저장했어요.')
       }
       setAvatarDraft(null)
+      setUseDefaultAvatar(false)
       setEditing(false)
     } catch (requestError) {
       const fallback = changeNickname && !nicknameSaved ? '닉네임을 저장하지 못했어요.' : '프로필 사진을 저장하지 못했어요.'
@@ -379,7 +389,6 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
           ) : (
             <form className="profile-edit-form" onSubmit={saveProfile}>
               <div className="group-field profile-avatar-field">
-                <span>프로필 사진</span>
                 <button type="button" className="profile-avatar-pick" ref={avatarPickRef} onClick={() => avatarInputRef.current.click()}
                   aria-label="프로필 사진 변경" title="프로필 사진 변경" disabled={saving}>
                   {avatarDraft ? (
@@ -387,16 +396,21 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
                       setAvatarDraft(null)
                       setAvatarError('이미지를 미리 볼 수 없어요. 다른 파일을 선택해 주세요.')
                     }} />
-                  ) : currentAvatarUrl && !avatarFailed ? (
+                  ) : !useDefaultAvatar && currentAvatarUrl && !avatarFailed ? (
                     <img className="profile-modal-avatar-preview" src={currentAvatarUrl} alt="" />
                   ) : (
                     <span className="profile-modal-avatar-preview profile-avatar-placeholder" aria-hidden="true">{[...(nickname.trim() || '나')][0]}</span>
                   )}
                 </button>
                 <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={selectAvatar} disabled={saving} hidden />
+                {!useDefaultAvatar && (currentAvatarUrl || avatarDraft) && (
+                  <button type="button" className="profile-avatar-reset" onClick={previewDefaultAvatar} disabled={saving}>
+                    기본 사진 사용
+                  </button>
+                )}
                 {avatarError && <p className="profile-avatar-error" role="alert">{avatarError}</p>}
               </div>
-              <label className="group-field" htmlFor="profile-nickname">닉네임
+              <label className="group-field profile-nickname-field" htmlFor="profile-nickname">닉네임
                 <input id="profile-nickname" ref={nicknameRef} value={nickname} maxLength={20} onChange={(event) => setNickname(event.target.value)} autoComplete="nickname" aria-describedby="profile-nickname-help" disabled={saving} />
                 <small id="profile-nickname-help">2~20자로 입력해 주세요.</small>
               </label>
