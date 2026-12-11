@@ -26,31 +26,36 @@
 .skeleton-row-copy { display: grid; flex: 1; min-width: 0; gap: 8px; }
 .skeleton-group { display: grid; gap: 12px; }
 .skeleton-group-top, .skeleton-group-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.skeleton-group-footer { margin-top: 3px; padding-top: 12px; border-top: 1px solid #f0f0f0; }
-.skeleton-profile-hero { display: flex; align-items: flex-start; gap: 15px; padding: 20px; min-height: 106px; }
-.skeleton-profile-avatar { width: 64px; height: 64px; border-radius: 50%; }
-.skeleton-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-.skeleton-stat { display: grid; min-height: 104px; align-content: center; justify-items: center; gap: 8px; }
-.skeleton-stat-icon { width: 28px; height: 28px; border-radius: 50%; }
-.skeleton-section { display: grid; gap: 12px; }
+.skeleton-group-footer { margin-top: 3px; padding-top: 0; }
+.loading-skeleton--profile .skeleton-layout { gap: 0; }
+.loading-skeleton--profile :is(.profile-avatar, .profile-stat-icon) { background: #e9eeeb; }
+.skeleton-section { display: grid; gap: 6px; }
 .skeleton-progress { display: grid; gap: 7px; margin-top: 4px; }
 .skeleton-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.skeleton-notice { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 20px 24px; }
+.skeleton-notice { border: var(--panel-border-width) solid #e4e4e4; border-radius: 13px; background: #fff; }
+.skeleton-switch { width: 40px; height: 22px; border-radius: 999px; }
+.loading-skeleton--settings .skeleton-row-copy { gap: 6px; }
 .skeleton-dot { width: 8px; height: 8px; border-radius: 50%; }
 .skeleton-practice { display: grid; gap: 14px; }
-.skeleton-option { width: 100%; height: 58px; border-radius: 12px; }
+.loading-skeleton--practice .skeleton-practice { margin-top: 24px; }
+.skeleton-review { position: fixed; z-index: 120; inset: 0; background: #fff; }
+.skeleton-review-question { max-width: 740px; margin: 0 auto; padding: clamp(30px, 7vh, 70px) 24px 60px; }
+.skeleton-option { display: flex; min-height: 58px; align-items: center; gap: 14px; padding: 9px 14px; border: 2px solid #e5e5e5; border-bottom-width: 4px; border-radius: 10px; }
+.skeleton-practice-action { display: flex; justify-content: flex-end; margin-top: 8px; }
 .skeleton-practice .skeleton-option + .skeleton-option { margin-top: -3px; }
 .skeleton-rank-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid #f0f0f0; }
 .skeleton-rank-row > :first-child { justify-self: center; }
 .skeleton-rank-row:last-child { border-bottom: 0; }
 .loading-skeleton--ranking .skeleton-layout { gap: 0; }
 .skeleton-lesson { height: 100vh; overflow: hidden; background: #fff; }
-.skeleton-lesson-topbar { display: flex; align-items: center; gap: 16px; height: 49px; border-bottom: 2px solid #e5e5e5; }
-.skeleton-lesson-close { display: grid; place-items: center; width: 49px; height: 48px; border-right: 1px solid #e5e5e5; }
+.skeleton-lesson-topbar { display: flex; align-items: center; gap: 12px; height: var(--study-header-height); padding: 0 16px; border-bottom: 1px solid #e5e5e5; }
+.skeleton-lesson-close { display: grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.skeleton-lesson-progress { flex: 1; height: 25px; border-radius: 99px; }
 .skeleton-lesson-x { width: 16px; height: 16px; border-radius: 4px; }
-.skeleton-lesson-body { display: grid; grid-template-columns: clamp(260px, 400px, 520px) 10px minmax(0, 1fr); height: calc(100vh - 49px); }
+.skeleton-lesson-body { display: grid; grid-template-columns: clamp(260px, 400px, 520px) 10px minmax(0, 1fr); height: calc(100vh - var(--study-header-height)); }
 .skeleton-lesson-side { display: grid; align-content: start; gap: 12px; padding: 30px; }
 .skeleton-lesson-example { width: 100%; height: 120px; border-radius: 10px; }
+.skeleton-lesson-start { display: none; }
 .skeleton-lesson-handle { background: #f4f4f4; }
 .skeleton-lesson-main { padding: 40px 28px 60px; overflow: hidden; }
 .skeleton-lesson-card { width: min(680px, 100%); margin: 0 auto; }
@@ -70,9 +75,27 @@
   .notice-login,
   .code-problem-state { animation: none; }
 }
-@media (max-width: 480px) { .skeleton-profile-avatar { width: 48px; height: 48px; } .skeleton-profile-hero { gap: 10px; } .skeleton-panel { padding: 14px; } }
+@media (max-width: 980px) {
+  .skeleton-lesson-body { grid-template-columns: 300px 10px minmax(0, 1fr); }
+  .skeleton-code > :is(.skeleton-lesson-handle, .skeleton-code-preview) { display: none; }
+}
+@media (max-width: 700px) {
+  .skeleton-lesson-body { display: flex; flex-direction: column; }
+  .skeleton-lesson-side { padding: 16px; }
+  .skeleton-lesson-example { height: 60px; }
+  .skeleton-lesson-body > :is(.skeleton-lesson-main, .skeleton-lesson-handle) { display: none; }
+  .skeleton-lesson-start { display: block; height: 48px; margin-top: 8px; border-radius: 8px; }
+  .skeleton-notice-time { grid-column: 2; }
+}
+@media (max-width: 480px) { .skeleton-panel { padding: 14px; } }
 
 .loading-skeleton--history .skeleton-layout, .loading-skeleton--friends .skeleton-layout { gap: 0; }
 .loading-skeleton--history .skeleton-row { min-height: 40px; }
-.skeleton-group-detail { display: grid; gap: 14px; }
-.skeleton-detail-meta { display: flex; gap: 24px; }
+.skeleton-detail-meta { gap: 20px; margin-block: 0 16px; }
+.skeleton-group-detail .group-detail-section > .skeleton-block { margin-bottom: 12px; }
+.skeleton-group-detail .skeleton-rank-row { min-height: 46px; }
+.loading-skeleton--code, .loading-skeleton--code .skeleton-layout { height: 100%; }
+.skeleton-code .code-pane .skeleton-block { background: #3a3a3a; }
+.skeleton-code .code-pane .skeleton-block::after { opacity: .2; }
+.skeleton-editor-lines { display: grid; gap: 10px; padding: 18px 32px; }
+.skeleton-code-preview { padding: 16px; border-bottom: 1px solid #e5e5e5; align-self: start; }

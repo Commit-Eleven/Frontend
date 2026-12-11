@@ -154,12 +154,14 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
           <button type="button" onClick={() => onNavigate('도움말')}>
             <strong>도움말</strong>
           </button>
-          <button type="button" className="settings-account-danger" onClick={onLogout}>
-            <strong>로그아웃</strong>
-          </button>
-          <button type="button" className="settings-account-danger" onClick={() => setConfirmDelete((open) => !open)} aria-haspopup="dialog" disabled={deleting}>
-            <strong>회원 탈퇴</strong>
-          </button>
+          {loggedIn && <>
+            <button type="button" className="settings-account-danger" onClick={onLogout}>
+              <strong>로그아웃</strong>
+            </button>
+            <button type="button" className="settings-account-danger" onClick={() => setConfirmDelete((open) => !open)} aria-haspopup="dialog" disabled={deleting}>
+              <strong>회원 탈퇴</strong>
+            </button>
+          </>}
         </div>
         {confirmDelete && (
           <StandardModal title="회원 탈퇴" role="alertdialog" descriptionId="settings-delete-copy" onClose={() => setConfirmDelete(false)} closeDisabled={deleting}>
