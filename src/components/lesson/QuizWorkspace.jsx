@@ -1,5 +1,4 @@
 import { createPortal } from 'react-dom';
-import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react';
 import { codingLanguages } from '../../data/navigation.js';
 import {
@@ -311,19 +310,6 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
 
   return (
     <section className="practice-workspace" aria-label="개념 확인">
-      <header className="practice-topbar">
-        <button
-          type="button"
-          className="study-back-button"
-          onClick={exitQuiz}
-          aria-label="여정으로 돌아가기"
-        >
-          <MaterialIcon name="arrow_back" size={20} />
-        </button>
-        <div className="practice-heading">
-          <strong>개념 확인</strong>
-        </div>
-      </header>
       {progressTarget && createPortal(
         <div
           className="practice-progress-track"

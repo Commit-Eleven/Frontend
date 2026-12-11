@@ -85,6 +85,7 @@ export function Sidebar({ activeItem = '학습', onNavigate = () => {}, onLogout
               <button
                 type="button"
                 role="menuitem"
+                className={loggedIn ? "menu-logout" : undefined}
                 onClick={() => {
                   setMoreOpen(false);
                   if (loggedIn) onLogout();

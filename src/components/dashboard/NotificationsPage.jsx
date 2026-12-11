@@ -194,7 +194,7 @@ export function NotificationsPage({ onNavigate }) {
 
       <article className="notice-card">
         <LoadingTransition loading={initialLoading} skeleton={<LoadingSkeleton variant="notifications" label="알림을 불러오는 중" />}>
-          {loading && !items.length ? <p className="notice-muted" role="status">알림을 불러오는 중…</p> : error && !items.length ? (
+          {loading && !items.length ? null : error && !items.length ? (
             <p className="notice-error" role="alert">
               알림을 불러오지 못했어요. {error.message}
               <button type="button" className="notice-text-button" onClick={retry}>다시 시도</button>
@@ -221,7 +221,7 @@ export function NotificationsPage({ onNavigate }) {
         </LoadingTransition>
         {error && items.length > 0 && <p className="notice-error" role="alert">알림을 더 불러오지 못했어요. <button type="button" className="notice-text-button" onClick={retry}>다시 시도</button></p>}
         {!error && items.length < total && (
-          <button type="button" className="notice-more" disabled={loading} onClick={loadMore}>{loading ? '불러오는 중…' : '더 보기'}</button>
+          <button type="button" className="notice-more" disabled={loading} aria-busy={loading} onClick={loadMore}>더 보기</button>
         )}
       </article>
 

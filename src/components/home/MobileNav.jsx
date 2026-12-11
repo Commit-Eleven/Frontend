@@ -74,6 +74,7 @@ export function MobileNav({ activeItem = '학습', onNavigate = () => {}, onLogo
             <button
               type="button"
               role="menuitem"
+              className={loggedIn ? "menu-logout" : undefined}
               onClick={() => {
                 setMoreOpen(false);
                 if (loggedIn) onLogout();
