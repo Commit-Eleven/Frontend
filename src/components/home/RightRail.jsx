@@ -6,7 +6,7 @@ import { Stats } from '../common/Stats.jsx';
 import { chapterTitleFor } from '../../data/curricula.js';
 import './RightRail.css';
 
-const tierNames = { normal: '학습자', creator: '크리에이터', admin: '관리자' };
+const tierNames = { creator: '크리에이터', admin: '관리자' };
 
 /** 선택한 언어의 로컬 커리큘럼과 로컬 진행도로 '이어서 학습' 카드를 만듭니다. */
 function currentLesson(journey, completed, active) {
@@ -36,6 +36,7 @@ function currentLesson(journey, completed, active) {
 
 export const RightRail = memo(function RightRail({ onNavigate, summary, journey, completed = [], active, onSyllabus }) {
   const { exp, expError, ranking, loggedIn } = summary;
+  const tierLabel = tierNames[exp?.tier];
 
   const latest = exp?.recent[0];
   const unit = useMemo(
@@ -56,7 +57,7 @@ export const RightRail = memo(function RightRail({ onNavigate, summary, journey,
             <>
               <div className="level-top">
                 <strong className="level-xp">{exp.totalExp.toLocaleString()} XP</strong>
-                <span className="level-tier">{tierNames[exp.tier] || exp.tier}</span>
+                {tierLabel && <span className="level-tier">{tierLabel}</span>}
               </div>
             </>
           ) : expError ? <small>경험치를 불러오지 못했어요.</small> : !loggedIn ? (

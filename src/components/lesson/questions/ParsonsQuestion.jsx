@@ -143,6 +143,7 @@ export function ParsonsQuestion({ problem, order, onChange, disabled }) {
                 key={fragmentIndex}
                 className={`practice-parsons-block${draggedFragment === fragmentIndex ? ' is-dragging' : ''}`}
                 data-fragment-index={fragmentIndex}
+                disabled={disabled}
                 draggable={!disabled}
                 aria-pressed={selectedFragment === fragmentIndex}
                 onClick={() => {

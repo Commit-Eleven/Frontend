@@ -29,7 +29,7 @@ const avatarMaxBytes = 2 * 1024 * 1024
 
 const levelNames = { beginner: '초급', intermediate: '중급', advanced: '고급' }
 const typeNames = { mcq: '선택형', blank: '빈칸 채우기', parsons: '순서 맞추기', short: '단답형', code: '코드 작성', coding: '코드 작성', coding_problem: '코드 작성' }
-const tierNames = { normal: '학습자', creator: '크리에이터', admin: '관리자' }
+const tierNames = { creator: '크리에이터', admin: '관리자' }
 
 const formatDate = (value) => {
   const date = value ? new Date(value) : null
@@ -150,7 +150,6 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
 
   const anonymousPreview = isAnonymousUiPreview()
   const notify = useToast()
-  const [showAllSections, setShowAllSections] = useState(false)
   const [profile, setProfile] = useState(null)
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(!anonymousPreview)
@@ -326,9 +325,9 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
   }
   const currentIndex = Math.max(0, sections.findIndex((item) => item.solved < item.total))
   const orderedSections = [...sections.slice(currentIndex), ...sections.slice(0, currentIndex)]
-  const visibleSections = showAllSections ? orderedSections : orderedSections.slice(0, 2)
   const typeStats = Array.isArray(stats?.byType) ? stats.byType : []
   const currentAvatarUrl = profile?.avatarUrl ?? profile?.imageUrl ?? ''
+  const tierLabel = tierNames[profile?.tier]
   return (
     <section className="profile-page">
       <DashboardPageHeader
@@ -361,7 +360,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
           <div className="profile-identity-copy">
             <div className="profile-name-row">
               <h2>{profile?.nickname || '코드 학습자'}</h2>
-              <span className="profile-tier">{tierNames[profile?.tier] || '학습자'}</span>
+              {tierLabel && <span className="profile-tier">{tierLabel}</span>}
             </div>
             <p>#{profile?.tag || '----'}</p>
             <span className="profile-level">{levelNames[profile?.studyLevel] || '기초부터 차근차근'}</span>
@@ -379,10 +378,6 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
             <AvatarCropEditor source={cropSource.url} busy={cropping} onBusy={setCropping} onApply={applyAvatarCrop} onCancel={closeCrop} />
           ) : (
             <form className="profile-edit-form" onSubmit={saveProfile}>
-              <label className="group-field" htmlFor="profile-nickname">닉네임
-                <input id="profile-nickname" ref={nicknameRef} value={nickname} maxLength={20} onChange={(event) => setNickname(event.target.value)} autoComplete="nickname" aria-describedby="profile-nickname-help" disabled={saving} />
-                <small id="profile-nickname-help">2~20자로 입력해 주세요.</small>
-              </label>
               <div className="group-field profile-avatar-field">
                 <span>프로필 사진</span>
                 <button type="button" className="profile-avatar-pick" ref={avatarPickRef} onClick={() => avatarInputRef.current.click()}
@@ -401,6 +396,10 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
                 <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={selectAvatar} disabled={saving} hidden />
                 {avatarError && <p className="profile-avatar-error" role="alert">{avatarError}</p>}
               </div>
+              <label className="group-field" htmlFor="profile-nickname">닉네임
+                <input id="profile-nickname" ref={nicknameRef} value={nickname} maxLength={20} onChange={(event) => setNickname(event.target.value)} autoComplete="nickname" aria-describedby="profile-nickname-help" disabled={saving} />
+                <small id="profile-nickname-help">2~20자로 입력해 주세요.</small>
+              </label>
               <div className="standard-modal-actions">
                 <button type="submit" className="standard-modal-primary" disabled={saving || Boolean(avatarError)}>{saving ? '저장 중…' : '저장하기'}</button>
                 <button type="button" className="standard-modal-secondary" onClick={closeEditor} disabled={saving}>취소</button>
@@ -435,7 +434,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
             <a className="profile-section-link" href={learningPath} onClick={(event) => navigateFromLink(event, '학습')}>학습 계속하기</a>
           </div>
           <ul className="profile-section-list">
-            {visibleSections.map((item) => {
+            {orderedSections.map((item) => {
               const percent = item.total ? Math.round((item.solved / item.total) * 100) : 0
               return (
                 <li key={item.key}>
@@ -445,11 +444,6 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
               )
             })}
           </ul>
-          {orderedSections.length > 2 && (
-            <button type="button" className="profile-more-button" onClick={() => setShowAllSections((value) => !value)}>
-              {showAllSections ? '접기' : `더 보기 (${orderedSections.length - 2})`}
-            </button>
-          )}
         </article>
       ) : (
         <article className="profile-progress-card">

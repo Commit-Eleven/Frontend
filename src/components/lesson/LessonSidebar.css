@@ -55,7 +55,7 @@
 .theory-content > p {
   margin-top: 16px;
 }
-.theory-content code {
+.theory-content code:not(.practice-code-sample code) {
   background: #e9edf2;
   padding: 2px 5px;
   border-radius: 4px;
