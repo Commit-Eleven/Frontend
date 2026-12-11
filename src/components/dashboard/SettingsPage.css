@@ -16,7 +16,7 @@
 .settings-language-option.is-selected strong { color: var(--primary-strong); }
 .settings-language-option > .material-symbol { margin-left: auto; color: var(--primary-strong); }
 .settings-action-list { display: grid; }
-.settings-action-list button { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; border: 0; border-bottom: 1px solid #f0f0f0; background: transparent; text-align: left; }
+.settings-action-list button { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; border-bottom: 1px solid #f0f0f0; background: transparent; text-align: left; }
 .settings-action-list button:last-child { border-bottom: 0; }
 .settings-action-list button:hover { background: var(--hover-surface); }
 .settings-action-list strong { font-size: var(--dashboard-text-sm); }
