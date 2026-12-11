@@ -15,15 +15,16 @@
 }
 .wrong-notes-type-filters { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 12px; }
 .wrong-notes-type-filters button {
-  min-height: 29px;
-  padding: 0 10px;
+  min-height: 34px;
+  padding: 0 12px;
   border: 1px solid #e2e2e2;
-  border-radius: 15px;
+  border-radius: 999px;
   background: #fff;
   color: #777;
   font-size: var(--dashboard-text-sm);
   font-weight: 650;
 }
+.wrong-notes-type-filters button:hover:not(.is-active) { background: var(--hover-surface); }
 .wrong-notes-type-filters button.is-active {
   border-color: var(--primary-border);
   background: var(--primary-soft);
@@ -85,9 +86,8 @@
 @media (max-width: 700px) {
   .wrong-note-card { padding: 14px; }
 }
-.wrong-note-card.is-clickable { cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
-.wrong-note-card.is-clickable:hover { border-color: var(--primary-strong); background: var(--hover-surface); }
+.wrong-note-card.is-clickable { cursor: pointer; }
+.wrong-note-card.is-clickable:hover { background: var(--hover-surface); }
 .wrong-note-card.is-clickable:focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; }
 .wrong-note-open { display: inline-flex; align-items: center; color: var(--primary-strong); font-size: var(--dashboard-text-sm); font-weight: 700; }
-.wrong-note-card.is-clickable:hover .wrong-note-open { color: #00795f; }
 .wrong-note-error { margin: 6px 0 0; color: #d33a3a; font-size: var(--dashboard-text-sm); }

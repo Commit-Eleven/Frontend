@@ -30,11 +30,72 @@
 .lesson-code-transition > .loading-transition-content {
   min-height: 0;
 }
-.success-card [role="status"] { color: #777; }
-.success-card .standard-modal-body > strong { display: block; margin-top: 14px; }
-.success-card .standard-modal-body > small { display: block; color: #777; font-size: 12px; }
-.success-card .standard-modal-actions { margin-top: 20px; }
+.success-card button:hover {
+  background: var(--primary-hover);
+}
+.success-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.success-card {
+  background: #fff;
+  border-radius: 15px;
+  width: min(390px, 100%);
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 20px 45px #0003;
+}
+.success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #42bc3b;
+  color: white;
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  font-size: 40px;
+  margin: 0 auto;
+}
+.success-card h2 {
+  margin: 18px 0 8px;
+}
+.success-card p {
+  color: #777;
+}
+.success-card > strong {
+  color: #efad27;
+  display: block;
+  margin: 14px;
+}
+.success-card button {
+  display: block;
+  width: 100%;
+  background: var(--primary);
+  border: 0;
+  color: white;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+.success-card .success-secondary {
+  background: #fff;
+  color: var(--primary-strong);
+  border: 1px solid var(--primary-border);
+}
+.success-card .success-secondary:hover {
+  background: var(--hover-surface);
+}
+.success-card > small { display: block; color: #777; font-size: 12px; }
 .success-card .code-completion-error { color: #a63225; font-size: 13px; }
+.success-card button:disabled,
 .run-button:disabled { opacity: .55; cursor: wait; }
 .code-problem-state { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; gap: 12px; overflow: auto; }
 .code-problem-state h2 { margin: 0; font-size: 22px; }

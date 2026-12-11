@@ -1,4 +1,3 @@
-import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDashboardSummary } from '../../hooks/useDashboardSummary.js';
@@ -141,21 +140,6 @@ function HomeContent({
       pendingSection.current = null;
     }, 700);
   }, [activeItem, jumpTo]);
-  const sectionTabs = chapterData
-    .map((chapter, index) => ({ section: chapter.section ?? 1, title: chapter.sectionTitle, index, start: chapter.sectionStart }))
-    .filter((tab) => tab.start || tab.index === 0);
-  const goToChapter = (index) => {
-    const target = document.getElementById('chapter-' + index);
-    if (!target || !centerRef.current) return;
-    pendingSection.current = index;
-    window.clearTimeout(sectionScrollTimer.current);
-    centerRef.current.scrollTo({ top: target.offsetTop - 150, behavior: 'smooth' });
-    setVisibleChapter(index);
-    sectionScrollTimer.current = window.setTimeout(() => {
-      setVisibleChapter(index);
-      pendingSection.current = null;
-    }, 700);
-  };
   const handleScroll = () => {
     if (!centerRef.current) return;
     if (pendingSection.current !== null) return;
@@ -206,22 +190,6 @@ function HomeContent({
                 <MaterialIcon name="search" size={18} />
               </button>
             </div>
-            {sectionTabs.length > 1 && (
-              <SlidingTabs className="section-tabs" label="섹션 이동" selected={currentSection}>
-                {sectionTabs.map((tab) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    key={tab.section}
-                    aria-selected={tab.section === currentSection}
-                    className={tab.section === currentSection ? 'is-active' : ''}
-                    onClick={() => goToChapter(tab.index)}
-                  >
-                    섹션 {tab.section} · {tab.title}
-                  </button>
-                ))}
-              </SlidingTabs>
-            )}
             {chapterData.map((chapter, index) => (
               <MapChapter
                 key={chapter.title + index}

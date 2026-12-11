@@ -90,7 +90,7 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
           >
             {languageLabels[language] || language}
           </span>
-          <div>
+          <div className="code-toolbar-actions">
             <span className="code-suggestion-hint">추천 코드 · Ctrl+Space / Mac ⌥+`</span>
             {isHtml && (
               <button
@@ -106,6 +106,9 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
                 <MaterialIcon name="chevron_right" />
               </button>
             )}
+            <button type="button" className="run-button" onClick={run} disabled={busy || !code.trim()}>
+              {busy ? '처리 중…' : '코드 제출'}
+            </button>
           </div>
         </div>
         <div className="editor-region" inert={busy}>
@@ -114,11 +117,6 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
           ) : (
             <TextCodeEditor value={code} onChange={onCodeChange} language={language} />
           )}
-        </div>
-        <div className="editor-actions">
-          <button type="button" className="run-button" onClick={run} disabled={busy || !code.trim()}>
-            {busy ? '처리 중…' : '코드 제출'}
-          </button>
         </div>
         <TestPanel
           result={result}

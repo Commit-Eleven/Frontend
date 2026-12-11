@@ -24,6 +24,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex: none;
   padding: 0 8px;
 }
 .code-language {
@@ -33,20 +35,22 @@
   color: #d7d7d7;
   font-weight: 600;
 }
+.code-toolbar-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .code-suggestion-hint {
-  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: #858585;
   font-size: 12px;
   white-space: nowrap;
 }
-.code-toolbar button {
+.code-toolbar .mobile-preview-trigger {
   border: 0;
   background: transparent;
   color: #ccc;
   font-size: 23px;
   padding: 2px 7px;
 }
-.code-toolbar button:hover {
+.code-toolbar .mobile-preview-trigger:hover {
   color: var(--primary);
 }
 .mobile-preview-trigger,
@@ -59,13 +63,9 @@
   min-height: 0;
   overflow: hidden;
 }
-.editor-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding: 8px 20px 12px;
-  min-height: 56px;
-}
 .run-button {
+  flex: none;
+  white-space: nowrap;
   background: var(--primary);
   border: 0;
   border-radius: 5px;
@@ -74,7 +74,7 @@
   padding: 8px 15px;
   font-size: 15px;
 }
-.run-button:hover {
+.run-button:hover:not(:disabled) {
   background: var(--primary-hover);
 }
 .coding-workspace.preview-collapsed {

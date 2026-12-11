@@ -1,5 +1,5 @@
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { apiRequest } from '../../api/client.js';
 import { fetchServerWrongNotes } from '../../api/learning.js';
 import { readWrongNotes, wrongNotesChangeEvent } from '../../lib/wrongNotes.js';
@@ -7,8 +7,13 @@ import { languageContentFor } from '../../data/curricula.js';
 import { normalizeProblemLanguage } from '../../api/practiceProblems.js';
 import { isAnonymousUiPreview } from '../../lib/uiPreview.js';
 import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx';
-import { WrongNotesPractice } from './WrongNotesPractice.jsx';
+import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
 import './WrongNotes.css';
+
+const WrongNotesPractice = lazy(async () => {
+  const module = await import('./WrongNotesPractice.jsx');
+  return { default: module.WrongNotesPractice };
+});
 
 const typeLabels = {
   mcq: '선택형',
@@ -109,11 +114,13 @@ export function WrongNotes({ language, onOpen }) {
 
   if (sessionNotes) {
     return (
-      <WrongNotesPractice
-        notes={sessionNotes}
-        language={language}
-        onExit={() => setSessionNotes(null)}
-      />
+      <Suspense fallback={<LoadingSkeleton variant="practice" label="복습 화면을 불러오는 중" />}>
+        <WrongNotesPractice
+          notes={sessionNotes}
+          language={language}
+          onExit={() => setSessionNotes(null)}
+        />
+      </Suspense>
     );
   }
 

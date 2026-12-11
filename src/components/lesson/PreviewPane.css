@@ -23,13 +23,6 @@
   font-size: 13px;
   font-weight: 650;
 }
-.preview-indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-soft);
-}
 .preview-pane iframe {
   display: block;
   flex: 1;

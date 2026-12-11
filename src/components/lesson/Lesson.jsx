@@ -1,4 +1,4 @@
-import { StandardModal } from '../common/StandardModal.jsx';
+import { LessonProgress } from './LessonProgress.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { chapterTitleFor } from '../../data/curricula.js';
@@ -30,20 +30,23 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
   // Completing it only advances this lesson visit to the coding challenge.
   const [progressTarget, setProgressTarget] = useState(null);
   const modeKey = `codegram-lesson-mode-${lesson?.id}`;
-  const [savedMode, setMode] = useState(() => {
-    if (locked) return 'concept';
+  const [conceptCount, setConceptCount] = useState(() => {
+    if (locked) return 0;
     try {
-      return sessionStorage.getItem(modeKey) === 'challenge' ? 'challenge' : 'concept';
+      const saved = sessionStorage.getItem(modeKey);
+      if (saved === 'challenge') return 3;
+      const count = /^challenge:(\d+)$/.exec(saved)?.[1];
+      return count ? Number(count) : 0;
     } catch {
-      return 'concept';
+      return 0;
     }
   });
-  const mode = locked ? 'concept' : savedMode;
+  const mode = !locked && conceptCount > 0 ? 'challenge' : 'concept';
   // 새로고침해도 코드 문제 단계에 머물도록 단계를 기억합니다. 화면을 떠나면 지웁니다.
   useEffect(() => {
     if (locked) return undefined;
     try {
-      if (mode === 'challenge') sessionStorage.setItem(modeKey, 'challenge');
+      if (mode === 'challenge') sessionStorage.setItem(modeKey, `challenge:${conceptCount}`);
       else sessionStorage.removeItem(modeKey);
     } catch {
       /* 저장소를 쓸 수 없으면 기억하지 않습니다. */
@@ -55,7 +58,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
         /* noop */
       }
     };
-  }, [locked, mode, modeKey]);
+  }, [conceptCount, locked, mode, modeKey]);
   const saveSolved = async (...args) => {
     const result = await onSuccess(...args);
     markProblemSolved();
@@ -96,10 +99,6 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
     sessionStorage.removeItem(returnModeKey);
   }, []);
 
-  const finishConceptCheck = () => {
-    setMode('challenge');
-  };
-
   return (
     <div className="lesson-page">
       <header className="lesson-topbar study-header-row">
@@ -112,7 +111,9 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
           <MaterialIcon name="arrow_back" size={20} />
         </button>
         <strong>{chapterTitleFor(lesson.id, journey)}</strong>
-        {mode === 'concept' && <div className="lesson-header-progress" ref={setProgressTarget} />}
+        <div className="lesson-header-progress" ref={setProgressTarget}>
+          {mode === 'challenge' && <LessonProgress current={conceptCount + 1} total={conceptCount + 1} />}
+        </div>
       </header>
       <div
         className={`lesson-body${isResizingTheory ? ' is-resizing' : ''}`}
@@ -123,7 +124,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
           '--theory-max-width': `${theoryMaxWidth}px`,
         }}
       >
-        <LessonSidebar lesson={lesson} challenge={challenge} codeMode={mode === 'challenge'} codeProblem={coding.problem} />
+        <LessonSidebar language={language} lesson={lesson} challenge={challenge} codeMode={mode === 'challenge'} codeProblem={coding.problem} />
         <PanelResizeHandle
           className="lesson-theory-resizer"
           label="이론 패널 너비 조절"
@@ -143,7 +144,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
               locked={locked}
               progressTarget={progressTarget}
               onExit={onBack}
-              onComplete={finishConceptCheck}
+              onComplete={setConceptCount}
               onLogin={() => beginGoogleLogin('quiz')}
             />
           ) : (
@@ -180,7 +181,10 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
         </main>
       </div>
       {coding.showSuccess && (
-        <StandardModal title={coding.completion === 'saved' ? '레슨 완료!' : '정답입니다!'} className="success-card" onClose={coding.closeSuccess} closeDisabled={coding.busy}>
+        <div className="success-backdrop">
+          <div className="success-card" role="dialog" aria-modal="true" aria-labelledby="code-success-title">
+            <span className="success-icon"><MaterialIcon name="check" /></span>
+            <h2 id="code-success-title">{coding.completion === 'saved' ? '레슨 완료!' : '정답입니다!'}</h2>
             <p role="status">{coding.completion === 'saving' ? '완료 기록을 저장하고 있어요…'
               : coding.completion === 'error' ? '정답은 확인했지만 레슨 완료 기록을 저장하지 못했어요.'
               : '채점 기준을 모두 통과했습니다.'}</p>
@@ -189,22 +193,21 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
               <small>보상은 문제를 처음 맞혔을 때 지급돼요.</small>
             </>}
             {coding.completion === 'error' && <p className="code-completion-error" role="alert">{coding.completionError}</p>}
-            <div className="standard-modal-actions">
             {coding.completion === 'error'
-              ? <button type="button" className="standard-modal-primary" disabled={coding.busy} onClick={coding.authRequired ? () => beginGoogleLogin('quiz') : coding.retryCompletion}>
+              ? <button type="button" disabled={coding.busy} onClick={coding.authRequired ? () => beginGoogleLogin('quiz') : coding.retryCompletion}>
                 {coding.authRequired ? 'Google로 로그인' : '완료 저장 다시 시도'}
               </button>
-              : <button type="button" className="standard-modal-primary" disabled={coding.busy} onClick={onBack}>여정으로 돌아가기</button>}
+              : <button type="button" disabled={coding.busy} onClick={onBack}>여정으로 돌아가기</button>}
             <button
               type="button"
-              className="standard-modal-secondary"
+              className="success-secondary"
               disabled={coding.busy}
               onClick={coding.closeSuccess}
             >
               코드 계속 보기
             </button>
-            </div>
-        </StandardModal>
+          </div>
+        </div>
       )}
     </div>
   );

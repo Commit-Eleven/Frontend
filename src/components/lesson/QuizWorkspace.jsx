@@ -1,3 +1,5 @@
+import { LessonProgress } from './LessonProgress.jsx';
+import { QuestionDescription } from './questions/QuestionDescription.jsx';
 import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { codingLanguages } from '../../data/navigation.js';
@@ -237,7 +239,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
   const continueAfterCorrectAnswer = () => {
     if (step === totalSteps - 1) {
       clearQuizSave(languageCode, lesson.id);
-      onComplete();
+      onComplete(totalSteps);
       return;
     }
     const next = step + 1;
@@ -311,24 +313,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
   return (
     <section className="practice-workspace" aria-label="개념 확인">
       {progressTarget && createPortal(
-        <div
-          className="practice-progress-track"
-          role="progressbar"
-          aria-label="개념 확인 진행"
-          aria-valuemin={1}
-          aria-valuemax={totalSteps}
-          aria-valuenow={step + 1}
-          aria-valuetext={`${step + 1} / ${totalSteps}`}
-        >
-          <div
-            className="practice-progress-fill"
-            style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-          >
-            <span>
-              {step + 1}/{totalSteps}
-            </span>
-          </div>
-        </div>,
+        <LessonProgress current={step + 1} total={totalSteps + 1} />,
         progressTarget,
       )}
       <div className="practice-scroll">
@@ -382,12 +367,10 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                 </div>
               )}
               <h1 id="practice-title">{cleanTitle(problem.title)}</h1>
-              <p className="practice-description">
-                {cleanText(problem.description) ||
-                  (type === 'mcq'
-                    ? '알맞은 답을 선택하세요.'
-                    : '문제를 풀고 정답을 확인해 보세요.')}
-              </p>
+              <QuestionDescription className="practice-description" language={language.code}
+                text={cleanText(problem.description) || (type === 'mcq'
+                  ? '알맞은 답을 선택하세요.'
+                  : '문제를 풀고 정답을 확인해 보세요.')} />
               {type === 'parsons' ? (
                 <ParsonsQuestion
                   problem={problem}
@@ -415,6 +398,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                   )}
                   {type === 'blank' && (
                     <FillBlankQuestion
+                      language={language.code}
                       problem={problem}
                       values={blankValues}
                       onChange={(value) => {
@@ -426,6 +410,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                   )}
                   {type === 'short' && (
                     <ShortAnswerQuestion
+                      language={language.code}
                       code={problem?.content?.code}
                       value={shortAnswer}
                       onChange={(value) => {
@@ -437,7 +422,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                   )}
                 </>
               )}
-              {feedback && <ProblemFeedback type={type} problem={problem} feedback={feedback} />}
+              {feedback && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
               {error && (
                 <div className="precheck-feedback is-error" role="alert">
                   <span>{error}</span>
