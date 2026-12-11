@@ -5,7 +5,7 @@
   position: relative;
   z-index: 30;
   background: #fff;
-  border-right: 2px solid #e5e5e5;
+  border-right: var(--panel-border-width) solid #e5e5e5;
 }
 .sidebar-brand {
   width: 132px;
@@ -31,7 +31,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  border: 1px solid transparent;
+  border: var(--panel-border-width) solid transparent;
   border-radius: 14px;
   background: transparent;
   color: #222;
@@ -92,7 +92,7 @@
   left: calc(100% + 8px);
   width: 160px;
   padding: 5px 6px;
-  border: 1px solid #d7d7d7;
+  border: var(--panel-border-width) solid #d7d7d7;
   border-radius: 7px;
   background: #fff;
   box-shadow: 0 2px 5px #00000012;

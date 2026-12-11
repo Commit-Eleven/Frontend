@@ -1,15 +1,17 @@
-import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { journeyIcon } from '../../lib/assets.js';
 import { statusFor } from '../../data/journey.js';
 import './JourneyMap.css';
 
 function Hex({ node, status, onClick, activeRef, iconType = node.type }) {
   const base = status === 'special' ? 'active' : status;
-  const lesson = iconType === 'trophy' ? 'emoji_events'
-    : status === 'done' ? 'check'
-    : iconType === 'challenge' ? 'bolt'
-    : iconType === 'all' ? 'code'
-    : 'school';
+  const lesson =
+    iconType === 'challenge'
+      ? 'lesson-challenge'
+      : status === 'done'
+        ? iconType === 'trophy'
+          ? 'lesson-trophy-done'
+          : 'lesson-done'
+        : 'lesson-' + iconType;
   return (
     <button
       type="button"
@@ -31,7 +33,7 @@ function Hex({ node, status, onClick, activeRef, iconType = node.type }) {
       <img className="hex-base" src={journeyIcon('hex-' + base + '-base')} alt="" />
       <img className="hex-shadow" src={journeyIcon('hex-' + base + '-shadow')} alt="" />
       <img className="hex-top" src={journeyIcon('hex-' + base + '-top')} alt="" />
-      <MaterialIcon className="hex-symbol" name={lesson} size={24} />
+      <img className="hex-symbol" src={journeyIcon(lesson)} alt="" />
     </button>
   );
 }

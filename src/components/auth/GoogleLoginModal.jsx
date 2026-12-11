@@ -1,56 +1,9 @@
-import { MaterialIcon } from '../common/MaterialIcon.jsx';
-import { useEffect, useRef } from 'react';
-import { AuthMascot } from './AuthMascot.jsx';
+import { StandardModal } from '../common/StandardModal.jsx';
 import { beginGoogleLogin } from '../../api/auth.js';
 
-/** Google 로그인 진입 버튼과 모달 키보드 동작을 제공합니다. */
 export function GoogleLoginModal({ onClose }) {
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-
-  /** 기본 취소 동작 대신 부모의 모달 상태를 정리합니다. */
-  const handleCancel = (event) => {
-    event.preventDefault();
-    onClose();
-  };
-
-  /** 모달 영역 바깥의 배경을 선택하면 닫습니다. */
-  const handleBackdropClick = (event) => {
-    if (event.target !== event.currentTarget) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const isOutside =
-      event.clientX < bounds.left ||
-      event.clientX > bounds.right ||
-      event.clientY < bounds.top ||
-      event.clientY > bounds.bottom;
-    if (isOutside) onClose();
-  };
-
   return (
-    <dialog
-      ref={dialogRef}
-      className="auth-dialog"
-      aria-labelledby="auth-dialog-title"
-      onCancel={handleCancel}
-      onClick={handleBackdropClick}
-    >
-      <button
-        type="button"
-        className="auth-close"
-        aria-label="닫기"
-        onClick={onClose}
-      >
-        <MaterialIcon name="close" />
-      </button>
-      <div className="auth-dialog-icon" aria-hidden="true">
-        <AuthMascot />
-      </div>
-      <h2 id="auth-dialog-title">코딩 여정을 시작해요</h2>
+    <StandardModal title="코딩 여정을 시작해요" onClose={onClose}>
       <button type="button" className="auth-google" onClick={() => beginGoogleLogin()}>
         <svg aria-hidden="true" viewBox="0 0 48 48">
           <path
@@ -72,6 +25,6 @@ export function GoogleLoginModal({ onClose }) {
         </svg>
         구글로 로그인하기
       </button>
-    </dialog>
+    </StandardModal>
   );
 }

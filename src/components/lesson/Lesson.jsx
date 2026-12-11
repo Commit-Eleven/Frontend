@@ -1,3 +1,4 @@
+import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { chapterTitleFor } from '../../data/curricula.js';
@@ -179,10 +180,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
         </main>
       </div>
       {coding.showSuccess && (
-        <div className="success-backdrop">
-          <div className="success-card" role="dialog" aria-modal="true" aria-labelledby="code-success-title">
-            <span className="success-icon"><MaterialIcon name="check" /></span>
-            <h2 id="code-success-title">{coding.completion === 'saved' ? '레슨 완료!' : '정답입니다!'}</h2>
+        <StandardModal title={coding.completion === 'saved' ? '레슨 완료!' : '정답입니다!'} className="success-card" onClose={coding.closeSuccess} closeDisabled={coding.busy}>
             <p role="status">{coding.completion === 'saving' ? '완료 기록을 저장하고 있어요…'
               : coding.completion === 'error' ? '정답은 확인했지만 레슨 완료 기록을 저장하지 못했어요.'
               : '채점 기준을 모두 통과했습니다.'}</p>
@@ -191,21 +189,22 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
               <small>보상은 문제를 처음 맞혔을 때 지급돼요.</small>
             </>}
             {coding.completion === 'error' && <p className="code-completion-error" role="alert">{coding.completionError}</p>}
+            <div className="standard-modal-actions">
             {coding.completion === 'error'
-              ? <button type="button" disabled={coding.busy} onClick={coding.authRequired ? () => beginGoogleLogin('quiz') : coding.retryCompletion}>
+              ? <button type="button" className="standard-modal-primary" disabled={coding.busy} onClick={coding.authRequired ? () => beginGoogleLogin('quiz') : coding.retryCompletion}>
                 {coding.authRequired ? 'Google로 로그인' : '완료 저장 다시 시도'}
               </button>
-              : <button type="button" disabled={coding.busy} onClick={onBack}>여정으로 돌아가기</button>}
+              : <button type="button" className="standard-modal-primary" disabled={coding.busy} onClick={onBack}>여정으로 돌아가기</button>}
             <button
               type="button"
-              className="success-secondary"
+              className="standard-modal-secondary"
               disabled={coding.busy}
               onClick={coding.closeSuccess}
             >
               코드 계속 보기
             </button>
-          </div>
-        </div>
+            </div>
+        </StandardModal>
       )}
     </div>
   );

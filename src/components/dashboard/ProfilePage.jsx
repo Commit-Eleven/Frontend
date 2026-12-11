@@ -1,8 +1,8 @@
+import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
-import { createPortal } from 'react-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { beginGoogleLogin } from '../../api/auth.js'
 import { fetchMyProfile, fetchMyStats, resetMyAvatar, updateMyAvatar, updateMyNickname } from '../../api/community.js'
 import { expSummary, fetchMyExp, fetchMySubmissions } from '../../api/learning.js'
@@ -146,21 +146,19 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(false)
   const [nickname, setNickname] = useState('')
-  const [avatarSaving, setAvatarSaving] = useState(false)
+  const [avatarDraft, setAvatarDraft] = useState(null)
+  const [removeAvatar, setRemoveAvatar] = useState(false)
+  const [avatarError, setAvatarError] = useState('')
   const [avatarFailed, setAvatarFailed] = useState(false)
   const [saving, setSaving] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
+  const nicknameRef = useRef(null)
+  const avatarInputRef = useRef(null)
+
   useEffect(() => {
-    if (!editing) return undefined
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape' && !saving && !avatarSaving) {
-        setEditing(false)
-      }
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [editing, saving, avatarSaving])
+    if (avatarDraft) return () => URL.revokeObjectURL(avatarDraft.url)
+  }, [avatarDraft])
 
   const reloadProfile = () => {
     setLoading(true)
@@ -194,26 +192,6 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
     return () => controller.abort()
   }, [anonymousPreview, reloadKey])
 
-  const saveNickname = async (event) => {
-    event.preventDefault()
-    const value = nickname.trim().replace(/\s+/g, ' ')
-    if (value.length < 2 || value.length > 20) {
-      notify('닉네임은 2자 이상 20자 이하로 입력해 주세요.', { tone: 'error', scope: 'profile-modal' })
-      return
-    }
-    setSaving(true)
-    try {
-      const updated = await updateMyNickname(value)
-      setProfile((current) => ({ ...current, ...updated }))
-      setNickname(updated.nickname || value)
-      notify('닉네임을 저장했어요.', { scope: 'profile-modal' })
-    } catch (requestError) {
-      notify(requestError.message || '닉네임을 저장하지 못했어요.', { tone: 'error', scope: 'profile-modal' })
-    } finally {
-      setSaving(false)
-    }
-  }
-
   const refreshAvatar = async (fallbackUrl) => {
     try {
       const user = await fetchMyProfile()
@@ -228,42 +206,82 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
     }
   }
 
-  const saveAvatar = async (event) => {
-    event.preventDefault()
-    if (avatarSaving) return
-    const image = event.currentTarget.elements.image.files[0]
-    if (!image) return
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type)) {
-      setNotice('PNG, JPG 또는 WebP 이미지를 선택해 주세요.')
-      return
-    }
-    if (image.size > avatarMaxBytes) {
-      notify('프로필 사진은 2MB 이하로 선택해 주세요.', { tone: 'error', scope: 'profile-modal' })
-      return
-    }
-    setAvatarSaving(true)
-    try {
-      const updated = await updateMyAvatar(image)
-      const confirmed = await refreshAvatar(updated.avatarUrl)
-      notify(confirmed ? '프로필 사진을 변경했어요.' : '사진은 저장했지만 최신 프로필을 다시 불러오지 못했어요.', { tone: confirmed ? 'success' : 'error', scope: 'profile-modal' })
-    } catch (requestError) {
-      notify(requestError.message || '프로필 사진을 변경하지 못했어요.', { tone: 'error', scope: 'profile-modal' })
-    } finally {
-      setAvatarSaving(false)
-    }
+  function closeEditor() {
+    setNickname(profile?.nickname || '')
+    setAvatarDraft(null)
+    setRemoveAvatar(false)
+    setAvatarError('')
+    setEditing(false)
   }
 
-  const resetAvatar = async () => {
-    if (avatarSaving) return
-    setAvatarSaving(true)
+  function selectAvatar(event) {
+    const image = event.currentTarget.files[0]
+    setAvatarDraft(null)
+    setAvatarError('')
+    if (!image) return
+
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type)) {
+      setAvatarError('PNG, JPG 또는 WebP 이미지를 선택해 주세요.')
+    } else if (image.size > avatarMaxBytes) {
+      setAvatarError('프로필 사진은 2MB 이하로 선택해 주세요.')
+    } else {
+      setRemoveAvatar(false)
+      setAvatarDraft({ image, url: URL.createObjectURL(image) })
+      return
+    }
+    event.currentTarget.value = ''
+  }
+
+  function resetAvatarDraft() {
+    avatarInputRef.current.value = ''
+    setAvatarDraft(null)
+    setAvatarError('')
+    setRemoveAvatar(true)
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault()
+    if (saving || avatarError) return
+    const value = nickname.trim().replace(/\s+/g, ' ')
+    const changeNickname = value !== (profile?.nickname || '')
+    if (changeNickname && (value.length < 2 || value.length > 20)) {
+      notify('닉네임은 2자 이상 20자 이하로 입력해 주세요.', { tone: 'error', scope: 'profile-modal' })
+      nicknameRef.current?.focus()
+      return
+    }
+
+    setSaving(true)
+    let nicknameSaved = false
     try {
-      await resetMyAvatar()
-      const confirmed = await refreshAvatar(null)
-      notify(confirmed ? '프로필 사진을 기본 이미지로 되돌렸어요.' : '기본 이미지로 저장했지만 최신 프로필을 다시 불러오지 못했어요.', { tone: confirmed ? 'success' : 'error', scope: 'profile-modal' })
+      if (changeNickname) {
+        const updated = await updateMyNickname(value)
+        setProfile((current) => ({ ...current, ...updated }))
+        setNickname(updated.nickname || value)
+        nicknameSaved = true
+      }
+      if (avatarDraft || removeAvatar) {
+        let fallbackUrl = null
+        if (avatarDraft) {
+          const updated = await updateMyAvatar(avatarDraft.image)
+          fallbackUrl = updated.avatarUrl
+        } else {
+          await resetMyAvatar()
+        }
+        const confirmed = await refreshAvatar(fallbackUrl)
+        if (!confirmed) notify('변경사항을 저장했지만 최신 사진을 다시 불러오지 못했어요.', { tone: 'error' })
+        else notify('프로필을 저장했어요.')
+      } else if (nicknameSaved) {
+        notify('프로필을 저장했어요.')
+      }
+      setAvatarDraft(null)
+      setRemoveAvatar(false)
+      setEditing(false)
     } catch (requestError) {
-      notify(requestError.message || '프로필 사진을 되돌리지 못했어요.', { tone: 'error', scope: 'profile-modal' })
+      const fallback = changeNickname && !nicknameSaved ? '닉네임을 저장하지 못했어요.' : '프로필 사진을 저장하지 못했어요.'
+      const message = requestError.message || fallback
+      notify(nicknameSaved ? '닉네임을 저장했어요. ' + message : message, { tone: 'error', scope: 'profile-modal' })
     } finally {
-      setAvatarSaving(false)
+      setSaving(false)
     }
   }
 
@@ -308,7 +326,6 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
         eyebrow="내 학습 기록"
         title="프로필"
         description="배운 내용을 돌아보고 다음 목표를 정해 보세요."
-        action={<button type="button" className="profile-settings-link" onClick={() => onNavigate('설정')}>설정</button>}
       />
       <LocalPreviewNotice visible={anonymousPreview} />
 
@@ -324,7 +341,7 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
       <article className="profile-hero">
         <div className="profile-identity">
           <div className="profile-avatar-column">
-            <button type="button" className="profile-avatar-trigger" aria-label="프로필 수정 열기" onClick={() => setEditing(true)} disabled={avatarSaving}>
+            <button type="button" className="profile-avatar-trigger" aria-label="프로필 수정 열기" onClick={() => setEditing(true)} disabled={saving}>
               {currentAvatarUrl && !avatarFailed ? (
                 <img className="profile-avatar profile-avatar-image" src={currentAvatarUrl} alt="" onError={() => setAvatarFailed(true)} />
               ) : (
@@ -337,54 +354,47 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
               <h2>{profile?.nickname || '코드 학습자'}</h2>
               <span className="profile-tier">{tierNames[profile?.tier] || '학습자'}</span>
             </div>
-            <p>#{profile?.tag || '----'} · {languageNames[profile?.studyLanguage] || '학습 언어 미설정'}</p>
+            <p>#{profile?.tag || '----'}</p>
             <span className="profile-level">{levelNames[profile?.studyLevel] || '기초부터 차근차근'}</span>
           </div>
         </div>
-        <button type="button" className="profile-edit-button" onClick={() => setEditing(true)}>
-          프로필 수정
+        <button type="button" className="profile-edit-button" aria-label="프로필 수정" title="프로필 수정" onClick={() => setEditing(true)}>
+          <MaterialIcon name="edit" size={18} />
         </button>
       </article>
 
-      {editing && createPortal(
-        <div className="profile-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving && !avatarSaving) setEditing(false) }}>
-          <section className="profile-edit-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
-            <ToastViewport scope="profile-modal" />
-            <button type="button" className="profile-modal-close" aria-label="프로필 수정 닫기" onClick={() => setEditing(false)} disabled={saving || avatarSaving}><MaterialIcon name="close" /></button>
-            <div className="profile-modal-heading">
-              <MaterialIcon name="person" size={20} />
-              <div><h2 id="profile-modal-title">프로필 수정</h2><p>닉네임과 프로필 사진을 함께 바꿀 수 있어요.</p></div>
-            </div>
-            <form className="profile-edit-form" onSubmit={saveNickname}>
-                <label htmlFor="profile-nickname">닉네임</label>
-                <div>
-                  <input id="profile-nickname" value={nickname} maxLength={20} onChange={(event) => setNickname(event.target.value)} autoComplete="nickname" autoFocus />
-                  <button type="submit" disabled={saving}>{saving ? '저장 중…' : '저장'}</button>
-                </div>
-                <small>친구에게 표시되는 이름이에요. 2~20자로 입력해 주세요.</small>
-            </form>
-            <div className="profile-modal-divider" />
-            <form className="profile-avatar-form" onSubmit={saveAvatar}>
+      {editing && (
+        <StandardModal title="프로필 수정" onClose={closeEditor} closeDisabled={saving} initialFocusRef={nicknameRef}>
+          <ToastViewport scope="profile-modal" />
+          <form className="profile-edit-form" onSubmit={saveProfile}>
+            <label className="group-field" htmlFor="profile-nickname">닉네임
+              <input id="profile-nickname" ref={nicknameRef} value={nickname} maxLength={20} onChange={(event) => setNickname(event.target.value)} autoComplete="nickname" aria-describedby="profile-nickname-help" disabled={saving} />
+              <small id="profile-nickname-help">2~20자로 입력해 주세요.</small>
+            </label>
+            <div className="group-field">
               <label htmlFor="profile-avatar-file">프로필 사진</label>
-              {currentAvatarUrl && !avatarFailed && <img className="profile-modal-avatar-preview" src={currentAvatarUrl} alt="현재 프로필 사진" />}
-              <div>
-                <input
-                  id="profile-avatar-file"
-                  name="image"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  aria-describedby="profile-avatar-formats"
-                  disabled={avatarSaving}
-                  required
-                />
-                <button type="submit" disabled={avatarSaving}>{avatarSaving ? '저장 중…' : '사진 저장'}</button>
-              </div>
+              {avatarDraft ? (
+                <img className="profile-modal-avatar-preview" src={avatarDraft.url} alt="선택한 프로필 사진 미리보기" onError={() => {
+                  avatarInputRef.current.value = ''
+                  setAvatarDraft(null)
+                  setAvatarError('이미지를 미리 볼 수 없어요. 다른 파일을 선택해 주세요.')
+                }} />
+              ) : currentAvatarUrl && !avatarFailed && !removeAvatar && (
+                <img className="profile-modal-avatar-preview" src={currentAvatarUrl} alt="현재 프로필 사진" />
+              )}
+              <input id="profile-avatar-file" ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-avatar-formats" aria-invalid={Boolean(avatarError)} onChange={selectAvatar} disabled={saving} />
               <small id="profile-avatar-formats">JPG, PNG, WebP · 최대 2MB</small>
-              {currentAvatarUrl && <button type="button" className="profile-avatar-action profile-avatar-reset-modal" onClick={resetAvatar} disabled={avatarSaving}>{avatarSaving ? '처리 중…' : '기본 이미지로 되돌리기'}</button>}
-            </form>
-          </section>
-        </div>,
-        document.body,
+              {avatarError && <p className="profile-avatar-error" role="alert">{avatarError}</p>}
+              {removeAvatar ? <small>저장하면 기본 이미지로 바뀌어요.</small> : currentAvatarUrl && (
+                <button type="button" className="profile-avatar-action profile-avatar-reset-modal" onClick={resetAvatarDraft} disabled={saving}>기본 이미지로 되돌리기</button>
+              )}
+            </div>
+            <div className="standard-modal-actions">
+              <button type="submit" className="standard-modal-primary" disabled={saving || Boolean(avatarError)}>{saving ? '저장 중…' : '저장하기'}</button>
+              <button type="button" className="standard-modal-secondary" onClick={closeEditor} disabled={saving}>취소</button>
+            </div>
+          </form>
+        </StandardModal>
       )}
 
       <div className="profile-stat-grid" aria-label="학습 통계">
@@ -446,15 +456,12 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
         </div>
         {typeStats.length ? (
           <div className="profile-type-list">
-            {typeStats.map((item) => {
-              const percent = item.total ? Math.round((item.solved / item.total) * 100) : 0
-              return (
-                <div className="profile-type-row" key={item.type}>
-                  <div><span>{typeNames[item.type] || item.type}</span><small>{item.solved} / {item.total}</small></div>
-                  <div className="profile-type-track"><span style={{ width: percent + '%' }} /></div>
-                </div>
-              )
-            })}
+            {typeStats.map((item) => (
+              <div className="profile-type-row" key={item.type}>
+                <span>{typeNames[item.type] || item.type}</span>
+                <small>{item.solved.toLocaleString()}개</small>
+              </div>
+            ))}
           </div>
         ) : (
           <p className="profile-no-history">문제를 풀면 유형별 기록이 여기에 쌓여요.</p>

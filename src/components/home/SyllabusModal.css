@@ -1,13 +1,5 @@
-.syllabus-modal {
-  width: min(560px, 100%);
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 14px 40px #0003;
-  max-height: 80vh;
-  overflow-y: auto;
-}
 .syllabus-heading {
-  padding: 22px;
+  padding-bottom: 12px;
   border-bottom: 1px solid #eee;
   display: flex;
   justify-content: space-between;
@@ -16,23 +8,10 @@
   color: var(--primary-strong);
   font-weight: 700;
 }
-.syllabus-heading h2 {
-  margin: 6px 0;
-  font-size: 23px;
-}
 .syllabus-heading p {
   margin: 0;
   color: #777;
   font-size: 13px;
-}
-.syllabus-heading button {
-  border: 0;
-  background: #fff;
-  font-size: 24px;
-  align-self: flex-start;
-}
-.syllabus-heading button:hover {
-  color: var(--primary-strong);
 }
 .syllabus-progress {
   padding: 15px 22px;

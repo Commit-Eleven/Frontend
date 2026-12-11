@@ -3,11 +3,14 @@ import './SlidingTabs.css'
 
 export function SlidingTabs({ children, className, label, selected, appearance }) {
   const tabsRef = useRef(null)
+  const previousTab = useRef(null)
 
   useLayoutEffect(() => {
     const tabs = tabsRef.current
     const active = tabs.querySelector('[role="tab"][aria-selected="true"]')
     if (!active) {
+      previousTab.current = null
+      tabs.removeAttribute('data-slide-indicator')
       tabs.style.removeProperty('--tab-indicator-width')
       return undefined
     }
@@ -21,6 +24,11 @@ export function SlidingTabs({ children, className, label, selected, appearance }
       tabs.style.setProperty('--tab-indicator-height', `${button.height}px`)
     }
 
+    const previous = previousTab.current
+    if (previous !== active) {
+      tabs.toggleAttribute('data-slide-indicator', previous !== null)
+      previousTab.current = active
+    }
     updateIndicator()
     const observer = new ResizeObserver(updateIndicator)
     observer.observe(tabs)

@@ -10,7 +10,7 @@
     right: 0;
     height: 50px;
     background: #fff;
-    border-top: 2px solid #e7e7e7;
+    border-top: var(--panel-border-width) solid #e7e7e7;
     z-index: 40;
     align-items: center;
     justify-content: space-around;
@@ -27,7 +27,7 @@
     position: relative;
   }
   .mobile-nav-item.selected {
-    border: 2px solid var(--primary);
+    border: var(--panel-border-width) solid var(--primary);
     background: var(--primary-soft);
     border-radius: 6px;
   }
@@ -60,7 +60,7 @@
     bottom: calc(100% + 8px);
     width: 170px;
     padding: 5px 6px;
-    border: 1px solid #d7d7d7;
+    border: var(--panel-border-width) solid #d7d7d7;
     border-radius: 8px;
     background: #fff;
     box-shadow: 0 5px 16px #0000001c;

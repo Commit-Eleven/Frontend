@@ -49,6 +49,7 @@ export const RightRail = memo(function RightRail({ onNavigate, summary, journey,
     <aside className="right-rail">
       <Stats streakDays={summary.home?.stats.streakDays ?? 0} hasSolvedToday={wasSolvedOnDate(latest?.createdAt)} />
       <div className="rail-card level-card">
+        <div className="level-avatar" aria-hidden="true">XP</div>
         <div className="level-info">
           <LoadingTransition loading={loggedIn && !exp && !expError} skeleton={<LoadingSkeleton variant="xp" label="경험치를 불러오는 중" />}>
           {exp ? (

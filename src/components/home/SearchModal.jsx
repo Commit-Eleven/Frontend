@@ -1,15 +1,12 @@
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ModalBackdrop } from '../common/ModalBackdrop.jsx';
+import { useMemo, useRef, useState } from 'react';
+import { StandardModal } from '../common/StandardModal.jsx';
 import './SearchModal.css';
 
 export function SearchModal({ journey, onClose, onPick }) {
   const { allMainLessons, chapterData } = journey;
   const [query, setQuery] = useState('');
   const searchRef = useRef(null);
-  useEffect(() => {
-    searchRef.current?.focus();
-  }, []);
   const matches = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
     if (!q)
@@ -49,14 +46,7 @@ export function SearchModal({ journey, onClose, onPick }) {
       .slice(0, 12);
   }, [query, journey, allMainLessons, chapterData]);
   return (
-    <ModalBackdrop onClose={onClose}>
-      <div
-        className="search-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="모든 콘텐츠 검색"
-        onMouseDown={(e) => e.stopPropagation()}
-      >
+    <StandardModal title="강의 검색" onClose={onClose} initialFocusRef={searchRef}>
         <div className="search-input-row">
           <MaterialIcon name="search" />
           <input
@@ -65,14 +55,10 @@ export function SearchModal({ journey, onClose, onPick }) {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && matches[0]) onPick(matches[0]);
-              if (e.key === 'Escape') onClose();
             }}
             placeholder="여정, 섹션, 코스, 학습 경로 검색"
             aria-label="모든 콘텐츠 검색"
           />
-          <button aria-label="검색 닫기" onClick={onClose}>
-            <MaterialIcon name="close" />
-          </button>
         </div>
         <div className="search-results">
           {matches.length ? (
@@ -93,7 +79,6 @@ export function SearchModal({ journey, onClose, onPick }) {
           <span>↵ 열기</span>
           <span>esc 닫기</span>
         </div>
-      </div>
-    </ModalBackdrop>
+    </StandardModal>
   );
 }

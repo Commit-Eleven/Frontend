@@ -118,6 +118,10 @@ function HomeContent({
     const timer = requestAnimationFrame(() => {
       if (!centerRef.current || !activeRef.current) return;
       const scroller = centerRef.current;
+      if (chapterData[0]?.rows[0]?.main.id === active) {
+        scroller.scrollTop = 0;
+        return;
+      }
       const top =
         activeRef.current.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
       scroller.scrollTop += top - 315;
@@ -198,9 +202,8 @@ function HomeContent({
                 </span>
                 <h1>{currentChapter?.title ?? journey.title}</h1>
               </div>
-              <button type="button" className="course-search" onClick={onSearch} aria-label="강의 검색">
+              <button type="button" className="course-search" onClick={onSearch} aria-label="강의 검색" title="강의 검색 (⌘K / Ctrl+K)">
                 <MaterialIcon name="search" size={18} />
-                <kbd>⌘K</kbd>
               </button>
             </div>
             {sectionTabs.length > 1 && (

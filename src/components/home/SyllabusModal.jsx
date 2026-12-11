@@ -1,28 +1,17 @@
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
-import { ModalBackdrop } from '../common/ModalBackdrop.jsx';
+import { StandardModal } from '../common/StandardModal.jsx';
 import './SyllabusModal.css';
 
 export function SyllabusModal({ journey, onClose, onJump, completedCount, currentChapter }) {
   const { chapterData } = journey;
 
   return (
-    <ModalBackdrop onClose={onClose}>
-      <div
-        className="syllabus-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="강의 계획"
-        onMouseDown={(e) => e.stopPropagation()}
-      >
+    <StandardModal title={journey.title} onClose={onClose}>
         <div className="syllabus-heading">
           <div>
             <small>{chapterData[0]?.sectionTitle ? `섹션 1 · ${chapterData[0].sectionTitle}` : '섹션 1'}</small>
-            <h2>{journey.title}</h2>
             <p>각 단계를 따라가며 핵심 개념을 배우고 직접 코드를 작성해 보세요.</p>
           </div>
-          <button onClick={onClose} aria-label="닫기">
-            <MaterialIcon name="close" />
-          </button>
         </div>
         <div className="syllabus-progress">
           <span>{completedCount}/{journey.allMainLessons.length} 레슨 완료</span>
@@ -51,7 +40,6 @@ export function SyllabusModal({ journey, onClose, onJump, completedCount, curren
             </button>
           ))}
         </div>
-      </div>
-    </ModalBackdrop>
+    </StandardModal>
   );
 }
