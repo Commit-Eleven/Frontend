@@ -4,7 +4,7 @@ import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { DashboardPageHeader } from '../dashboard/DashboardPageHeader.jsx'
+import { DashboardPageHeader, DashboardToolbarButton } from '../dashboard/DashboardPageHeader.jsx'
 import { beginGoogleLogin } from '../../api/auth.js'
 import { searchPeople, tokenUserId } from '../../api/community.js'
 import {
@@ -35,6 +35,7 @@ import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
 import { ToastViewport } from '../common/Toast.jsx'
 import { useToast } from '../common/ToastContext.js'
+import { GroupDetailMeta, GroupInviteSearch, GroupSearchForm } from './GroupDetailPanels.jsx'
 import './Groups.css'
 
 const emptyGroup = () => ({ name: '', description: '', capacity: String(GROUP_CAPACITY_DEFAULT) })
@@ -101,34 +102,12 @@ function InviteMembers({ groupId, memberIds, dialogRef }) {
   }
 
   return (
-    <dialog ref={dialogRef} className="standard-modal group-invite-dialog" aria-labelledby="group-invite-title">
+    <dialog ref={dialogRef} className="standard-modal group-invite-dialog" aria-labelledby="group-invite-title" aria-describedby="group-invite-description">
       <ModalHeading id="group-invite-title" title="멤버 초대" onClose={() => dialogRef.current.close()} />
       <ToastViewport scope="group-invite" />
-      <form className="group-search" onSubmit={search}>
-        <div className="search-field">
-          <MaterialIcon name="search" size={20} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={35} placeholder="닉네임 또는 닉네임#1234" aria-label="초대할 사용자 검색" />
-        </div>
-        <button type="submit" className="group-secondary" disabled={searching}>{searching ? '찾는 중…' : '검색'}</button>
-      </form>
-      {results.length > 0 && (
-        <ul className="group-detail-members">
-          {results.map((person) => {
-            const member = memberIds.includes(person.id)
-            const sent = invited.includes(person.id)
-            return (
-              <li key={person.id}>
-                <span>{person.nickname}{person.tag ? <small> #{person.tag}</small> : null}</span>
-                <span />
-                <button type="button" className="group-text-button" disabled={member || sent} onClick={() => invite(person)}>
-                  {member ? '멤버' : sent ? '초대함' : '초대'}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      {message && <p className="group-detail-state" role="status">{message}</p>}
+      <GroupInviteSearch query={query} onQueryChange={setQuery} results={results}
+        searching={searching} message={message} memberIds={memberIds} invited={invited}
+        onSearch={search} onInvite={invite} />
     </dialog>
   )
 }
@@ -292,23 +271,10 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
           )}
         </div>
         {!loading && !error && displayGroup && (
-          <dl className="group-detail-meta">
-            <div>
-              <dt>인원</dt>
-              <dd>{locked ? displayGroup.memberCount : members.length} / {displayGroup.capacity ? displayGroup.capacity + '명' : '제한 없음'}</dd>
-            </div>
-            {locked ? (
-              <>
-                <div><dt>상태</dt><dd>{displayGroup.isFull ? '정원 마감' : '참여 가능'}</dd></div>
-                {info?.owner && <div><dt>방장</dt><dd>{displayName(info.owner)}</dd></div>}
-              </>
-            ) : (
-              <>
-                <div><dt>내 역할</dt><dd>{isOwner ? '방장' : '멤버'}</dd></div>
-                {ranking?.myRank ? <div><dt>내 순위</dt><dd>{ranking.myRank}위</dd></div> : null}
-              </>
-            )}
-          </dl>
+          <GroupDetailMeta memberCount={locked ? displayGroup.memberCount : members.length}
+            capacity={displayGroup.capacity} locked={locked} isFull={displayGroup.isFull}
+            ownerName={info?.owner ? displayName(info.owner) : null}
+            isOwner={isOwner} rank={ranking?.myRank} />
         )}
       </header>
       <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="group-detail" label="그룹 정보를 불러오는 중" />}>
@@ -510,13 +476,8 @@ function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
 
   return (
     <>
-      <form className="group-search" onSubmit={submit}>
-        <div className="search-field">
-          <MaterialIcon name="search" size={20} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={50} placeholder="그룹 이름으로 찾기" aria-label="그룹 이름 검색" />
-        </div>
-        <button type="submit" className="group-secondary">검색</button>
-      </form>
+      <GroupSearchForm query={query} onQueryChange={setQuery} onSearch={submit}
+        placeholder="그룹 이름으로 찾기" label="그룹 이름 검색" maxLength={50} />
       {message && <p className="group-error" role="alert">{message}</p>}
       <LoadingTransition loading={result.loading} skeleton={<LoadingSkeleton variant="groups" label="그룹을 찾는 중" />}>
         {result.error ? <p className="group-error" role="alert">{result.error}</p>
@@ -643,7 +604,7 @@ export function Groups({ scrollRef }) {
               <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>나의 그룹 <span>{groups.length}</span></button>
               <button type="button" role="tab" aria-selected={tab === 'find'} className={tab === 'find' ? 'is-active' : ''} onClick={() => { setTab('find'); setDetailId(null) }}>그룹 찾기</button>
             </SlidingTabs>
-            <button type="button" className="group-primary group-create-button" onClick={openForm}>그룹 생성하기</button>
+            <DashboardToolbarButton onClick={openForm}>그룹 생성하기</DashboardToolbarButton>
           </div>
 
           {tab === 'find' ? (

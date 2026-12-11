@@ -73,7 +73,8 @@
   letter-spacing: -0.2px;
 }
 .course-search {
-  align-self: flex-start;
+  align-self: center;
+  flex: none;
   display: grid;
   place-items: center;
   width: 36px;
