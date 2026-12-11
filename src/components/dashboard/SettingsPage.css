@@ -16,13 +16,10 @@
 .settings-language-option.is-selected strong { color: var(--primary-strong); }
 .settings-language-option > .material-symbol { margin-left: auto; color: var(--primary-strong); }
 .settings-action-list { display: grid; }
-.settings-action-list button { display: flex; min-height: 53px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; border: 0; border-bottom: 1px solid #f0f0f0; background: transparent; text-align: left; }
+.settings-action-list button { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; border: 0; border-bottom: 1px solid #f0f0f0; background: transparent; text-align: left; }
 .settings-action-list button:last-child { border-bottom: 0; }
 .settings-action-list button:hover { background: var(--hover-surface); }
-.settings-action-list button > span { display: grid; gap: 4px; }
 .settings-action-list strong { font-size: var(--dashboard-text-sm); }
-.settings-action-list small { color: #888; font-size: var(--dashboard-text-xxs); }
-.settings-action-list b { color: #999; font-size: var(--dashboard-text-xl); font-weight: 500; }
 .settings-action-list .settings-account-danger { color: #b55454; }
 @media (prefers-reduced-motion: no-preference) {
   .settings-language-option, .settings-action-list button { transition: background-color 160ms ease; }

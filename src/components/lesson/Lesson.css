@@ -4,7 +4,7 @@
   overflow: hidden;
 }
 .lesson-topbar { border-bottom: 1px solid #e5e5e5; }
-.lesson-header-progress { flex: 1; max-width: 480px; min-width: 0; }
+.lesson-header-progress { flex: 1; min-width: 0; }
 .lesson-body {
   display: grid;
   grid-template-columns:
