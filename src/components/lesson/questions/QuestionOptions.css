@@ -20,12 +20,12 @@
     background-color 0.14s ease,
     transform 0.14s ease;
 }
-.precheck-option:hover {
+.precheck-option:hover:not(:disabled) {
   border-color: #bdbdbd;
   background: #f4f4f4;
   transform: none;
 }
-.precheck-option:active {
+.precheck-option:active:not(:disabled) {
   transform: translateY(4px);
   transition-duration: 0.06s;
 }
@@ -66,14 +66,15 @@
   color: #fff;
 }
 .precheck-option code {
+  min-width: 0;
   font-size: 16px;
   font-weight: 650;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
+.precheck-option-line { display: block; }
 .precheck-result-icon {
   margin-left: auto;
   font-size: 20px;
   font-weight: 700;
 }
-
-.precheck-option { text-align: left; }
-.precheck-option code { white-space: pre-wrap; overflow-wrap: anywhere; }

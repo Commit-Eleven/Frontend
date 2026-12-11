@@ -87,10 +87,10 @@
   padding: 5px 8px;
   border-inline-start: 1px solid #eee;
   font-size: var(--dashboard-text-sm);
-  text-align: center;
+  text-align: start;
   overflow-wrap: anywhere;
 }
-.profile-type-row:nth-child(5n + 1) { border-inline-start: 0; }
+.profile-type-row:nth-child(5n + 1) { border-inline-start: 0; padding-inline-start: 0; }
 .profile-type-row > strong {
   color: #222;
   font-size: var(--dashboard-text-xl);
@@ -100,8 +100,8 @@
 .profile-type-row small { margin-inline-start: 2px; color: #888; font-size: var(--dashboard-text-xs); font-weight: 500; }
 @media (max-width: 600px) {
   .profile-type-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .profile-type-row:nth-child(n) { border-inline-start: 1px solid #eee; }
-  .profile-type-row:nth-child(3n + 1) { border-inline-start: 0; }
+  .profile-type-row:nth-child(n) { border-inline-start: 1px solid #eee; padding-inline-start: 8px; }
+  .profile-type-row:nth-child(3n + 1) { border-inline-start: 0; padding-inline-start: 0; }
 }
 .profile-no-history,
 .profile-loading { margin: 19px 0 4px; color: #888; font-size: var(--dashboard-text-sm); }

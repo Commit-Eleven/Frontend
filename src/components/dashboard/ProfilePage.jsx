@@ -5,7 +5,7 @@ import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { beginGoogleLogin } from '../../api/auth.js'
+import { authorizationHeaders, beginGoogleLogin } from '../../api/auth.js'
 import { fetchMyProfile, fetchMyStats, resetMyAvatar, updateMyAvatar, updateMyNickname } from '../../api/community.js'
 import { expSummary, fetchMyExp, fetchMySubmissions } from '../../api/learning.js'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
@@ -149,6 +149,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
   }
 
   const anonymousPreview = isAnonymousUiPreview()
+  const loggedIn = Boolean(authorizationHeaders().Authorization)
   const notify = useToast()
   const [profile, setProfile] = useState(null)
   const [stats, setStats] = useState(null)
@@ -184,7 +185,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
   }
 
   useEffect(() => {
-    if (anonymousPreview) return undefined
+    if (!loggedIn) return undefined
     const controller = new AbortController()
     Promise.all([
       fetchMyProfile({ signal: controller.signal }),
@@ -207,7 +208,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [anonymousPreview, reloadKey])
+  }, [loggedIn, reloadKey])
 
   const refreshAvatar = async (fallbackUrl) => {
     try {
@@ -303,7 +304,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
     }
   }
 
-  if (error?.status === 401 && !anonymousPreview) {
+  if (!anonymousPreview && (!loggedIn || error?.status === 401)) {
     return (
       <section className="profile-page">
         <DashboardPageHeader eyebrow="내 학습 기록" title="프로필" description="학습 진행 상황과 계정 정보를 확인해요." />
@@ -347,7 +348,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
       />
       <LocalPreviewNotice visible={anonymousPreview} />
 
-      <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="profile" label="프로필을 불러오는 중" />}>
+      <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="profile" sectionCount={sections.length} label="프로필을 불러오는 중" />}>
       {error ? (
         <div className="profile-error" role="alert">
           <p>프로필을 불러오지 못했어요.</p>

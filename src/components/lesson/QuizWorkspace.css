@@ -280,11 +280,11 @@
     height: 22px;
   }
   .practice-scroll {
-    padding: 24px 20px 40px;
+    padding: 20px 16px 28px;
   }
-  .practice-description {
-    font-size: 16px;
-  }
+  .practice-card h1 { margin-top: 16px; }
+  .practice-description { margin: 10px 0 18px; font-size: 16px; }
+  .practice-card .precheck-submit { width: 100%; }
 }
 
 .practice-description { white-space: pre-wrap; overflow-wrap: anywhere; }

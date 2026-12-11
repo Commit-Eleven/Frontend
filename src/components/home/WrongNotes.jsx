@@ -1,3 +1,4 @@
+import { authorizationHeaders } from '../../api/auth.js';
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { apiRequest } from '../../api/client.js';
@@ -44,7 +45,7 @@ function useWrongNotes() {
   }, []);
   const [serverNotes, setServerNotes] = useState([]);
   useEffect(() => {
-    if (isAnonymousUiPreview()) return undefined;
+    if (!authorizationHeaders().Authorization) return undefined;
     const controller = new AbortController();
     fetchServerWrongNotes({ signal: controller.signal }).then(setServerNotes).catch(() => {});
     return () => controller.abort();
@@ -114,7 +115,7 @@ export function WrongNotes({ language, onOpen }) {
 
   if (sessionNotes) {
     return (
-      <Suspense fallback={<LoadingSkeleton variant="practice" label="복습 화면을 불러오는 중" />}>
+      <Suspense fallback={<LoadingSkeleton variant="review" label="복습 화면을 불러오는 중" />}>
         <WrongNotesPractice
           notes={sessionNotes}
           language={language}

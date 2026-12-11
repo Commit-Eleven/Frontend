@@ -29,6 +29,12 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
   // Every entry from the journey map starts with the server-backed concept check.
   // Completing it only advances this lesson visit to the coding challenge.
   const [progressTarget, setProgressTarget] = useState(null);
+  const [theoryRead, setTheoryRead] = useState(false);
+  const workspaceRef = useRef(null);
+  const startPractice = () => {
+    setTheoryRead(true);
+    requestAnimationFrame(() => workspaceRef.current?.focus());
+  };
   const modeKey = `codegram-lesson-mode-${lesson?.id}`;
   const [conceptCount, setConceptCount] = useState(() => {
     if (locked) return 0;
@@ -116,7 +122,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
         </div>
       </header>
       <div
-        className={`lesson-body${isResizingTheory ? ' is-resizing' : ''}`}
+        className={`lesson-body${mode === 'concept' && !theoryRead && !locked ? ' show-theory-intro' : ''}${isResizingTheory ? ' is-resizing' : ''}`}
         ref={lessonBodyRef}
         style={{
           '--theory-width': `${boundedTheoryWidth}px`,
@@ -124,7 +130,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
           '--theory-max-width': `${theoryMaxWidth}px`,
         }}
       >
-        <LessonSidebar language={language} lesson={lesson} challenge={challenge} codeMode={mode === 'challenge'} codeProblem={coding.problem} />
+        <LessonSidebar key={mode} language={language} lesson={lesson} challenge={challenge} codeMode={mode === 'challenge'} codeProblem={coding.problem} onStart={startPractice} />
         <PanelResizeHandle
           className="lesson-theory-resizer"
           label="이론 패널 너비 조절"
@@ -135,7 +141,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
           getPointerValue={theoryWidthFromPointer}
           onDragChange={setIsResizingTheory}
         />
-        <main className={'lesson-workspace ' + (mode === 'concept' ? 'quiz-mode' : '')} inert={coding.showSuccess}>
+        <main ref={workspaceRef} tabIndex={-1} className={'lesson-workspace ' + (mode === 'concept' ? 'quiz-mode' : '')} inert={coding.showSuccess}>
           {mode === 'concept' ? (
             <QuizWorkspace
               key={`${language}-${lesson.id}`}
@@ -148,7 +154,7 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
               onLogin={() => beginGoogleLogin('quiz')}
             />
           ) : (
-            <LoadingTransition className="lesson-code-transition" loading={loadingCode} skeleton={<LoadingSkeleton variant="practice" label="코드 문제를 불러오는 중" />}>
+            <LoadingTransition className="lesson-code-transition" loading={loadingCode} skeleton={<LoadingSkeleton variant="code" preview={language === 'html'} label="코드 문제를 불러오는 중" />}>
             {coding.status === 'ready' ? (
             <CodeWorkspace
               code={coding.code}
