@@ -9,7 +9,9 @@ test('each programming language has its own curriculum and first lesson', () => 
     assert.equal(journey.language, language);
     assert.ok(journey.title.toLowerCase().includes(language === 'javascript' ? 'javascript' : language));
     assert.equal(journey.allMainLessons[0].id, journey.defaultActive);
-    assert.equal(journey.chapterData.length, 3);
+    const sectionNumbers = [...new Set(journey.chapterData.map((chapter) => chapter.section))];
+    assert.deepEqual(sectionNumbers, language === 'javascript' ? [1, 2, 3, 4] : [1, 2, 3]);
+    assert.ok(journey.chapterData.length > sectionNumbers.length);
     assert.ok(journey.allMainLessons.length >= 10);
   }
 
@@ -19,14 +21,15 @@ test('each programming language has its own curriculum and first lesson', () => 
 
 test('language lessons provide matching starter code and coding tasks', () => {
   const samples = [
-    ['javascript', 'javascript-output', 'console.log('],
-    ['python', 'python-output', 'print('],
-    ['java', 'java-output', 'class Main'],
+    ['javascript', 'js-1-1', 'console.log('],
+    ['python', 'py-1-1', 'print('],
+    ['java', 'java-1-1', 'class Main'],
   ];
 
   for (const [language, lessonId, expectedStarter] of samples) {
     const journey = journeyFor(language);
     const lesson = journey.allNodes.find((node) => node.id === lessonId);
+    assert.ok(lesson, `Missing ${language} lesson ${lessonId}`);
     const challenge = challengeFor(lesson, language);
     assert.ok(starterCodeFor(language).length > 0);
     assert.ok(challenge.instruction.length > 0);

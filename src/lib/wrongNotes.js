@@ -133,8 +133,20 @@ export function resolveWrongNote(id) {
   return writeWrongNotes(notes.map((note) => (note.id === id ? resolved : note))) ? resolved : null;
 }
 
-export function resolveWrongNoteForProblem({ language, type, problemId, problem }) {
-  return resolveWrongNote(
-    wrongNoteId({ language, type, problemId, title: problem?.title }),
+export function resolveWrongNoteForProblem({ language, lessonId, type, problemId, problem }) {
+  const title = problem?.title;
+  const id = problemId ?? problem?.id;
+  if (String(title ?? '').trim()) {
+    return resolveWrongNote(wrongNoteId({ language, type, problemId: id, title }));
+  }
+  if (id == null || id === '') return null;
+
+  // Older and newer notes may share a title-based key, even when the caller only has an ID.
+  const matches = readWrongNotes().filter((note) =>
+    note.language === language &&
+    note.type === type &&
+    (lessonId == null || note.lessonId === String(lessonId)) &&
+    String(note.problem?.id ?? '') === String(id),
   );
+  return matches.length === 1 ? resolveWrongNote(matches[0].id) : null;
 }

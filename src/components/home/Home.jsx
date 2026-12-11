@@ -78,6 +78,7 @@ function HomeContent({
 }) {
   const { chapterData } = journey;
   const centerRef = useRef(null);
+  const courseCardRef = useRef(null);
   const activeRef = useRef(null);
   const sectionScrollTimer = useRef(null);
   const pendingSection = useRef(null);
@@ -121,9 +122,18 @@ function HomeContent({
         scroller.scrollTop = 0;
         return;
       }
-      const top =
-        activeRef.current.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-      scroller.scrollTop += top - 315;
+      const paneTop = scroller.getBoundingClientRect().top;
+      const nodeTop = activeRef.current.getBoundingClientRect().top - paneTop;
+      const nodeScrollTop = scroller.scrollTop + nodeTop - 315;
+      const firstTitle = scroller.querySelector('.first-chapter-title');
+      const card = courseCardRef.current;
+      if (firstTitle && card && firstTitle.closest('.map-chapter') === activeRef.current.closest('.map-chapter')) {
+        const titleTop = scroller.scrollTop + firstTitle.getBoundingClientRect().top - paneTop;
+        const headerHeight = card.offsetHeight + Number.parseFloat(getComputedStyle(card).top);
+        scroller.scrollTop = Math.min(nodeScrollTop, titleTop - headerHeight - 16);
+      } else {
+        scroller.scrollTop = nodeScrollTop;
+      }
     });
     return () => cancelAnimationFrame(timer);
   }, [active, activeItem, chapterData, jumpTo]);
@@ -176,7 +186,7 @@ function HomeContent({
           <NotificationsPage onNavigate={onNavigate} />
         ) : (
           <>
-            <div className="floating-course-card">
+            <div className="floating-course-card" ref={courseCardRef}>
               <div>
                 <button className="course-link" onClick={() => onSyllabus(currentChapterIndex)}>
                   강의 계획
