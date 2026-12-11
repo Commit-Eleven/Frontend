@@ -125,7 +125,6 @@
 .wrong-practice-result h2 { margin: 20px 0 8px; font-size: clamp(24px, 3vw, 31px); }
 .wrong-practice-result p { margin: 4px 0; color: #777; font-size: 15px; line-height: 1.5; }
 .wrong-practice-result button { margin-top: 28px; }
-.wrong-practice-modal-backdrop { z-index: 1; }
 @media (max-width: 700px) {
   .wrong-practice-question { padding: 30px 19px 45px; }
   .wrong-practice-description { font-size: 15px; }

@@ -3,6 +3,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { authorizationHeaders } from '../../api/auth.js'
 import { fetchTags, toLanguageCode } from '../../api/learning.js'
 import { updateStudyLanguage } from '../../api/community.js'
+import { icon } from '../../lib/assets.js'
 import { codingLanguages } from '../../data/navigation.js'
 import { hasSolvedToday as readHasSolvedToday, solvedProblemEvent } from '../../lib/studyActivity.js'
 import { selectCodingLanguage, useCodingLanguage } from '../../hooks/useCodingLanguage.js'
@@ -118,7 +119,7 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
         )}
       </div>
       <span className={'stat stat-fire' + (flameActive ? ' is-active' : '')} aria-label={`연속 학습 ${streakDays}일${flameActive ? ', 오늘 문제 풀이 완료' : ''}`}>
-        <MaterialIcon name="local_fire_department" size={20} />
+        <img src={icon(flameActive ? 'fire-active' : 'fire')} alt="" />
         <b>{streakDays}일</b>
       </span>
     </div>

@@ -124,9 +124,6 @@ export function WrongNotes({ language, onOpen }) {
       </div>
       <LocalPreviewNotice visible={isAnonymousUiPreview()} />
 
-      <div className="wrong-notes-list-heading">
-        <h3>문제 기록</h3>
-      </div>
       <SlidingTabs appearance="segmented" className="wrong-notes-tabs" label="오답 노트 보기" selected={filter}>
         <button
           type="button"

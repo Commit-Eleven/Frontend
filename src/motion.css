@@ -36,25 +36,11 @@
   scale: .99;
 }
 
-.auth-dialog[open] {
-  animation: ui-panel-in 240ms cubic-bezier(.2,.75,.25,1) both;
+.standard-modal[open] {
+  animation: ui-panel-in 200ms ease-out both;
 }
-.auth-dialog[open]::backdrop {
-  animation: ui-backdrop-in 200ms ease-out both;
-}
-
-.modal-backdrop,
-.success-backdrop {
-  animation: ui-backdrop-in 180ms ease-out both;
-}
-.modal-backdrop > *,
-.success-card,
-.wrong-practice-modal {
-  animation: ui-panel-in 230ms cubic-bezier(.2,.75,.25,1) both;
-  transform-origin: center top;
-}
-.wrong-practice-modal-backdrop {
-  animation: ui-backdrop-in 180ms ease-out both;
+.standard-modal[open]::backdrop {
+  animation: ui-backdrop-in 160ms ease-out both;
 }
 .wrong-practice {
   animation: ui-fullscreen-in 220ms cubic-bezier(.2,.75,.25,1) both;
@@ -96,14 +82,8 @@
 .friend-row:nth-child(5), .group-card:nth-child(5), .ranking-list > li:nth-child(5), .notice-list > li:nth-child(5), .profile-history-list > li:nth-child(5), .search-results > button:nth-child(5), .syllabus-list > button:nth-child(5) { animation-delay: 100ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-dialog[open],
-  .auth-dialog[open]::backdrop,
-  .modal-backdrop,
-  .modal-backdrop > *,
-  .success-backdrop,
-  .success-card,
-  .wrong-practice-modal-backdrop,
-  .wrong-practice-modal,
+  .standard-modal[open],
+  .standard-modal[open]::backdrop,
   .wrong-practice,
   .language-menu,
   .sidebar-more-menu,
