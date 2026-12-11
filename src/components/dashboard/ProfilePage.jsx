@@ -1,3 +1,5 @@
+import { AvatarCropEditor } from './AvatarCropEditor.jsx'
+import { pathForHomeItem } from '../../app/routes.js'
 import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
@@ -136,7 +138,16 @@ function SubmissionHistory() {
   )
 }
 
-export function ProfilePage({ onNavigate, journey, completed = [] }) {
+export function ProfilePage({ onNavigate, languageCode, journey, completed = [] }) {
+  const learningPath = pathForHomeItem('학습', languageCode)
+  const wrongNotesPath = pathForHomeItem('오답 노트', languageCode)
+
+  function navigateFromLink(event, item) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    onNavigate(item)
+  }
+
   const anonymousPreview = isAnonymousUiPreview()
   const notify = useToast()
   const [showAllSections, setShowAllSections] = useState(false)
@@ -147,6 +158,8 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
   const [editing, setEditing] = useState(false)
   const [nickname, setNickname] = useState('')
   const [avatarDraft, setAvatarDraft] = useState(null)
+  const [cropSource, setCropSource] = useState(null)
+  const [cropping, setCropping] = useState(false)
   const [removeAvatar, setRemoveAvatar] = useState(false)
   const [avatarError, setAvatarError] = useState('')
   const [avatarFailed, setAvatarFailed] = useState(false)
@@ -155,10 +168,15 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
 
   const nicknameRef = useRef(null)
   const avatarInputRef = useRef(null)
+  const avatarPickRef = useRef(null)
 
   useEffect(() => {
     if (avatarDraft) return () => URL.revokeObjectURL(avatarDraft.url)
   }, [avatarDraft])
+
+  useEffect(() => {
+    if (cropSource) return () => URL.revokeObjectURL(cropSource.url)
+  }, [cropSource])
 
   const reloadProfile = () => {
     setLoading(true)
@@ -216,20 +234,28 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
 
   function selectAvatar(event) {
     const image = event.currentTarget.files[0]
-    setAvatarDraft(null)
-    setAvatarError('')
+    event.currentTarget.value = ''
     if (!image) return
+    setAvatarError('')
 
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type)) {
       setAvatarError('PNG, JPG 또는 WebP 이미지를 선택해 주세요.')
     } else if (image.size > avatarMaxBytes) {
       setAvatarError('프로필 사진은 2MB 이하로 선택해 주세요.')
     } else {
-      setRemoveAvatar(false)
-      setAvatarDraft({ image, url: URL.createObjectURL(image) })
-      return
+      setCropSource({ name: image.name, url: URL.createObjectURL(image) })
     }
-    event.currentTarget.value = ''
+  }
+
+  function closeCrop() {
+    setCropSource(null)
+    requestAnimationFrame(() => avatarPickRef.current?.focus())
+  }
+
+  function applyAvatarCrop(image) {
+    setAvatarDraft({ image, name: cropSource.name, url: URL.createObjectURL(image) })
+    setRemoveAvatar(false)
+    closeCrop()
   }
 
   function resetAvatarDraft() {
@@ -364,36 +390,50 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
       </article>
 
       {editing && (
-        <StandardModal title="프로필 수정" onClose={closeEditor} closeDisabled={saving} initialFocusRef={nicknameRef}>
+        <StandardModal title={cropSource ? '사진 미리보기' : '프로필 수정'} onClose={cropSource ? closeCrop : closeEditor} closeDisabled={saving || cropping} initialFocusRef={nicknameRef}>
           <ToastViewport scope="profile-modal" />
-          <form className="profile-edit-form" onSubmit={saveProfile}>
-            <label className="group-field" htmlFor="profile-nickname">닉네임
-              <input id="profile-nickname" ref={nicknameRef} value={nickname} maxLength={20} onChange={(event) => setNickname(event.target.value)} autoComplete="nickname" aria-describedby="profile-nickname-help" disabled={saving} />
-              <small id="profile-nickname-help">2~20자로 입력해 주세요.</small>
-            </label>
-            <div className="group-field">
-              <label htmlFor="profile-avatar-file">프로필 사진</label>
-              {avatarDraft ? (
-                <img className="profile-modal-avatar-preview" src={avatarDraft.url} alt="선택한 프로필 사진 미리보기" onError={() => {
-                  avatarInputRef.current.value = ''
-                  setAvatarDraft(null)
-                  setAvatarError('이미지를 미리 볼 수 없어요. 다른 파일을 선택해 주세요.')
-                }} />
-              ) : currentAvatarUrl && !avatarFailed && !removeAvatar && (
-                <img className="profile-modal-avatar-preview" src={currentAvatarUrl} alt="현재 프로필 사진" />
-              )}
-              <input id="profile-avatar-file" ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-avatar-formats" aria-invalid={Boolean(avatarError)} onChange={selectAvatar} disabled={saving} />
-              <small id="profile-avatar-formats">JPG, PNG, WebP · 최대 2MB</small>
-              {avatarError && <p className="profile-avatar-error" role="alert">{avatarError}</p>}
-              {removeAvatar ? <small>저장하면 기본 이미지로 바뀌어요.</small> : currentAvatarUrl && (
-                <button type="button" className="profile-avatar-action profile-avatar-reset-modal" onClick={resetAvatarDraft} disabled={saving}>기본 이미지로 되돌리기</button>
-              )}
-            </div>
-            <div className="standard-modal-actions">
-              <button type="submit" className="standard-modal-primary" disabled={saving || Boolean(avatarError)}>{saving ? '저장 중…' : '저장하기'}</button>
-              <button type="button" className="standard-modal-secondary" onClick={closeEditor} disabled={saving}>취소</button>
-            </div>
-          </form>
+          {cropSource ? (
+            <AvatarCropEditor source={cropSource.url} busy={cropping} onBusy={setCropping} onApply={applyAvatarCrop} onCancel={closeCrop} />
+          ) : (
+            <form className="profile-edit-form" onSubmit={saveProfile}>
+              <label className="group-field" htmlFor="profile-nickname">닉네임
+                <input id="profile-nickname" ref={nicknameRef} value={nickname} maxLength={20} onChange={(event) => setNickname(event.target.value)} autoComplete="nickname" aria-describedby="profile-nickname-help" disabled={saving} />
+                <small id="profile-nickname-help">2~20자로 입력해 주세요.</small>
+              </label>
+              <div className="group-field profile-avatar-field">
+                <span>프로필 사진</span>
+                <div className="profile-avatar-picker">
+                  {avatarDraft ? (
+                    <img className="profile-modal-avatar-preview" src={avatarDraft.url} alt="선택한 프로필 사진 미리보기" onError={() => {
+                      avatarInputRef.current.value = ''
+                      setAvatarDraft(null)
+                      setAvatarError('이미지를 미리 볼 수 없어요. 다른 파일을 선택해 주세요.')
+                    }} />
+                  ) : currentAvatarUrl && !avatarFailed && !removeAvatar ? (
+                    <img className="profile-modal-avatar-preview" src={currentAvatarUrl} alt="현재 프로필 사진" />
+                  ) : (
+                    <span className="profile-modal-avatar-preview profile-avatar-placeholder" aria-hidden="true">{[...(nickname.trim() || '나')][0]}</span>
+                  )}
+                  <div className="profile-avatar-picker-copy">
+                    {avatarDraft && <span className="profile-avatar-filename" title={avatarDraft.name}>{avatarDraft.name}</span>}
+                    <small id="profile-avatar-formats">JPG, PNG, WebP · 최대 2MB</small>
+                  </div>
+                  <button type="button" className="profile-avatar-pick" ref={avatarPickRef} onClick={() => avatarInputRef.current.click()} aria-describedby="profile-avatar-formats" disabled={saving}>
+                    {avatarDraft ? '사진 변경' : '사진 선택'}
+                  </button>
+                  <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={selectAvatar} disabled={saving} hidden />
+                </div>
+                {avatarError && <p className="profile-avatar-error" role="alert">{avatarError}</p>}
+                {removeAvatar ? <small>저장하면 기본 이미지로 바뀌어요.</small> : currentAvatarUrl && (
+                  <button type="button" className="profile-avatar-action profile-avatar-reset-modal" onClick={resetAvatarDraft} disabled={saving}>기본 이미지로 되돌리기</button>
+                )}
+              </div>
+              <div className="standard-modal-actions">
+                <button type="submit" className="standard-modal-primary" disabled={saving || Boolean(avatarError)}>{saving ? '저장 중…' : '저장하기'}</button>
+                <button type="button" className="standard-modal-secondary" onClick={closeEditor} disabled={saving}>취소</button>
+              </div>
+            </form>
+          )}
         </StandardModal>
       )}
 
@@ -419,7 +459,7 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
         <article className="profile-progress-card">
           <div className="profile-section-heading">
             <div><h3>학습 진행</h3><p>섹션별로 차근차근 채워 가요.</p></div>
-            <button type="button" onClick={() => onNavigate('학습')}>학습 계속하기</button>
+            <a className="profile-section-link" href={learningPath} onClick={(event) => navigateFromLink(event, '학습')}>학습 계속하기</a>
           </div>
           <ul className="profile-section-list">
             {visibleSections.map((item) => {
@@ -445,24 +485,24 @@ export function ProfilePage({ onNavigate, journey, completed = [] }) {
             <strong>{solved} <span>/ {total}</span></strong>
           </div>
           <div className="profile-progress-track" aria-label={`학습 진행률 ${progress}%`}><span style={{ width: progress + '%' }} /></div>
-          <div className="profile-progress-foot"><span>{progress}% 완료</span><button type="button" onClick={() => onNavigate('학습')}>학습 계속하기</button></div>
+          <div className="profile-progress-foot"><span>{progress}% 완료</span><a className="profile-section-link" href={learningPath} onClick={(event) => navigateFromLink(event, '학습')}>학습 계속하기</a></div>
         </article>
       )}
 
       <article className="profile-type-card">
         <div className="profile-section-heading">
-          <div><h3>문제 유형별 기록</h3><p>유형별로 해결한 문제를 확인해요.</p></div>
-          <button type="button" onClick={() => onNavigate('오답 노트')}>오답 노트</button>
+          <div><h3>문제 유형별 기록</h3><p>유형별로 해결한 문제 수</p></div>
+          <a className="profile-section-link" href={wrongNotesPath} onClick={(event) => navigateFromLink(event, '오답 노트')}>오답 노트</a>
         </div>
         {typeStats.length ? (
-          <div className="profile-type-list">
+          <ul className="profile-type-list">
             {typeStats.map((item) => (
-              <div className="profile-type-row" key={item.type}>
+              <li className="profile-type-row" key={item.type}>
                 <span>{typeNames[item.type] || item.type}</span>
-                <small>{item.solved.toLocaleString()}개</small>
-              </div>
+                <strong>{item.solved.toLocaleString()}<small>개</small></strong>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
           <p className="profile-no-history">문제를 풀면 유형별 기록이 여기에 쌓여요.</p>
         )}

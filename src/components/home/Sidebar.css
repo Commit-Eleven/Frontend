@@ -124,3 +124,5 @@
     display: none;
   }
 }
+
+.sidebar-more-menu button.menu-logout { color: #b55454; }

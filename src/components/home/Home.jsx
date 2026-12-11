@@ -181,7 +181,7 @@ function HomeContent({
         ) : activeItem === '친구' ? (
           <FriendsPage />
         ) : activeItem === '프로필' ? (
-          <ProfilePage onNavigate={onNavigate} journey={journey} completed={completed} />
+          <ProfilePage languageCode={language.code} onNavigate={onNavigate} journey={journey} completed={completed} />
         ) : activeItem === '설정' ? (
           <SettingsPage language={language} onNavigate={onNavigate} onLogout={onLogout} />
         ) : activeItem === '도움말' ? (

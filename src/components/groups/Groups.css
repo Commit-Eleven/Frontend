@@ -14,7 +14,6 @@
 .group-text-button:hover:not(:disabled){background: var(--hover-surface)}
 .group-text-button:disabled{border-color:#e6e6e6;background:#f6f6f6;color:#999;opacity:1}
 .group-text-button.is-plain{border-color:#e0e0e0;color:#555}
-.group-card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
 .group-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .group-create-button{min-height:48px;padding:0 24px;border-radius:12px}
@@ -24,14 +23,14 @@
 .group-card{position:relative;min-width:0;padding:17px;border:var(--panel-border-width) solid #e4e4e4;border-radius:13px;background:#fff}
 .group-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .group-card:hover,.group-card:focus-within{background:var(--hover-surface)}
-.group-card-open{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere}
-.group-card-open::after{content:"";cursor:pointer;position:absolute;inset:0;border-radius:inherit}
-.group-card-open:focus-visible{outline:none}
-.group-card-open:focus-visible::after{outline:2px solid var(--primary-strong);outline-offset:2px}
-.group-card .group-card-actions{position:relative;z-index:1}
+.group-card-open{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer}
+.group-card-open:active{scale:1}
+.group-card-open:focus-visible{outline:2px solid var(--primary-strong);outline-offset:2px}
+.group-card-join{position:relative;z-index:2;flex:none}
+.group-card-top .group-category{flex:none;white-space:nowrap}
 .group-card-member-count{color:#666}
 .group-category{padding:4px 8px;border-radius:99px;background:#f4f4f4;color:#777;font-size:var(--dashboard-text-xs);font-weight:700}
-.group-card h2{margin:0;font-size:var(--dashboard-text-lg);overflow-wrap:anywhere}
+.group-card h2{min-width:0;margin:0;font-size:var(--dashboard-text-lg);overflow-wrap:anywhere}
 .group-description{margin:0;min-height:20px;color:#777;font-size:var(--dashboard-text-body);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .group-card .group-description{margin-top:5px}
 .group-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#888;font-size:var(--dashboard-text-sm)}

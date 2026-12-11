@@ -52,15 +52,14 @@ function resizeDescription(textarea) {
 function GroupCard({ group, onOpen, children }) {
   return (
     <article className="group-card">
+      <button type="button" className="group-card-open" onClick={onOpen} aria-label={group.name + ' 상세 보기'} />
       <div className="group-card-top">
-        <h2><button type="button" className="group-card-open" onClick={onOpen}>{group.name}</button></h2>
-        {group.role ? <span className="group-category">{group.role === 'owner' ? '방장' : '멤버'}</span>
-          : group.isFull ? <span className="group-category">정원 마감</span> : null}
+        <h2>{group.name}</h2>
+        {children || (group.role && <span className="group-category">{group.role === 'owner' ? '방장' : '멤버'}</span>)}
       </div>
       {group.description && <p className="group-description">{group.description}</p>}
       <div className="group-card-footer">
         <span className="group-card-member-count">멤버 {group.memberCount}명{group.capacity ? ` / ${group.capacity}명` : ''}</span>
-        {children}
       </div>
     </article>
   )
@@ -527,11 +526,13 @@ function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
               const member = myGroupIds.includes(group.id)
               return (
                 <GroupCard group={group} key={group.id} onOpen={() => onOpen(group)}>
-                  <div className="group-card-actions">
-                    <button type="button" className="group-text-button" disabled={member || group.isFull || joining === group.id} onClick={() => join(group)}>
-                      {member ? '참여 중' : group.isFull ? '정원 마감' : joining === group.id ? '참여 중…' : '참여하기'}
+                  {member || group.isFull ? (
+                    <span className="group-category">{member ? '참여 중' : '정원 마감'}</span>
+                  ) : (
+                    <button type="button" className="group-text-button group-card-join" disabled={joining === group.id} onClick={() => join(group)}>
+                      {joining === group.id ? '참여 중…' : '참여하기'}
                     </button>
-                  </div>
+                  )}
                 </GroupCard>
               )
             })}
@@ -599,7 +600,7 @@ export function Groups({ scrollRef }) {
   async function save(event) {
     event.preventDefault()
     if (saving || anonymousPreview) return
-    const validation = validateGroup(draft)
+    const validation = validateGroup(draft) || (!draft.description.trim() && '그룹 소개를 입력해 주세요.')
     if (validation) { notify(validation, { tone: 'error', scope: 'group-create' }); return }
     setSaving(true)
     try {
@@ -681,8 +682,8 @@ export function Groups({ scrollRef }) {
               <input ref={titleRef} autoComplete="off" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={GROUP_NAME_MAX} placeholder="예: 알고리즘 스터디" required />
               <small>{draft.name.length}/{GROUP_NAME_MAX}</small>
             </label>
-            <label className="group-field">그룹 소개 <span className="group-required">선택</span>
-              <textarea ref={descriptionRef} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={GROUP_DESCRIPTION_MAX} rows={4} placeholder="예: 매주 3문제씩 함께 풀어요." />
+            <label className="group-field">그룹 소개 <span className="group-required">필수</span>
+              <textarea ref={descriptionRef} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={GROUP_DESCRIPTION_MAX} rows={4} required placeholder="예: 매주 3문제씩 함께 풀어요." />
               <small>{draft.description.length}/{GROUP_DESCRIPTION_MAX}</small>
             </label>
             <label className="group-field">정원

@@ -1,10 +1,6 @@
 .friends-page { padding-bottom: 24px; }
-.friends-search-card {
-  border: 1px solid #e4e4e4;
-  border-radius: 13px;
-  background: #fff;
-}
-.friends-search-card { padding: 17px; }
+.friends-add-button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font-size: var(--dashboard-text-sm); font-weight: 700; white-space: nowrap; }
+.friends-add-button:hover { background: var(--primary-hover); }
 .friends-section-title,
 .friends-search-result,
 .friend-row,
@@ -71,7 +67,6 @@
 .friends-error button { min-height: 34px; }
 .friends-error button { margin-top: 8px; }
 @media (max-width: 480px) {
-  .friends-search-card,
   .friends-list-section { padding: 14px; }
   .friends-text-button { font-size: var(--dashboard-text-xs); }
 }
@@ -88,8 +83,6 @@
 }
 
 
-/* 친구 찾기: 카드 없이 검색창만 */
-.friends-search-card { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .friends-list { margin-top: 6px; }
 @media (max-width: 480px) {
   .friends-tabs { display: flex; }
