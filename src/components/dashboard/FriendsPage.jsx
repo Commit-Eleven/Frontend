@@ -196,7 +196,6 @@ export function FriendsPage() {
         eyebrow="함께 배우기"
         title="친구"
         description="친구를 찾고, 서로의 학습 기록을 응원해 보세요."
-        action={<button type="button" className="friends-add-button" aria-haspopup="dialog" onClick={() => setAddingFriend(true)}>친구 추가하기</button>}
       />
       <LocalPreviewNotice visible={anonymousPreview} />
 
@@ -253,17 +252,20 @@ export function FriendsPage() {
       )}
 
       <div className="friends-list-section">
-        <SlidingTabs appearance="segmented" className="friends-tabs" label="친구 목록" selected={activeTab}>
-          <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => { setActiveTab('friends'); setConfirmRemove(null); setRemoveError('') }}>
-            친구 <span>{accepted.length}</span>
-          </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'incoming'} className={activeTab === 'incoming' ? 'is-active' : ''} onClick={() => { setActiveTab('incoming'); setConfirmRemove(null); setRemoveError('') }}>
-            받은 요청 <span>{incoming.length}</span>
-          </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'outgoing'} className={activeTab === 'outgoing' ? 'is-active' : ''} onClick={() => { setActiveTab('outgoing'); setConfirmRemove(null); setRemoveError('') }}>
-            보낸 요청 <span>{outgoing.length}</span>
-          </button>
-        </SlidingTabs>
+        <div className="friends-toolbar">
+          <SlidingTabs appearance="segmented" className="friends-tabs" label="친구 목록" selected={activeTab}>
+            <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => { setActiveTab('friends'); setConfirmRemove(null); setRemoveError('') }}>
+              친구 <span>{accepted.length}</span>
+            </button>
+            <button type="button" role="tab" aria-selected={activeTab === 'incoming'} className={activeTab === 'incoming' ? 'is-active' : ''} onClick={() => { setActiveTab('incoming'); setConfirmRemove(null); setRemoveError('') }}>
+              받은 요청 <span>{incoming.length}</span>
+            </button>
+            <button type="button" role="tab" aria-selected={activeTab === 'outgoing'} className={activeTab === 'outgoing' ? 'is-active' : ''} onClick={() => { setActiveTab('outgoing'); setConfirmRemove(null); setRemoveError('') }}>
+              보낸 요청 <span>{outgoing.length}</span>
+            </button>
+          </SlidingTabs>
+          <button type="button" className="friends-add-button" aria-haspopup="dialog" onClick={() => setAddingFriend(true)}>친구 추가하기</button>
+        </div>
 
         {removeError && <p className="friends-remove-error" role="alert">{removeError}</p>}
         {loadError?.status === 401 ? (
@@ -291,7 +293,7 @@ export function FriendsPage() {
                       <button type="button" className="friends-small-button" disabled={actionId !== null} onClick={() => handleAccept(item)}>
                         {actionId === item.friendshipId ? '처리 중' : '수락'}
                       </button>
-                      <button type="button" className="friends-text-button" disabled={actionId !== null} onClick={() => handleRemove(item)}>
+                      <button type="button" className="friends-text-button is-danger" disabled={actionId !== null} onClick={() => handleRemove(item)}>
                         {confirmRemove === item.friendshipId ? '요청 거절' : '거절'}
                       </button>
                     </>
@@ -310,7 +312,7 @@ export function FriendsPage() {
                           </button>
                         </>
                       ) : (
-                        <button type="button" className="friends-text-button" aria-label={`${item.user.nickname} 친구 삭제`} disabled={actionId !== null} onClick={() => handleRemove(item)}>친구 삭제</button>
+                        <button type="button" className="friends-text-button is-danger" aria-label={`${item.user.nickname} 친구 삭제`} disabled={actionId !== null} onClick={() => handleRemove(item)}>친구 삭제</button>
                       )}
                     </div>
                   )}

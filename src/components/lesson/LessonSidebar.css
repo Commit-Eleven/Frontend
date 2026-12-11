@@ -61,17 +61,6 @@
   border-radius: 4px;
   font-weight: 700;
 }
-.theory-content pre {
-  background: #1e1e1e;
-  color: #e6e6e6;
-  border-radius: 5px;
-  padding: 12px;
-  font-size: 15px;
-  overflow: auto;
-}
-.theory-content pre span {
-  color: #86b6e9;
-}
 .theory-practice {
   margin-top: 24px;
   padding-top: 18px;

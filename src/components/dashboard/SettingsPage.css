@@ -20,10 +20,8 @@
 .settings-action-list button:last-child { border-bottom: 0; }
 .settings-action-list button:hover { background: var(--hover-surface); }
 .settings-action-list strong { font-size: var(--dashboard-text-sm); }
-.settings-action-list .settings-account-danger { color: #b55454; }
-@media (prefers-reduced-motion: no-preference) {
-  .settings-language-option, .settings-action-list button { transition: background-color 160ms ease; }
-}
+.settings-action-list .settings-account-danger { color: var(--danger-text); }
+.settings-action-list .settings-account-danger:is(:hover, :focus-visible) { background: var(--danger-hover-surface); }
 @media (max-width: 420px) {
   .settings-language-list { grid-template-columns: 1fr; }
 }

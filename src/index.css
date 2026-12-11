@@ -103,6 +103,11 @@ a:focus-visible {
 :root {
   --study-header-height: 56px;
   --hover-surface: #f1f1f1;
+  --interaction-transition: 150ms ease;
+  --danger-text: #b42318;
+  --danger-solid: #b42318;
+  --danger-solid-hover: #912018;
+  --danger-hover-surface: #fff0ee;
 }
 .study-header-row {
   display: flex;
@@ -169,6 +174,6 @@ a:focus-visible {
 
 .standard-modal::backdrop { background: #0000004d; }
 .standard-modal-body { margin-top: 20px; }
-.standard-modal-danger { background: #b55454; color: #fff; }
-.standard-modal-danger:hover:not(:disabled) { background: #9e4141; }
+.standard-modal-danger { background: var(--danger-solid); color: #fff; }
+.standard-modal-danger:is(:hover, :focus-visible):not(:disabled) { background: var(--danger-solid-hover); }
 .standard-modal button:disabled { opacity: .55; }
