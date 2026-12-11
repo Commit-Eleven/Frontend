@@ -26,3 +26,19 @@
 }
 .dashboard-page-header > div:first-child { min-width: 0; flex: 1 1 300px; }
 .dashboard-page-action { flex: none; margin-left: auto; }
+
+.dashboard-toolbar-button {
+  flex: none;
+  align-self: center;
+  margin-inline-start: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #fff;
+  font-size: var(--dashboard-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dashboard-toolbar-button:hover { background: var(--primary-hover); }

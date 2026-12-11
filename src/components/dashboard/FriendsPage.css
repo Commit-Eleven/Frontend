@@ -1,7 +1,5 @@
 .friends-page { padding-bottom: 24px; }
 .friends-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-.friends-add-button { margin-inline-start: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--primary); color: #fff; font-size: var(--dashboard-text-sm); font-weight: 700; white-space: nowrap; }
-.friends-add-button:hover { background: var(--primary-hover); }
 .friends-section-title,
 .friends-search-result,
 .friend-row,
@@ -15,6 +13,23 @@
 .friends-section-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: var(--primary-soft); color: var(--primary-strong); font-size: var(--dashboard-text-4xl); }
 .friends-search-results { margin-top: 10px; border-top: 1px solid #eee; }
 .friends-search-result { padding: 11px 1px 3px; }
+.friends-search-hint { display: grid; gap: 3px; margin-top: 16px; line-height: 1.4; }
+.friends-search-hint p { margin: 0; color: #353e3a; font-size: var(--dashboard-text-sm); font-weight: 650; }
+.friends-search-hint span { display: block; color: #626c68; font-size: var(--dashboard-text-xs); }
+.friends-search-action {
+  min-height: 38px;
+  flex: none;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: #087962;
+  font-size: var(--dashboard-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.friends-search-action:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+.friends-search-action:disabled { color: #737b77; }
+
 .community-person-identity { min-width: 0; gap: 10px; }
 .community-avatar { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; background: #e4fbf5; color: #04977a; font-size: var(--dashboard-text-lg); font-weight: 750; }
 .community-avatar.large { width: 76px; height: 76px; font-size: var(--dashboard-text-5xl); }

@@ -12,3 +12,7 @@ export function DashboardPageHeader({ eyebrow, title, description, action }) {
     </header>
   )
 }
+
+export function DashboardToolbarButton({ children, onClick }) {
+  return <button type="button" className="dashboard-toolbar-button" aria-haspopup="dialog" onClick={onClick}>{children}</button>
+}
