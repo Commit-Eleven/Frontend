@@ -236,7 +236,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
     return () => controller.abort();
   }, [locked, plan, step, type, lesson, request, language.code, lessonMode]);
 
-  const continueAfterCorrectAnswer = () => {
+  const continueAfterFeedback = () => {
     if (step === totalSteps - 1) {
       clearQuizSave(languageCode, lesson.id);
       onComplete(totalSteps);
@@ -266,6 +266,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
   const canSubmit =
     !!problem &&
     !submitting &&
+    !feedback &&
     (type === 'mcq'
       ? selected !== null
       : type === 'blank'
@@ -375,11 +376,8 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                 <ParsonsQuestion
                   problem={problem}
                   order={order}
-                  onChange={(value) => {
-                    setOrder(value);
-                    setFeedback(null);
-                  }}
-                  disabled={submitting}
+                  onChange={setOrder}
+                  disabled={submitting || Boolean(feedback)}
                 />
               ) : (
                 <>
@@ -390,10 +388,9 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                       feedback={feedback}
                       onChange={(value) => {
                         setSelected(value);
-                        setFeedback(null);
                         setError('');
                       }}
-                      disabled={submitting}
+                      disabled={submitting || Boolean(feedback)}
                     />
                   )}
                   {type === 'blank' && (
@@ -401,11 +398,8 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                       language={language.code}
                       problem={problem}
                       values={blankValues}
-                      onChange={(value) => {
-                        setBlankValues(value);
-                        setFeedback(null);
-                      }}
-                      disabled={submitting}
+                      onChange={setBlankValues}
+                      disabled={submitting || Boolean(feedback)}
                     />
                   )}
                   {type === 'short' && (
@@ -413,11 +407,8 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                       language={language.code}
                       code={problem?.content?.code}
                       value={shortAnswer}
-                      onChange={(value) => {
-                        setShortAnswer(value);
-                        setFeedback(null);
-                      }}
-                      disabled={submitting}
+                      onChange={setShortAnswer}
+                      disabled={submitting || Boolean(feedback)}
                     />
                   )}
                 </>
@@ -438,9 +429,9 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                   <button
                     type="button"
                     className="precheck-submit"
-                    onClick={feedback.correct ? continueAfterCorrectAnswer : () => setFeedback(null)}
+                    onClick={continueAfterFeedback}
                   >
-                    {!feedback.correct ? '다시 풀기' : step === totalSteps - 1 ? '코드 문제 풀기' : '다음 문제'}
+                    {step === totalSteps - 1 ? '코드 문제 풀기' : '다음 문제'}
                   </button>
                 ) : (
                   <button
@@ -451,11 +442,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                   >
                     {submitting
                       ? '채점 중...'
-                      : feedback
-                        ? '다시 확인'
-                        : type === 'parsons'
-                          ? '제출하기'
-                          : '정답 확인'}
+                      : type === 'parsons' ? '제출하기' : '정답 확인'}
                   </button>
                 )}
               </QuestionActions>

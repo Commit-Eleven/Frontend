@@ -82,16 +82,10 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
     >
       <div className="code-pane">
         <div className="code-toolbar">
-          <span
-            className="code-language"
-            title={isHtml
-              ? '추천 코드는 입력 중 자동 표시됩니다. Ctrl+Space로 목록을 열 수 있습니다. Mac에서는 Option+`을 사용하세요. Emmet 약어는 Tab 키로 확장합니다.'
-              : '추천 코드는 입력 중 자동 표시됩니다. Ctrl+Space로 목록을 열 수 있습니다. Mac에서는 Option+`을 사용하세요.'}
-          >
+          <span className="code-language">
             {languageLabels[language] || language}
           </span>
           <div className="code-toolbar-actions">
-            <span className="code-suggestion-hint">추천 코드 · Ctrl+Space / Mac ⌥+`</span>
             {isHtml && (
               <button
                 type="button"

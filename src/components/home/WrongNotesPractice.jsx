@@ -49,7 +49,6 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
 
   const changeAnswer = (setter, value) => {
     setter(value);
-    setFeedback(null);
     setError('');
   };
 
@@ -103,7 +102,7 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
               selected={selected}
               feedback={feedback}
               onChange={(value) => changeAnswer(setSelected, value)}
-              disabled={submitting || Boolean(feedback?.correct)}
+              disabled={submitting || Boolean(feedback)}
             />
           )}
           {type === 'blank' && (
@@ -112,7 +111,7 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
               problem={problem}
               values={blankValues}
               onChange={(value) => changeAnswer(setBlankValues, value)}
-              disabled={submitting || Boolean(feedback?.correct)}
+              disabled={submitting || Boolean(feedback)}
             />
           )}
           {type === 'parsons' && (
@@ -120,7 +119,7 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
               problem={problem}
               order={order}
               onChange={(value) => changeAnswer(setOrder, value)}
-              disabled={submitting || Boolean(feedback?.correct)}
+              disabled={submitting || Boolean(feedback)}
             />
           )}
           {type === 'short' && (
@@ -129,7 +128,7 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
               code={problem?.content?.code}
               value={shortAnswer}
               onChange={(value) => changeAnswer(setShortAnswer, value)}
-              disabled={submitting || Boolean(feedback?.correct)}
+              disabled={submitting || Boolean(feedback)}
             />
           )}
           {feedback && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
@@ -142,22 +141,17 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
             {feedback?.correct
               ? '잘했어요! 복습 완료로 옮겨졌어요.'
               : feedback
-                ? '답을 고쳐 다시 제출하거나 다음 문제로 넘어가세요.'
+                ? '정답과 해설을 확인했어요.'
                 : '답을 선택하고 정답을 확인해 보세요.'}
           </span>
           <div className="wrong-practice-actions">
-            {feedback && !feedback.correct && (
-              <button type="button" className="wrong-practice-secondary" onClick={onNext}>
-                {isLast ? '결과 보기' : '다음 문제'}
-              </button>
-            )}
-            {feedback?.correct ? (
+            {feedback ? (
               <button type="button" className="wrong-practice-primary" onClick={onNext}>
                 {isLast ? '결과 보기' : '다음 문제'}
               </button>
             ) : (
               <button type="button" className="wrong-practice-primary" disabled={!canSubmit} onClick={submit}>
-                {submitting ? '채점 중...' : feedback ? '다시 제출' : '정답 확인'}
+                {submitting ? '채점 중...' : '정답 확인'}
               </button>
             )}
           </div>

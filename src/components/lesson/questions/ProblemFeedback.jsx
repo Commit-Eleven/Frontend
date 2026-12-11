@@ -32,7 +32,6 @@ function feedbackDetail(type, problem, feedback, selected) {
     <>
       {answerLabel && <p>정답: {answerLabel}</p>}
       {explanation && <p>{explanation}</p>}
-      {!correct && <p>답을 고쳐 다시 풀어보세요.</p>}
     </>
   );
 }

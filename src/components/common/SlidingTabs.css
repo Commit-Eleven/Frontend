@@ -33,13 +33,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 20px;
+  min-height: 36px;
+  padding: 0 16px;
   border: 0;
   border-radius: 11px;
   background: transparent;
   color: #4a4a4f;
-  font-size: var(--dashboard-text-body);
+  font-size: var(--dashboard-text-sm);
   font-weight: 600;
 }
 

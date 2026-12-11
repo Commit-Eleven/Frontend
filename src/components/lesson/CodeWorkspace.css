@@ -36,13 +36,6 @@
   font-weight: 600;
 }
 .code-toolbar-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.code-suggestion-hint {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #858585;
-  font-size: 12px;
-  white-space: nowrap;
-}
 .code-toolbar .mobile-preview-trigger {
   border: 0;
   background: transparent;
@@ -71,8 +64,9 @@
   border-radius: 5px;
   color: #fff;
   font-weight: 700;
-  padding: 8px 15px;
-  font-size: 15px;
+  padding: 5px 10px;
+  font-size: 13px;
+  line-height: 18px;
 }
 .run-button:hover:not(:disabled) {
   background: var(--primary-hover);
@@ -101,11 +95,6 @@
 @media (max-width: 700px) {
   .code-pane > .test-panel:not(.collapsed) {
     max-height: 35%;
-  }
-}
-@media (max-width: 360px) {
-  .code-suggestion-hint {
-    display: none;
   }
 }
 .mobile-preview-trigger,
