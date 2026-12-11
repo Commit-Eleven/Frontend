@@ -120,4 +120,5 @@
     flex: 1;
     min-height: 0;
   }
+  .show-theory-intro .lesson-workspace { display: none; }
 }

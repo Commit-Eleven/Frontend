@@ -133,15 +133,23 @@ export function useJourneyController(language) {
   const openLesson = (id) => {
     if (!canOpenLesson(id)) return;
     setLessonId(id);
-    window.history.pushState({}, '', journeyPath(language) + '/' + id);
+    const home = journeyPath(language);
+    const destination = home + '/' + id;
+    if (window.location.pathname !== destination) {
+      window.history.pushState({ fromJourneyMap: window.location.pathname === home }, '', destination);
+    }
   };
 
   const goHome = () => {
     setLessonId(null);
     setSelectedId(active);
     setJumpTo(null);
-    window.history.pushState({}, '', journeyPath(language));
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    if (window.history.state?.fromJourneyMap && lessonFromPath(language)) {
+      window.history.back();
+    } else {
+      window.history.replaceState({}, '', journeyPath(language));
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
   };
 
   const completeLesson = async (id, options) => {
@@ -164,7 +172,8 @@ export function useJourneyController(language) {
   const pickSearch = (item) => {
     setSearchOpen(false);
     setLessonId(null);
-    window.history.pushState({}, '', journeyPath(language));
+    const home = journeyPath(language);
+    if (window.location.pathname !== home) window.history.pushState({}, '', home);
     if (item.id) setSelectedId(item.id);
     setJumpTo({ chapter: item.chapter });
   };

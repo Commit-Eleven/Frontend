@@ -29,6 +29,8 @@
   padding: 30px;
   color: #222;
 }
+.lesson-theory-toggle,
+.lesson-theory-start { display: none; }
 .lesson-info h2 {
   font-size: 21px;
   margin: 0;
@@ -167,19 +169,51 @@
     display: none;
   }
   .lesson-info {
-    height: 190px;
-    flex: none;
-    border-right: 0;
-    border-bottom: 2px solid #e5e5e5;
-    padding: 14px 20px;
-    overflow: auto;
+    max-height: 36dvh;
+    flex: 0 0 auto;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 0;
   }
-  .lesson-info h2 {
-    font-size: 18px;
-  }
-  .lesson-info p {
+  .lesson-theory-toggle {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 0;
+    background: #fff;
+    color: #222;
     font-size: 14px;
-    margin: 8px 0;
+    text-align: start;
+  }
+  .lesson-theory-toggle > span:first-child { color: var(--primary-strong); flex: none; }
+  .lesson-theory-toggle > strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .lesson-theory-toggle > .material-symbol { flex: none; }
+  .lesson-info[data-expanded='false'] .theory-content,
+  .lesson-info .theory-content > :is(.theory-heading, h2) { display: none; }
+  .lesson-info .theory-content { padding: 0 16px 16px; }
+  .lesson-info .theory-content p { font-size: 14px; margin: 0 0 10px; }
+  .lesson-info .theory-practice { margin-top: 12px; padding-top: 10px; }
+  .lesson-info .theory-practice p { margin: 5px 0 0; }
+  .show-theory-intro .lesson-info { flex: 1; max-height: none; padding: 20px 16px; }
+  .show-theory-intro .lesson-theory-toggle { display: none; }
+  .show-theory-intro .lesson-info .theory-content { display: block; padding: 0; }
+  .show-theory-intro .lesson-info .theory-content > :is(.theory-heading, h2) { display: block; }
+  .show-theory-intro .lesson-info h2 { margin: 8px 0 12px; }
+  .show-theory-intro .lesson-theory-start {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
   }
   .lesson-small-top {
     margin-bottom: 8px;

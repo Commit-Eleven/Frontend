@@ -56,9 +56,14 @@ export async function apiRequest(config) {
     if (axios.isCancel(error) || config.signal?.aborted) throw error;
     const status = error.response?.status;
     const serverMessage = error.response?.data?.error?.message ?? error.response?.data?.message;
-    const message = status === 401
-      ? '로그인이 만료되었습니다. 다시 로그인해 주세요.'
-      : serverMessage || (status ? `서버 요청에 실패했습니다. (${status})` : error.message);
+    let message = '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    if (status === 401) {
+      message = '로그인이 만료되었습니다. 다시 로그인해 주세요.';
+    } else if (status >= 400 && status < 500 && typeof serverMessage === 'string' && serverMessage.trim()) {
+      message = serverMessage;
+    } else if (!status) {
+      message = '서버와 연결하지 못했어요. 연결 상태를 확인해 주세요.';
+    }
     const requestError = new Error(message);
     requestError.status = status;
     requestError.code = error.response?.data?.error?.code;

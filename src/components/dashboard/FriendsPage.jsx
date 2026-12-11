@@ -5,7 +5,7 @@ import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { beginGoogleLogin } from '../../api/auth.js'
+import { authorizationHeaders, beginGoogleLogin } from '../../api/auth.js'
 import {
   acceptFriendRequest,
   fetchFriends,
@@ -68,6 +68,7 @@ export function FriendSearchAction({ requested, sending, disabled, onClick }) {
 
 export function FriendsPage() {
   const anonymousPreview = isAnonymousUiPreview()
+  const loggedIn = Boolean(authorizationHeaders().Authorization)
   const notify = useToast()
   const [friends, setFriends] = useState([])
   const [loading, setLoading] = useState(!anonymousPreview)
@@ -93,7 +94,7 @@ export function FriendsPage() {
   }
 
   useEffect(() => {
-    if (anonymousPreview) return undefined
+    if (!loggedIn) return undefined
     const controller = new AbortController()
     fetchFriends({ signal: controller.signal })
       .then(setFriends)
@@ -105,7 +106,7 @@ export function FriendsPage() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [anonymousPreview, reloadKey])
+  }, [loggedIn, reloadKey])
 
   useEffect(() => {
     const term = query.trim()
@@ -277,11 +278,11 @@ export function FriendsPage() {
               보낸 요청 <span>{outgoing.length}</span>
             </button>
           </SlidingTabs>
-          <DashboardToolbarButton onClick={() => setAddingFriend(true)}>친구 추가하기</DashboardToolbarButton>
+          <DashboardToolbarButton onClick={() => loggedIn || anonymousPreview ? setAddingFriend(true) : beginGoogleLogin()}>친구 추가하기</DashboardToolbarButton>
         </div>
 
         {removeError && <p className="friends-remove-error" role="alert">{removeError}</p>}
-        {loadError?.status === 401 ? (
+        {(!loggedIn && !anonymousPreview) || loadError?.status === 401 ? (
           <div className="friends-auth-card">
             <h3>친구 기능을 사용하려면 로그인해 주세요</h3>
             <p>Google 계정으로 로그인하면 친구 요청과 학습 순위를 볼 수 있어요.</p>
