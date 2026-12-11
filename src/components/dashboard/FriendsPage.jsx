@@ -143,7 +143,7 @@ export function FriendsPage() {
       notify(item.user.nickname + ' 님과 친구가 되었어요.')
       reloadFriends()
     } catch (error) {
-      setNotice(error.message || '친구 요청을 수락하지 못했어요. 다시 시도해 주세요.')
+      notify(error.message || '친구 요청을 수락하지 못했어요. 다시 시도해 주세요.', { tone: 'error' })
     } finally {
       setActionId(null)
     }
@@ -242,9 +242,6 @@ export function FriendsPage() {
       </div>
 
       <div className="friends-list-section">
-        <div className="friends-list-heading">
-          <h2>내 친구</h2>
-        </div>
         <SlidingTabs appearance="segmented" className="friends-tabs" label="친구 목록" selected={activeTab}>
           <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => { setActiveTab('friends'); setConfirmRemove(null); setRemoveError('') }}>
             친구 <span>{accepted.length}</span>

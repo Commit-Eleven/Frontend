@@ -1,7 +1,7 @@
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react'
 import { fetchUnit } from '../../api/learning.js'
-import { ModalBackdrop } from '../common/ModalBackdrop.jsx'
+import { StandardModal } from '../common/StandardModal.jsx';
 import './UnitDetailModal.css'
 
 const statusNames = { correct: '정답', wrong: '오답', todo: '도전 전' }
@@ -22,23 +22,14 @@ export function UnitDetailModal({ unitId, onClose }) {
     return () => controller.abort()
   }, [unitId])
 
-  useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   const { loading, unit, error } = state
 
   return (
-    <ModalBackdrop onClose={onClose}>
-      <section className="unit-modal" role="dialog" aria-modal="true" aria-labelledby="unit-modal-title" onMouseDown={(event) => event.stopPropagation()}>
+    <StandardModal title={unit?.title || '단원 상세'} onClose={onClose}>
         <header className="unit-modal-heading">
           <div>
             <small>{unit?.courseTitle || '단원'}</small>
-            <h2 id="unit-modal-title">{unit?.title || '단원 상세'}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="닫기"><MaterialIcon name="close" /></button>
         </header>
         {loading ? <p className="unit-modal-muted">단원 정보를 불러오는 중…</p>
           : error ? <p className="unit-modal-muted" role="alert">{error}</p>
@@ -73,7 +64,6 @@ export function UnitDetailModal({ unitId, onClose }) {
               </div>
             )}
           </>}
-      </section>
-    </ModalBackdrop>
+    </StandardModal>
   )
 }

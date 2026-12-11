@@ -1,13 +1,16 @@
 .notice-tabs { justify-self: start; }
 .notice-page { display: grid; gap: 14px; padding-bottom: 26px; }
-.notice-card { padding: 6px 17px 14px; border: 1px solid #e4e4e4; border-radius: 13px; background: #fff; }
+.notice-card { padding: 6px 17px 14px; border: var(--panel-border-width) solid #e4e4e4; border-radius: 13px; background: #fff; }
 .notice-card h2 { margin: 14px 0 4px; font-size: var(--dashboard-text-xl); }
 .notice-muted { margin: 14px 0; color: #888; font-size: var(--dashboard-text-body); }
 .notice-card h2 + .notice-muted { margin-top: 0; }
 .notice-error { margin: 14px 0; color: #a63225; font-size: var(--dashboard-text-body); line-height: 1.6; }
+.notice-preferences { padding-top: 17px; }
+.notice-preferences .settings-section-heading h2 { margin: 0; }
+.notice-card:has(.community-empty),
 .notice-card:has(.loading-skeleton--notifications), .notice-card:has(.notice-list) { padding: 0; border: 0; border-radius: 0; background: none; }
 .notice-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.notice-list li { border: 1px solid #e4e4e4; border-radius: 13px; background: #fff; overflow: hidden; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+.notice-list li { border: var(--panel-border-width) solid #e4e4e4; border-radius: 13px; background: #fff; overflow: hidden; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
 .notice-list li:hover { background: var(--hover-surface); }
 .notice-list li:active { transform: scale(.995); }
 .notice-list li:has(.notice-item:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }

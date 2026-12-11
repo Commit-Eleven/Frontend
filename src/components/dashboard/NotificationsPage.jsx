@@ -56,9 +56,13 @@ export function NotificationSettings({ loggedIn }) {
   }
 
   return (
-    <article className="notice-card">
-      <h2>알림 설정</h2>
-      <p className="notice-muted">{loggedIn ? '받고 싶은 알림만 켜 두세요.' : '로그인하면 알림 설정을 변경할 수 있어요.'}</p>
+    <article className="notice-card notice-preferences">
+      <div className="settings-section-heading">
+        <div>
+          <h2>알림 설정</h2>
+          <p>{loggedIn ? '받고 싶은 알림만 켜 두세요.' : '로그인하면 알림 설정을 변경할 수 있어요.'}</p>
+        </div>
+      </div>
       {loggedIn && error && <p className="notice-error" role="status">{error}</p>}
       <LoadingTransition loading={loggedIn && !settings && !error} skeleton={<LoadingSkeleton variant="settings" label="알림 설정을 불러오는 중" />}>
       {loggedIn && settings && (
@@ -210,7 +214,10 @@ export function NotificationsPage({ onNavigate }) {
                 </li>
               ))}
             </ul>
-          ) : <p className="notice-muted">{unreadOnly ? '안 읽은 알림이 없어요.' : '아직 받은 알림이 없어요.'}</p>}
+          ) : <div className="community-empty">
+            <h3>{unreadOnly ? '안 읽은 알림이 없어요' : '받은 알림이 없어요'}</h3>
+            <p>{unreadOnly ? '새 알림이 오면 여기에 표시돼요.' : '새로운 알림이 오면 여기에서 확인할 수 있어요.'}</p>
+          </div>}
         </LoadingTransition>
         {error && items.length > 0 && <p className="notice-error" role="alert">알림을 더 불러오지 못했어요. <button type="button" className="notice-text-button" onClick={retry}>다시 시도</button></p>}
         {!error && items.length < total && (

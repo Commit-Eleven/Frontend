@@ -38,7 +38,7 @@
   position: sticky;
   top: 36px;
   z-index: 15;
-  border: 2px solid #e7e7e7;
+  border: var(--panel-border-width) solid #e7e7e7;
   border-radius: 9px;
   background: #fff;
   padding: 13px 16px;
@@ -47,7 +47,7 @@
   box-shadow:
     0 0 0 72px #fff,
     0 1px 2px #00000005;
-  margin-bottom: 72px;
+  margin-bottom: 80px;
 }
 .course-link {
   border: 0;
@@ -74,29 +74,17 @@
 }
 .course-search {
   align-self: flex-start;
-  border: 1px solid var(--primary-border);
-  background: #fff;
-  color: var(--primary-strong);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
   border-radius: 8px;
-  height: 29px;
-  padding: 0 10px;
-  font-size: 18px;
-  line-height: 20px;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  background: transparent;
+  color: var(--primary-strong);
 }
-.course-search:hover {
-  background: var(--hover-surface);
-  border-color: var(--primary);
-}
-.course-search kbd {
-  font-size: 12px;
-  font-family: inherit;
-  line-height: 1;
-}
+.course-search:hover { background: var(--hover-surface); }
 .next-section {
   border: 2px solid #e1e1e1;
   border-radius: 9px;

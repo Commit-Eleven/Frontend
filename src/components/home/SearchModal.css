@@ -1,19 +1,9 @@
-.search-modal {
-  width: min(640px, 100%);
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 13px;
-  box-shadow: 0 14px 40px #0003;
-  overflow: hidden;
-  max-height: calc(100dvh - 36px);
-  overflow-y: auto;
-}
 .search-input-row {
   height: 58px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 18px;
+  padding: 0 10px;
   border-bottom: 1px solid #e8e8e8;
 }
 .search-input-row > .material-symbol {
@@ -26,15 +16,6 @@
   flex: 1;
   min-width: 0;
   font-size: 16px;
-}
-.search-input-row button {
-  background: transparent;
-  border: 0;
-  color: #aaa;
-  font-size: 25px;
-}
-.search-input-row button:hover {
-  color: var(--primary-strong);
 }
 .search-results {
   max-height: 370px;

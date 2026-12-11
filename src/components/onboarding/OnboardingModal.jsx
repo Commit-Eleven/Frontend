@@ -4,7 +4,7 @@ import { completeOnboarding, fetchOnboarding } from '../../api/learning.js'
 import { codingLanguages } from '../../data/navigation.js'
 import { selectCodingLanguage } from '../../hooks/useCodingLanguage.js'
 import { saveStudyLevel } from '../../lib/studyLevel.js'
-import { ModalBackdrop } from '../common/ModalBackdrop.jsx'
+import { StandardModal } from '../common/StandardModal.jsx';
 import './OnboardingModal.css'
 
 /** 첫 로그인 때 학습 언어와 등급을 고르게 합니다. (GET·POST /users/onboarding) */
@@ -48,10 +48,8 @@ export function OnboardingModal() {
   }
 
   return (
-    <ModalBackdrop onClose={() => {}}>
-      <form className="onboarding-modal" onSubmit={submit} onMouseDown={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-        <p className="onboarding-eyebrow">처음 오셨네요</p>
-        <h2 id="onboarding-title">어떤 언어부터 배워 볼까요?</h2>
+    <StandardModal title="어떤 언어부터 배워 볼까요?">
+      <form onSubmit={submit}>
         <p className="onboarding-copy">고른 언어와 수준에 맞춰 문제를 보여 드려요. 나중에 설정에서 바꿀 수 있어요.</p>
 
         <fieldset className="onboarding-group">
@@ -84,8 +82,8 @@ export function OnboardingModal() {
         </fieldset>
 
         {error && <p className="onboarding-error" role="alert">{error}</p>}
-        <button type="submit" className="onboarding-submit" disabled={!language || !level || saving}>{saving ? '저장 중…' : '학습 시작하기'}</button>
+        <div className="standard-modal-actions"><button type="submit" className="standard-modal-primary" disabled={!language || !level || saving}>{saving ? '저장 중…' : '학습 시작하기'}</button></div>
       </form>
-    </ModalBackdrop>
+    </StandardModal>
   )
 }

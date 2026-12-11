@@ -13,16 +13,6 @@
   font-size: var(--dashboard-text-body);
   line-height: 1.6;
 }
-.wrong-notes-list-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 5px 12px;
-  margin: 27px 1px 11px;
-}
-.wrong-notes-list-heading h3 { margin: 0; font-size: var(--dashboard-text-xl); }
-.wrong-notes-list-heading span { color: #898989; font-size: var(--dashboard-text-sm); }
 .wrong-notes-type-filters { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 12px; }
 .wrong-notes-type-filters button {
   min-height: 29px;
@@ -43,7 +33,7 @@
 .wrong-note-card {
   min-width: 0;
   padding: 16px 17px 12px;
-  border: 1px solid #e3e3e3;
+  border: var(--panel-border-width) solid #e3e3e3;
   border-radius: 11px;
   background: #fff;
 }

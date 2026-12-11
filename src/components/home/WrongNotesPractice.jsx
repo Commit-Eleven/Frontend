@@ -1,3 +1,4 @@
+import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react';
 import { submitPracticeAnswer } from '../../api/practiceProblems.js';
@@ -180,8 +181,8 @@ export function WrongNotesPractice({ notes, language, onExit }) {
 
   useEffect(() => {
     const handleEscape = (event) => {
-      if (event.key !== 'Escape') return;
-      setConfirmExit((previous) => !previous);
+      if (event.key !== 'Escape' || event.target.closest?.('dialog')) return;
+      setConfirmExit(true);
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
@@ -244,21 +245,13 @@ export function WrongNotesPractice({ notes, language, onExit }) {
       )}
 
       {confirmExit && (
-        <div className="standard-modal-backdrop wrong-practice-modal-backdrop">
-          <div className="standard-modal" role="alertdialog" aria-modal="true" aria-labelledby="wrong-practice-exit-title">
-            <div className="standard-modal-heading">
-              <h2 id="wrong-practice-exit-title">복습을 종료할까요?</h2>
-              <button type="button" className="standard-modal-close" aria-label="닫기" onClick={() => setConfirmExit(false)}>
-                <MaterialIcon name="close" size={26} />
-              </button>
-            </div>
-            <p className="standard-modal-copy">맞힌 문제는 복습 완료로 저장되고, 아직 틀린 문제는 오답 노트에 남아요.</p>
+        <StandardModal title="복습을 종료할까요?" role="alertdialog" descriptionId="practice-exit-copy" onClose={() => setConfirmExit(false)}>
+            <p id="practice-exit-copy" className="standard-modal-copy">맞힌 문제는 복습 완료로 저장되고, 아직 틀린 문제는 오답 노트에 남아요.</p>
             <div className="standard-modal-actions">
               <button type="button" className="standard-modal-primary" onClick={onExit}>복습 종료</button>
               <button type="button" className="standard-modal-secondary" onClick={() => setConfirmExit(false)}>계속 풀기</button>
             </div>
-          </div>
-        </div>
+        </StandardModal>
       )}
     </div>
   );

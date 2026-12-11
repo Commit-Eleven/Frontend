@@ -9,6 +9,7 @@
   font-display: swap;
 }
 :root {
+  --panel-border-width: 1.5px;
   font-family:
     -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
   color: #222;
@@ -127,16 +128,13 @@ a:focus-visible {
 .study-back-button:hover,
 .standard-modal-close:hover { background: var(--hover-surface); }
 
-.standard-modal-backdrop {
+
+.standard-modal {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: #0000004d;
-}
-.standard-modal {
-  width: min(100%, 500px);
+  margin: auto;
+  border: 0;
+  width: min(calc(100% - 32px), 500px);
   max-height: 90dvh;
   overflow-y: auto;
   padding: 20px;
@@ -168,3 +166,9 @@ a:focus-visible {
 .standard-modal-primary:disabled { opacity: .5; }
 .standard-modal-secondary { background: #f4f4f4; color: #000; }
 .standard-modal-secondary:hover { background: #e9e9e9; }
+
+.standard-modal::backdrop { background: #0000004d; }
+.standard-modal-body { margin-top: 20px; }
+.standard-modal-danger { background: #b55454; color: #fff; }
+.standard-modal-danger:hover:not(:disabled) { background: #9e4141; }
+.standard-modal button:disabled { opacity: .55; }

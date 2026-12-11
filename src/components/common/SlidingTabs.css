@@ -13,7 +13,6 @@
   border-radius: var(--tab-indicator-radius, 11px);
   background: var(--tab-indicator-background, #fff);
   transform: translate(var(--tab-indicator-x, 0px), var(--tab-indicator-y, 0px));
-  transition: transform 220ms ease, width 220ms ease, height 220ms ease;
   pointer-events: none;
 }
 
@@ -56,7 +55,12 @@
   .sliding-tabs--segmented > [role='tab'] { padding-inline: 8px; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .sliding-tabs[data-slide-indicator]::before {
+    transition: transform 220ms ease, width 220ms ease, height 220ms ease;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sliding-tabs::before,
   .sliding-tabs--segmented > [role='tab'] { transition: none; }
 }

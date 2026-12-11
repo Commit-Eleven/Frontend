@@ -1,3 +1,4 @@
+import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react'
 import { authorizationHeaders, clearAccessToken } from '../../api/auth.js'
@@ -92,7 +93,6 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
       <article className="settings-section-card">
         <div className="settings-section-heading">
-          <span className="settings-section-symbol" aria-hidden="true"><MaterialIcon name="code" size={20} /></span>
           <div><h2>학습 언어</h2><p>언어를 바꾸면 해당 과정과 문제가 열려요.</p></div>
         </div>
         <div className="settings-language-list" role="group" aria-label="학습 언어 선택">
@@ -118,7 +118,6 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
       <article className="settings-section-card">
         <div className="settings-section-heading">
-          <span className="settings-section-symbol" aria-hidden="true"><MaterialIcon name="bar_chart" size={20} /></span>
           <div><h2>학습 등급</h2><p>{language.label}의 등급이에요. 등급에 따라 열리는 섹션이 달라져요.</p></div>
         </div>
         <div className="settings-language-list" role="group" aria-label="학습 등급 선택">
@@ -146,7 +145,6 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
       <article className="settings-section-card settings-account-card">
         <div className="settings-section-heading">
-          <span className="settings-section-symbol account" aria-hidden="true"><MaterialIcon name="person" size={20} /></span>
           <div><h2>계정</h2><p>학습 기록을 계정에 안전하게 저장하세요.</p></div>
         </div>
         <div className="settings-action-list">
@@ -159,18 +157,18 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
           <button type="button" className="settings-account-danger" onClick={onLogout}>
             <strong>로그아웃</strong>
           </button>
-          <button type="button" className="settings-account-danger" onClick={() => setConfirmDelete((open) => !open)} aria-expanded={confirmDelete} disabled={deleting}>
+          <button type="button" className="settings-account-danger" onClick={() => setConfirmDelete((open) => !open)} aria-haspopup="dialog" disabled={deleting}>
             <strong>회원 탈퇴</strong>
           </button>
         </div>
         {confirmDelete && (
-          <div className="settings-delete-confirm" role="alertdialog" aria-labelledby="settings-delete-title">
-            <p id="settings-delete-title">정말 탈퇴할까요? 계정과 학습 기록이 삭제되며 되돌릴 수 없어요.</p>
-            <div>
-              <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소</button>
-              <button type="button" className="is-danger" onClick={deleteAccount} disabled={deleting}>{deleting ? '처리 중…' : '탈퇴하기'}</button>
+          <StandardModal title="회원 탈퇴" role="alertdialog" descriptionId="settings-delete-copy" onClose={() => setConfirmDelete(false)} closeDisabled={deleting}>
+            <p id="settings-delete-copy" className="standard-modal-copy">정말 탈퇴할까요? 계정과 학습 기록이 삭제되며 되돌릴 수 없어요.</p>
+            <div className="standard-modal-actions">
+              <button type="button" className="standard-modal-secondary" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소</button>
+              <button type="button" className="standard-modal-danger" onClick={deleteAccount} disabled={deleting}>{deleting ? '처리 중…' : '탈퇴하기'}</button>
             </div>
-          </div>
+          </StandardModal>
         )}
       </article>
     </section>
