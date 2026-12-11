@@ -74,11 +74,18 @@
   background: #f4f4f4;
   outline: none;
 }
-.practice-parsons-slot.is-filled,
+.practice-parsons-slot.is-filled {
+  border-color: var(--primary);
+  background: #fff;
+  color: var(--primary-strong);
+}
 .practice-parsons-slot.is-filled:hover:not(:disabled) {
   border-color: var(--primary);
   background: var(--hover-surface);
-  color: var(--primary-strong);
+}
+.practice-parsons-slot.is-filled:focus-visible {
+  outline: 2px solid var(--primary-strong);
+  outline-offset: 2px;
 }
 .practice-parsons-slot.is-filled .practice-line-number {
   background: var(--primary);

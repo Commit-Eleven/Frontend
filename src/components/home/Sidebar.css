@@ -42,16 +42,10 @@
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
-  transition:
-    background-color 0.12s ease,
-    border-color 0.12s ease,
-    color 0.12s ease;
 }
 .sidebar-link:hover:not(:disabled):not(.is-active),
 .sidebar-link:focus-visible:not(:disabled):not(.is-active) {
-  background: #f4f4f4;
-  border-color: #cfcfcf;
-  outline: none;
+  background: var(--hover-surface);
 }
 .sidebar-link:focus-visible {
   outline: 2px solid var(--primary);
@@ -82,8 +76,7 @@
 }
 .sidebar-more-trigger.is-open,
 .sidebar-more-trigger:hover:not(:disabled) {
-  background: #f4f4f4;
-  border-color: #cfcfcf;
+  background: var(--hover-surface);
 }
 .sidebar-more-menu {
   position: absolute;
@@ -125,4 +118,5 @@
   }
 }
 
-.sidebar-more-menu button.menu-logout { color: #b55454; }
+.sidebar-more-menu button.menu-logout { color: var(--danger-text); }
+.sidebar-more-menu button.menu-logout:is(:hover, :focus-visible) { background: var(--danger-hover-surface); }

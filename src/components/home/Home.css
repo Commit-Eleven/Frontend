@@ -179,26 +179,3 @@
   .center-content.is-leaving,
   .center-content.is-entering { animation: none; }
 }
-
-.section-tabs {
-  --tab-indicator-radius: 999px;
-  --tab-indicator-background: var(--primary-soft);
-  z-index: 16;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: -48px 0 28px;
-}
-.section-tabs button {
-  border: 0;
-  background: transparent;
-  color: #777;
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.section-tabs button.is-active {
-  color: var(--primary-strong);
-}

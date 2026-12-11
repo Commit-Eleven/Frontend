@@ -87,4 +87,5 @@
   }
 }
 
-.mobile-more-menu button.menu-logout { color: #b55454; }
+.mobile-more-menu button.menu-logout { color: var(--danger-text); }
+.mobile-more-menu button.menu-logout:is(:hover, :focus-visible) { background: var(--danger-hover-surface); }

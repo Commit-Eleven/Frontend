@@ -1,0 +1,37 @@
+.practice-code-sample {
+  overflow: auto;
+  padding: 9px 0;
+  border: 1px solid #454545;
+  border-radius: 8px;
+  background: #1e1e1e;
+  color: #d8e5ed;
+}
+.practice-code-sample code {
+  display: block;
+  min-width: max-content;
+  font: 14px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+  tab-size: 2;
+}
+.practice-code-line { display: flex; min-height: 25px; align-items: baseline; }
+.practice-code-number {
+  position: sticky;
+  left: 0;
+  width: 36px;
+  flex: none;
+  padding: 0 8px;
+  background: #1e1e1e;
+  color: #999;
+  text-align: end;
+  user-select: none;
+}
+.practice-code-text { padding: 0 12px 0 7px; white-space: pre; }
+.sample-tag { color: #569cd6; }
+.sample-attribute { color: #9cdcfe; }
+.sample-string { color: #ce9178; }
+.sample-comment { color: #6a9955; font-style: italic; }
+.sample-bracket { color: #a0a0a0; }
+
+.practice-description > p,
+.wrong-practice-description > p { margin: 0; }
+.practice-description > .practice-code-sample,
+.wrong-practice-description > .practice-code-sample { margin: 10px 0; }

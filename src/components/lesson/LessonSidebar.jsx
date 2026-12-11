@@ -1,6 +1,7 @@
+import { CodeSample } from './questions/CodeSample.jsx';
 import './LessonSidebar.css';
 
-export function LessonSidebar({ lesson, challenge, codeMode = false, codeProblem }) {
+export function LessonSidebar({ lesson, challenge, language, codeMode = false, codeProblem }) {
   if (codeMode) {
     return (
       <aside className="lesson-info">
@@ -24,7 +25,7 @@ export function LessonSidebar({ lesson, challenge, codeMode = false, codeProblem
         </div>
         <h2>{lesson.title}</h2>
         <p>{challenge.theory}</p>
-        <pre>{challenge.example}</pre>
+        {challenge.example && <CodeSample code={challenge.example} language={language} />}
         <section className="theory-practice">
           <h3>실습 목표</h3>
           <p>{challenge.instruction}</p>

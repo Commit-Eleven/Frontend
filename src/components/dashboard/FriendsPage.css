@@ -1,5 +1,6 @@
 .friends-page { padding-bottom: 24px; }
-.friends-add-button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font-size: var(--dashboard-text-sm); font-weight: 700; white-space: nowrap; }
+.friends-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.friends-add-button { margin-inline-start: auto; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font-size: var(--dashboard-text-sm); font-weight: 700; white-space: nowrap; }
 .friends-add-button:hover { background: var(--primary-hover); }
 .friends-section-title,
 .friends-search-result,
@@ -35,11 +36,12 @@
   font-weight: 700;
 }
 .friends-small-button:hover:not(:disabled),
-.friends-refresh:hover:not(:disabled) { background: #d2fff3; }
+.friends-refresh:hover:not(:disabled) { background: var(--hover-surface); }
 .friends-small-button:disabled { border-color: #e8e8e8; background: #f4f4f4; color: #999; }
 .friends-small-button.is-sent { border-color: #e8e8e8; background: #f4f4f4; color: #888; }
 .friends-text-button { border: 0; background: transparent; color: #888; font-size: var(--dashboard-text-sm); }
-.friends-text-button:hover:not(:disabled) { color: #c14b4b; }
+.friends-text-button:hover:not(:disabled) { color: var(--danger-text); }
+.friends-text-button.is-danger { color: var(--danger-text); }
 .friends-inline-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 9px; color: #b55c31; font-size: var(--dashboard-text-sm); }
 .friends-inline-error button { padding: 0; border: 0; background: transparent; color: var(--primary-strong); font-size: inherit; font-weight: 700; }
 .friends-notice { margin: 9px 0 0; color: var(--primary-strong); font-size: var(--dashboard-text-sm); }
@@ -73,8 +75,8 @@
 
 .friend-remove-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .friend-remove-prompt { color: #777; font-size: 11px; }
-.friends-remove-button { min-height: 31px; padding: 0 10px; border: 1px solid #e2bcbc; border-radius: 8px; background: #fff; color: #ae3636; font-size: 11px; white-space: nowrap; }
-.friends-remove-button:hover:not(:disabled) { background: var(--hover-surface); }
+.friends-remove-button { min-height: 31px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--danger-solid); color: #fff; font-size: 11px; white-space: nowrap; }
+.friends-remove-button:is(:hover, :focus-visible):not(:disabled) { background: var(--danger-solid-hover); }
 .friends-remove-button:disabled { opacity: .5; }
 .friends-remove-error { color: #ae3636; font-size: 12px; line-height: 1.6; }
 @media (max-width: 480px) {

@@ -31,7 +31,7 @@
 .language-picker-trigger:hover,
 .language-picker-trigger:focus-visible,
 .language-picker-trigger[aria-expanded='true'] {
-  background: #f1f2f2;
+  background: var(--hover-surface);
   outline: none;
 }
 .language-menu {
@@ -81,16 +81,10 @@
   font: inherit;
   font-size: var(--dashboard-text-lg);
   cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
 }
 .language-menu-item:hover:not(.is-selected),
 .language-menu-item:focus-visible:not(.is-selected) {
-  background: #f4f4f4;
-  border-color: #cfcfcf;
-  outline: none;
+  background: var(--hover-surface);
 }
 .language-menu-item:focus-visible {
   outline: 2px solid var(--primary);

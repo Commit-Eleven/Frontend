@@ -74,11 +74,6 @@ export function SearchModal({ journey, onClose, onPick }) {
             </p>
           )}
         </div>
-        <div className="search-help">
-          <span>↑ ↓ 이동</span>
-          <span>↵ 열기</span>
-          <span>esc 닫기</span>
-        </div>
     </StandardModal>
   );
 }

@@ -1,3 +1,4 @@
+import { QuestionDescription } from '../lesson/questions/QuestionDescription.jsx';
 import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react';
@@ -94,9 +95,8 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
             <span>{note.lessonTitle}</span>
           </div>
           <h2>{problem.title}</h2>
-          <p className="wrong-practice-description">
-            {problem.description || '이전에 틀린 문제를 다시 풀어보세요.'}
-          </p>
+          <QuestionDescription className="wrong-practice-description" language={note.language}
+            text={problem.description || '이전에 틀린 문제를 다시 풀어보세요.'} />
           {type === 'mcq' && (
             <MultipleChoiceQuestion
               problem={problem}
@@ -108,6 +108,7 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
           )}
           {type === 'blank' && (
             <FillBlankQuestion
+              language={note.language}
               problem={problem}
               values={blankValues}
               onChange={(value) => changeAnswer(setBlankValues, value)}
@@ -124,13 +125,14 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
           )}
           {type === 'short' && (
             <ShortAnswerQuestion
+              language={note.language}
               code={problem?.content?.code}
               value={shortAnswer}
               onChange={(value) => changeAnswer(setShortAnswer, value)}
               disabled={submitting || Boolean(feedback?.correct)}
             />
           )}
-          {feedback && <ProblemFeedback type={type} problem={problem} feedback={feedback} />}
+          {feedback && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
           {error && <div className="precheck-feedback is-error" role="alert">{error}</div>}
         </div>
       </main>
