@@ -1,7 +1,7 @@
 const solvedDateKey = 'codegram.study.solved-date';
 export const solvedProblemEvent = 'codegram:problem-solved';
 
-function localDateKey(date = new Date()) {
+export function localDateKey(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;

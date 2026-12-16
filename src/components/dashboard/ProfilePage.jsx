@@ -53,6 +53,8 @@ function HistoryList({ items, kind, showDate = true }) {
 }
 
 function HistoryModal({ title, items, kind, onClose, children }) {
+  const [selectedDate, setSelectedDate] = useState(() => formatDate(items[0]?.createdAt) || '날짜 미상')
+  const dateSelectRef = useRef(null)
   const byDate = new Map()
   for (const item of items) {
     const date = formatDate(item.createdAt) || '날짜 미상'
@@ -61,8 +63,15 @@ function HistoryModal({ title, items, kind, onClose, children }) {
     byDate.set(date, group)
   }
   return (
-    <StandardModal title={title} className="profile-history-modal" onClose={onClose}>
-      {[...byDate].map(([date, group]) => (
+    <StandardModal title={title} className="profile-history-modal" onClose={onClose} initialFocusRef={dateSelectRef}>
+      <label className="profile-history-filter">
+        <span>날짜 선택</span>
+        <select ref={dateSelectRef} value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)}>
+          <option value="">전체 날짜</option>
+          {[...byDate.keys()].map((date) => <option key={date} value={date}>{date}</option>)}
+        </select>
+      </label>
+      {[...byDate].filter(([date]) => !selectedDate || date === selectedDate).map(([date, group]) => (
         <section className="profile-history-day" key={date}>
           <h3>{date}</h3>
           <HistoryList items={group} kind={kind} showDate={false} />
@@ -191,7 +200,6 @@ function SubmissionHistory() {
 
 export function ProfilePage({ onNavigate, languageCode, journey, completed = [] }) {
   const learningPath = pathForHomeItem('학습', languageCode)
-  const wrongNotesPath = pathForHomeItem('오답 노트', languageCode)
 
   function navigateFromLink(event, item) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -531,7 +539,6 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
       <article className="profile-type-card">
         <div className="profile-section-heading">
           <div><h3>문제 유형별 기록</h3><p>유형별로 해결한 문제 수</p></div>
-          <a className="profile-section-link" href={wrongNotesPath} onClick={(event) => navigateFromLink(event, '오답 노트')}>오답 노트</a>
         </div>
         <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="profile-types" label="문제 유형별 기록을 불러오는 중" />}>
         {typeStats.length ? (

@@ -7,10 +7,12 @@ import { icon } from '../../lib/assets.js'
 import { codingLanguages } from '../../data/navigation.js'
 import { hasSolvedToday as readHasSolvedToday, solvedProblemEvent } from '../../lib/studyActivity.js'
 import { selectCodingLanguage, useCodingLanguage } from '../../hooks/useCodingLanguage.js'
+import { StudyCalendarModal } from './StudyCalendarModal.jsx'
 import './Stats.css'
 
 export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasSolvedToday = false }) {
   const language = useCodingLanguage()
+  const [calendarOpen, setCalendarOpen] = useState(false)
   const [languageOpen, setLanguageOpen] = useState(false)
   const [languageError, setLanguageError] = useState('')
   const [savingLanguage, setSavingLanguage] = useState(false)
@@ -118,10 +120,13 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
           </div>
         )}
       </div>
-      <span className={'stat stat-fire' + (flameActive ? ' is-active' : '')} aria-label={`연속 학습 ${streakDays}일${flameActive ? ', 오늘 문제 풀이 완료' : ''}`}>
+      <button type="button" className={'stat stat-fire' + (flameActive ? ' is-active' : '')}
+        aria-haspopup="dialog" aria-label={`연속 학습 ${streakDays}일, 학습 기록 보기`}
+        onClick={() => { setLanguageOpen(false); setCalendarOpen(true) }}>
         <img src={icon(flameActive ? 'fire-active' : 'fire')} alt="" />
         <b>{streakDays}일</b>
-      </span>
+      </button>
+      {calendarOpen && <StudyCalendarModal loggedIn={loggedIn} onClose={() => setCalendarOpen(false)} />}
     </div>
   )
 })
