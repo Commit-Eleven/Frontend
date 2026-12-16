@@ -137,3 +137,6 @@
     padding: 0 18px !important;
   }
 }
+
+button.stat-fire { border: 0; border-radius: 6px; background: transparent; }
+button.stat-fire:hover { background: var(--button-hover-surface); }

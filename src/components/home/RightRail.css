@@ -17,7 +17,6 @@
 }
 .level-card {
   min-height: 74px;
-  background: linear-gradient(110deg, #fffbef, #fff 70%);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -28,8 +27,8 @@
   height: 40px;
   place-items: center;
   border-radius: 11px;
-  color: #9b6200;
-  background: #fff0cb;
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 .level-info {
   flex: 1;
@@ -67,7 +66,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.level-info .level-label { color: #765525; font-size: 11px; font-weight: 650; }
+.level-info .level-label { color: #666; font-size: 11px; font-weight: 650; }
 .rail-heading {
   display: flex;
   justify-content: space-between;
@@ -137,9 +136,6 @@
 
 .unit-card-lesson {
   margin-top: 10px;
-  padding: 11px 12px;
-  border-radius: 8px;
-  background: var(--primary-wash);
 }
 .unit-card h3 { margin: 0 0 10px; font-size: 16px; overflow-wrap: anywhere; }
 .unit-card-track { overflow: hidden; height: 6px; border-radius: 99px; background: #d4eee8; }

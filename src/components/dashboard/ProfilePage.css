@@ -228,3 +228,22 @@ button.profile-section-link { border: 0; padding: 0; background: transparent; cu
 button.profile-section-link:disabled { opacity: .5; cursor: default; }
 .profile-section-heading { align-items: flex-start; }
 .profile-history-total { margin: 12px 0 0; font-size: var(--dashboard-text-sm); font-weight: 650; color: #666; }
+
+.profile-history-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0 12px;
+  font-size: var(--dashboard-text-sm);
+  font-weight: 650;
+}
+.profile-history-filter select {
+  min-height: 38px;
+  padding: 5px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+}

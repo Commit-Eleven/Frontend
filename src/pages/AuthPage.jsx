@@ -4,16 +4,13 @@ import { useEffect, useRef } from 'react';
 import { useScrollReveal } from '../hooks/useScrollReveal.js';
 import { AuthIllustration } from '../components/auth/AuthIllustration.jsx';
 import { AuthMascot } from '../components/auth/AuthMascot.jsx';
-import { GoogleLoginModal } from '../components/auth/GoogleLoginModal.jsx';
-import { useAuthModal } from '../hooks/useAuthModal.js';
+import { beginGoogleLogin } from '../api/auth.js';
 import './AuthPage.css';
 
 /** 서비스 시작 화면과 Google 전용 로그인 진입점을 표시합니다. */
 export function AuthPage() {
   const scrollRef = useRef(null);
   useScrollReveal(scrollRef);
-  const { isAuthModalOpen, handleOpenAuthModal, handleCloseAuthModal } =
-    useAuthModal();
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -44,7 +41,7 @@ export function AuthPage() {
           <button
             type="button"
             className="auth-start"
-            onClick={handleOpenAuthModal}
+            onClick={() => beginGoogleLogin()}
           >
             시작하기
           </button>
@@ -62,7 +59,7 @@ export function AuthPage() {
         <button
           type="button"
           className="auth-start"
-          onClick={handleOpenAuthModal}
+          onClick={() => beginGoogleLogin()}
         >
           시작하기
         </button>
@@ -71,8 +68,6 @@ export function AuthPage() {
         <img src="/coddy/sidebar/logo.svg" alt="Codegram" />
         <p>작은 도전이 모여, 큰 가능성이 되는 곳.</p>
       </footer>
-      {/* 로그인 진입 버튼을 누른 경우에만 모달을 표시합니다. */}
-      {isAuthModalOpen && <GoogleLoginModal onClose={handleCloseAuthModal} />}
     </main>
   );
 }
