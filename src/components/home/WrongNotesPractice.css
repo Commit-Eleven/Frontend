@@ -62,6 +62,13 @@
   line-height: 1.65;
   white-space: pre-line;
 }
+.wrong-practice-editor {
+  height: clamp(220px, 40vh, 420px);
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid #424242;
+  border-radius: 8px;
+}
 .wrong-practice-question .practice-parsons { margin-top: 10px; }
 .wrong-practice-footer {
   flex: none;

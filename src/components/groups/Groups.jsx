@@ -294,13 +294,15 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
               </ul>
             </section>
           ) : null}
-          <div className="group-locked">
-            <p>그룹에 참여하면 그룹 랭킹과 멤버 경험치를 볼 수 있어요.</p>
-            <button type="button" className="group-primary" disabled={lockedGroup.isFull || joining} onClick={join}>
-              {lockedGroup.isFull ? '정원 마감' : joining ? '참여 중…' : '이 그룹에 참여하기'}
-            </button>
-          </div>
-          {message && <p className="group-error" role="alert">{message}</p>}
+          <section className="group-detail-section group-join-section" aria-label="그룹 참여">
+            <div className="group-join-content">
+              <p>{lockedGroup.isFull ? '정원이 가득 찼어요.' : '참여하면 그룹 랭킹과 멤버 경험치를 볼 수 있어요.'}</p>
+              <button type="button" className="group-primary" disabled={lockedGroup.isFull || joining} onClick={join}>
+                {lockedGroup.isFull ? '정원 마감' : joining ? '참여 중…' : '참여하기'}
+              </button>
+            </div>
+            {message && <p className="group-error" role="alert">{message}</p>}
+          </section>
         </>
         : <>
           <section className="group-detail-section">
@@ -426,11 +428,10 @@ function ReceivedInvites({ reloadKey, onAccepted }) {
   )
 }
 
-function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
+function FindGroups({ myGroupIds, onOpen, preview = false }) {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState({ query: '', page: 1 })
   const [result, setResult] = useState({ loading: !preview, items: [], total: 0, error: '' })
-  const [joining, setJoining] = useState('')
   const [message, setMessage] = useState('')
   const limit = 12
 
@@ -460,18 +461,6 @@ function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
     setSearch((current) => ({ ...current, page }))
   }
 
-  async function join(group) {
-    setJoining(group.id); setMessage('')
-    try {
-      await joinGroup(group.id)
-      onJoined(`'${group.name}' 그룹에 참여했어요.`)
-    } catch (error) {
-      setMessage(groupErrorMessage(error, '그룹에 참여하지 못했어요.'))
-    } finally {
-      setJoining('')
-    }
-  }
-
   const lastPage = Math.max(1, Math.ceil(result.total / limit))
 
   return (
@@ -487,23 +476,23 @@ function FindGroups({ myGroupIds, onJoined, onOpen, preview = false }) {
               const member = myGroupIds.includes(group.id)
               return (
                 <GroupCard group={group} key={group.id} onOpen={() => onOpen(group)}>
-                  {member || group.isFull ? (
+                  {(member || group.isFull) && (
                     <span className="group-category">{member ? '참여 중' : '정원 마감'}</span>
-                  ) : (
-                    <button type="button" className="group-text-button group-card-join" disabled={joining === group.id} onClick={() => join(group)}>
-                      {joining === group.id ? '참여 중…' : '참여하기'}
-                    </button>
                   )}
                 </GroupCard>
               )
             })}
           </div>
           {lastPage > 1 && (
-            <div className="group-pagination">
-              <button type="button" className="group-secondary" disabled={search.page <= 1} onClick={() => goPage(search.page - 1)}>이전</button>
+            <nav className="group-pagination" aria-label="그룹 검색 페이지">
+              <button type="button" className="group-secondary" aria-label="이전 페이지" disabled={search.page <= 1} onClick={() => goPage(search.page - 1)}>
+                <MaterialIcon name="chevron_left" size={22} />
+              </button>
               <span>{search.page} / {lastPage}</span>
-              <button type="button" className="group-secondary" disabled={search.page >= lastPage} onClick={() => goPage(search.page + 1)}>다음</button>
-            </div>
+              <button type="button" className="group-secondary" aria-label="다음 페이지" disabled={search.page >= lastPage} onClick={() => goPage(search.page + 1)}>
+                <MaterialIcon name="chevron_right" size={22} />
+              </button>
+            </nav>
           )}
         </>
         : <div className="group-empty"><h2>찾는 그룹이 없어요</h2><p>다른 이름으로 찾아보거나<br />직접 그룹을 만들어 보세요.</p></div>}
@@ -608,7 +597,7 @@ export function Groups({ scrollRef }) {
           </div>
 
           {tab === 'find' ? (
-            <FindGroups myGroupIds={groups.map((group) => group.id)} onJoined={(text) => { changed(text); setTab('mine') }} onOpen={(group) => openDetail(group.id, group)} preview={anonymousPreview} />
+            <FindGroups myGroupIds={groups.map((group) => group.id)} onOpen={(group) => openDetail(group.id, group)} preview={anonymousPreview} />
           ) : <>
             <ReceivedInvites reloadKey={reloadKey} onAccepted={changed} />
             <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="groups" label="그룹 목록을 불러오는 중" />}>

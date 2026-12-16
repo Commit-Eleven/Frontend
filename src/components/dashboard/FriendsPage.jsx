@@ -1,5 +1,4 @@
 import { StandardModal } from '../common/StandardModal.jsx'
-import { ToastViewport } from '../common/Toast.jsx'
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
@@ -18,6 +17,13 @@ import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
 import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import { useToast } from '../common/ToastContext.js'
 import './FriendsPage.css'
+
+const friendActions = {
+  accept: { title: '친구 요청을 수락할까요?', description: '님이 보낸 친구 요청을 수락합니다.', label: '수락' },
+  reject: { title: '친구 요청을 거절할까요?', description: '님이 보낸 친구 요청을 거절합니다.', label: '거절' },
+  cancel: { title: '친구 요청을 취소할까요?', description: '님에게 보낸 친구 요청을 취소합니다.', label: '요청 취소' },
+  remove: { title: '친구를 삭제할까요?', description: '님을 친구 목록에서 삭제합니다.', label: '삭제 확인' },
+}
 
 function initialFor(name = '') {
   return [...name.trim()][0] || '?'
@@ -82,8 +88,9 @@ export function FriendsPage() {
   const [searchError, setSearchError] = useState('')
   const [requestedIds, setRequestedIds] = useState(() => new Set())
   const [actionId, setActionId] = useState(null)
-  const [confirmRemove, setConfirmRemove] = useState(null)
-  const [removeError, setRemoveError] = useState('')
+  const [confirmation, setConfirmation] = useState(null)
+  const cancelConfirmationRef = useRef(null)
+  const [confirmationError, setConfirmationError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
   const reloadFriends = () => {
@@ -162,7 +169,8 @@ export function FriendsPage() {
     try {
       await sendFriendRequest(user.id)
       setRequestedIds((current) => new Set([...current, user.id]))
-      notify(user.nickname + ' 님에게 친구 요청을 보냈어요.', { scope: 'friend-add' })
+      closeSearch()
+      notify('친구 요청을 보냈어요.')
       reloadFriends()
     } catch (error) {
       setSearchError(error.status === 401 ? '로그인하면 친구 요청을 보낼 수 있어요.' : error.message)
@@ -171,43 +179,40 @@ export function FriendsPage() {
     }
   }
 
-  const handleAccept = async (item) => {
+  const closeConfirmation = () => {
+    setConfirmation(null)
+    setConfirmationError('')
+  }
+
+  const confirmFriendAction = async () => {
+    if (!confirmation || actionId !== null) return
+    const { item, action } = confirmation
     setActionId(item.friendshipId)
+    setConfirmationError('')
     try {
-      await acceptFriendRequest(item.friendshipId)
-      notify(item.user.nickname + ' 님과 친구가 되었어요.')
-      reloadFriends()
+      if (action === 'accept') {
+        await acceptFriendRequest(item.friendshipId)
+        notify(item.user.nickname + ' 님과 친구가 되었어요.')
+        reloadFriends()
+      } else {
+        await removeFriend(item.friendshipId)
+        setFriends((current) => current.filter((friend) => friend.friendshipId !== item.friendshipId))
+        setRequestedIds((current) => {
+          const next = new Set(current)
+          next.delete(item.user.id)
+          return next
+        })
+        notify(action === 'remove' ? item.user.nickname + ' 님을 친구 목록에서 삭제했습니다.' : '친구 요청을 정리했어요.')
+      }
+      closeConfirmation()
     } catch (error) {
-      notify(error.message || '친구 요청을 수락하지 못했어요. 다시 시도해 주세요.', { tone: 'error' })
+      setConfirmationError(error.status === 401 ? '로그인이 만료되었습니다. 다시 로그인해 주세요.' : '요청을 처리하지 못했습니다. 다시 시도해 주세요.')
     } finally {
       setActionId(null)
     }
   }
 
-  const handleRemove = async (item) => {
-    if (confirmRemove !== item.friendshipId) {
-      setConfirmRemove(item.friendshipId)
-      setRemoveError('')
-      return
-    }
-    setActionId(item.friendshipId)
-    setRemoveError('')
-    try {
-      await removeFriend(item.friendshipId)
-      setFriends((current) => current.filter((friend) => friend.friendshipId !== item.friendshipId))
-      setRequestedIds((current) => {
-        const next = new Set(current)
-        next.delete(item.user.id)
-        return next
-      })
-      setConfirmRemove(null)
-      notify(item.status === 'accepted' ? item.user.nickname + ' 님을 친구 목록에서 삭제했습니다.' : '친구 요청을 정리했어요.')
-    } catch (error) {
-      setRemoveError(error.status === 401 ? '로그인이 만료되었습니다. 다시 로그인해 주세요.' : '삭제하지 못했습니다. 다시 시도해 주세요.')
-    } finally {
-      setActionId(null)
-    }
-  }
+  const confirmationCopy = confirmation && friendActions[confirmation.action]
 
   return (
     <section className="friends-page">
@@ -220,7 +225,6 @@ export function FriendsPage() {
 
       {addingFriend && (
         <StandardModal title="친구 추가하기" onClose={closeSearch} closeDisabled={actionId !== null} initialFocusRef={searchInputRef}>
-          <ToastViewport scope="friend-add" />
           <div className="search-field">
             <MaterialIcon name="search" size={20} />
             <input
@@ -265,23 +269,40 @@ export function FriendsPage() {
         </StandardModal>
       )}
 
+      {confirmationCopy && (
+        <StandardModal
+          title={confirmationCopy.title}
+          onClose={closeConfirmation}
+          closeDisabled={actionId !== null}
+          initialFocusRef={cancelConfirmationRef}
+        >
+          <p>{confirmation.item.user.nickname} {confirmationCopy.description}</p>
+          {confirmationError && <p className="friends-confirmation-error" role="alert">{confirmationError}</p>}
+          <div className="standard-modal-actions">
+            <button ref={cancelConfirmationRef} type="button" className="standard-modal-secondary" disabled={actionId !== null} onClick={closeConfirmation}>닫기</button>
+            <button type="button" className={confirmation.action === 'accept' ? 'standard-modal-primary' : 'standard-modal-danger'} disabled={actionId !== null} onClick={confirmFriendAction}>
+              {actionId !== null ? '처리 중…' : confirmationCopy.label}
+            </button>
+          </div>
+        </StandardModal>
+      )}
+
       <div className="friends-list-section">
         <div className="friends-toolbar">
           <SlidingTabs appearance="segmented" className="friends-tabs" label="친구 목록" selected={activeTab}>
-            <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => { setActiveTab('friends'); setConfirmRemove(null); setRemoveError('') }}>
+            <button type="button" role="tab" aria-selected={activeTab === 'friends'} className={activeTab === 'friends' ? 'is-active' : ''} onClick={() => setActiveTab('friends')}>
               친구 <span>{accepted.length}</span>
             </button>
-            <button type="button" role="tab" aria-selected={activeTab === 'incoming'} className={activeTab === 'incoming' ? 'is-active' : ''} onClick={() => { setActiveTab('incoming'); setConfirmRemove(null); setRemoveError('') }}>
+            <button type="button" role="tab" aria-selected={activeTab === 'incoming'} className={activeTab === 'incoming' ? 'is-active' : ''} onClick={() => setActiveTab('incoming')}>
               받은 요청 <span>{incoming.length}</span>
             </button>
-            <button type="button" role="tab" aria-selected={activeTab === 'outgoing'} className={activeTab === 'outgoing' ? 'is-active' : ''} onClick={() => { setActiveTab('outgoing'); setConfirmRemove(null); setRemoveError('') }}>
+            <button type="button" role="tab" aria-selected={activeTab === 'outgoing'} className={activeTab === 'outgoing' ? 'is-active' : ''} onClick={() => setActiveTab('outgoing')}>
               보낸 요청 <span>{outgoing.length}</span>
             </button>
           </SlidingTabs>
           <DashboardToolbarButton onClick={() => loggedIn || anonymousPreview ? setAddingFriend(true) : beginGoogleLogin()}>친구 추가하기</DashboardToolbarButton>
         </div>
 
-        {removeError && <p className="friends-remove-error" role="alert">{removeError}</p>}
         {(!loggedIn && !anonymousPreview) || loadError?.status === 401 ? (
           <div className="friends-auth-card">
             <h3>친구 기능을 사용하려면 로그인해 주세요</h3>
@@ -304,31 +325,19 @@ export function FriendsPage() {
                 <div className="friend-row-actions">
                   {activeTab === 'incoming' ? (
                     <>
-                      <button type="button" className="friends-small-button" disabled={actionId !== null} onClick={() => handleAccept(item)}>
-                        {actionId === item.friendshipId ? '처리 중' : '수락'}
+                      <button type="button" className="friends-text-button is-accept" disabled={actionId !== null} onClick={() => setConfirmation({ item, action: 'accept' })}>
+                        수락
                       </button>
-                      <button type="button" className="friends-text-button is-danger" disabled={actionId !== null} onClick={() => handleRemove(item)}>
-                        {confirmRemove === item.friendshipId ? '요청 거절' : '거절'}
+                      <button type="button" className="friends-text-button is-danger" disabled={actionId !== null} onClick={() => setConfirmation({ item, action: 'reject' })}>
+                        거절
                       </button>
                     </>
                   ) : activeTab === 'outgoing' ? (
-                    <button type="button" className="friends-text-button" disabled={actionId !== null} onClick={() => handleRemove(item)}>
-                      {confirmRemove === item.friendshipId ? '취소 확인' : '요청 대기'}
+                    <button type="button" className="friends-text-button" disabled={actionId !== null} onClick={() => setConfirmation({ item, action: 'cancel' })}>
+                      요청 취소
                     </button>
                   ) : (
-                    <div className="friend-remove-actions">
-                      {confirmRemove === item.friendshipId ? (
-                        <>
-                          <span className="friend-remove-prompt">친구를 삭제할까요?</span>
-                          <button type="button" className="friends-text-button" disabled={actionId !== null} onClick={() => { setConfirmRemove(null); setRemoveError('') }}>취소</button>
-                          <button type="button" className="friends-remove-button" aria-label={`${item.user.nickname} 친구 삭제 확인`} disabled={actionId !== null} onClick={() => handleRemove(item)}>
-                            {actionId === item.friendshipId ? '삭제 중…' : '삭제 확인'}
-                          </button>
-                        </>
-                      ) : (
-                        <button type="button" className="friends-text-button is-danger" aria-label={`${item.user.nickname} 친구 삭제`} disabled={actionId !== null} onClick={() => handleRemove(item)}>친구 삭제</button>
-                      )}
-                    </div>
+                    <button type="button" className="friends-text-button is-danger" aria-label={`${item.user.nickname} 친구 삭제`} disabled={actionId !== null} onClick={() => setConfirmation({ item, action: 'remove' })}>친구 삭제</button>
                   )}
                 </div>
               </article>

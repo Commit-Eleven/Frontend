@@ -167,7 +167,7 @@ function HomeContent({
         {activeItem === '그룹' ? (
           <Groups scrollRef={centerRef} />
         ) : activeItem === '오답 노트' ? (
-          <WrongNotes language={language} onOpen={onOpen} />
+          <WrongNotes language={language} />
         ) : activeItem === '친구' ? (
           <FriendsPage />
         ) : activeItem === '프로필' ? (
