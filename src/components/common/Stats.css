@@ -31,7 +31,7 @@
 .language-picker-trigger:hover,
 .language-picker-trigger:focus-visible,
 .language-picker-trigger[aria-expanded='true'] {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
   outline: none;
 }
 .language-menu {
@@ -84,7 +84,7 @@
 }
 .language-menu-item:hover:not(.is-selected),
 .language-menu-item:focus-visible:not(.is-selected) {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
 }
 .language-menu-item:focus-visible {
   outline: 2px solid var(--primary);

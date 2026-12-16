@@ -44,7 +44,7 @@
 }
 
 .sliding-tabs--segmented > [role='tab']:hover:not([aria-selected='true']) {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
   color: #222;
 }
 

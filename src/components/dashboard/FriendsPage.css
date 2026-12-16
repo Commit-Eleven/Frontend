@@ -27,7 +27,7 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.friends-search-action:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+.friends-search-action:hover:not(:disabled) { color: var(--primary-strong); text-decoration: underline; text-underline-offset: 3px; }
 .friends-search-action:disabled { color: #737b77; }
 
 .community-person-identity { min-width: 0; gap: 10px; }
@@ -51,14 +51,18 @@
   font-weight: 700;
 }
 .friends-small-button:hover:not(:disabled),
+.friends-auth-card button:hover:not(:disabled),
+.friends-error button:hover:not(:disabled) { background: var(--primary-soft-hover); }
 .friends-refresh:hover:not(:disabled) { background: var(--hover-surface); }
 .friends-small-button:disabled { border-color: #e8e8e8; background: #f4f4f4; color: #999; }
 .friends-small-button.is-sent { border-color: #e8e8e8; background: #f4f4f4; color: #888; }
 .friends-text-button { border: 0; background: transparent; color: #888; font-size: var(--dashboard-text-sm); }
-.friends-text-button:hover:not(:disabled) { color: var(--danger-text); }
+.friends-text-button:hover:not(:disabled):not(.is-danger) { background: var(--hover-surface); color: #555; }
 .friends-text-button.is-danger { color: var(--danger-text); }
+.friends-text-button.is-danger:hover:not(:disabled) { background: var(--danger-hover-surface); color: var(--danger-solid-hover); }
 .friends-inline-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 9px; color: #b55c31; font-size: var(--dashboard-text-sm); }
 .friends-inline-error button { padding: 0; border: 0; background: transparent; color: var(--primary-strong); font-size: inherit; font-weight: 700; }
+.friends-inline-error button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
 .friends-notice { margin: 9px 0 0; color: var(--primary-strong); font-size: var(--dashboard-text-sm); }
 .friends-result-message { margin: 13px 0 3px; color: #888; font-size: var(--dashboard-text-body); }
 .friends-refresh { min-height: 34px; border-color: #e3e3e3; background: #fff; color: #777; font-weight: 600; }

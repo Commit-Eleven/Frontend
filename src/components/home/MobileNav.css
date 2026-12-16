@@ -31,6 +31,7 @@
     background: var(--primary-soft);
     border-radius: 6px;
   }
+  .mobile-nav-item:hover:not(.selected) { background: var(--button-hover-surface); }
   .mobile-nav-item img {
     height: 30px;
     width: 30px;
@@ -81,7 +82,7 @@
   }
   .mobile-more-menu button:hover,
 .mobile-more-menu button:focus-visible {
-    background: var(--hover-surface);
+    background: var(--button-hover-surface);
     color: #000;
     outline: none;
   }

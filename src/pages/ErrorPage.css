@@ -45,7 +45,7 @@
   line-height: 1.25;
   text-decoration: none;
 }
-.error-page a:hover { background: #00b394; }
+.error-page a:hover { background: var(--primary-hover); }
 .error-page a:focus-visible {
   outline: 3px solid #007c68;
   outline-offset: 4px;

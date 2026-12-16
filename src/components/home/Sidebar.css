@@ -45,7 +45,7 @@
 }
 .sidebar-link:hover:not(:disabled):not(.is-active),
 .sidebar-link:focus-visible:not(:disabled):not(.is-active) {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
 }
 .sidebar-link:focus-visible {
   outline: 2px solid var(--primary);
@@ -75,7 +75,7 @@
 }
 .sidebar-more-trigger.is-open,
 .sidebar-more-trigger:hover:not(:disabled) {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
 }
 .sidebar-more-menu {
   position: absolute;
@@ -107,7 +107,7 @@
 }
 .sidebar-more-menu button:hover,
 .sidebar-more-menu button:focus-visible {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
   color: #000;
   outline: none;
 }

@@ -32,7 +32,7 @@
 .profile-identity-copy > p { margin: 5px 0 8px; color: #888; font-size: var(--dashboard-text-sm); }
 .profile-level { color: var(--primary-strong); font-size: var(--dashboard-text-sm); font-weight: 650; }
 .profile-edit-button { position: absolute; top: 19px; right: 18px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #666; font-size: var(--dashboard-text-xs); font-weight: 650; }
-.profile-edit-button:hover { background: var(--hover-surface); }
+.profile-edit-button:hover { background: var(--button-hover-surface); }
 .profile-edit-form {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
@@ -114,6 +114,8 @@
 .profile-error span { max-width: 300px; margin: 0 0 15px; color: #888; font-size: var(--dashboard-text-sm); line-height: 1.5; }
 .profile-auth-state button,
 .profile-error button { min-height: 35px; padding: 0 13px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-size: var(--dashboard-text-sm); font-weight: 700; }
+.profile-auth-state button:hover:not(:disabled),
+.profile-error button:hover:not(:disabled) { background: var(--primary-hover); }
 @media (max-width: 440px) {
   .profile-hero { padding: 16px; }
   .profile-identity { gap: 11px; padding-right: 0; padding-top: 44px; }
@@ -132,7 +134,7 @@
 .profile-history-list b.is-correct { background: var(--primary-soft); color: var(--primary-strong); }
 .profile-history-list b.is-wrong { background: #fff1ef; color: #b55454; }
 .profile-more-button { display: block; width: 100%; margin-top: 10px; min-height: 34px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; color: var(--primary-strong); font-size: var(--dashboard-text-sm); font-weight: 700; }
-.profile-more-button:hover { background: var(--hover-surface); }
+.profile-more-button:hover { background: var(--button-hover-surface); }
 .profile-section-list { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
 .profile-section-list li > div:first-child { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: var(--dashboard-text-sm); }
 .profile-section-list small { flex: none; color: #888; }
