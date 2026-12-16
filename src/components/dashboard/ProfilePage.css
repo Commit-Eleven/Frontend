@@ -238,7 +238,13 @@ button.profile-section-link:disabled { opacity: .5; cursor: default; }
   font-size: var(--dashboard-text-sm);
   font-weight: 650;
 }
-.profile-history-filter select {
+.profile-history-filter label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.profile-history-filter input {
   min-height: 38px;
   padding: 5px 10px;
   border: 1px solid #ddd;

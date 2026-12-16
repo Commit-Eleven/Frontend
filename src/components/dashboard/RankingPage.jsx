@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx'
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useState } from 'react'
@@ -85,11 +86,15 @@ export function RankingPage() {
       </article>
 
       {lastPage > 1 && (
-        <div className="ranking-pagination">
-          <button type="button" disabled={page <= 1 || loading} onClick={() => goPage(page - 1)}>이전</button>
+        <nav className="ranking-pagination" aria-label="랭킹 페이지">
+          <button type="button" aria-label="이전 페이지" disabled={page <= 1 || loading} onClick={() => goPage(page - 1)}>
+            <MaterialIcon name="chevron_left" size={22} />
+          </button>
           <span>{page} / {lastPage}</span>
-          <button type="button" disabled={page >= lastPage || loading} onClick={() => goPage(page + 1)}>다음</button>
-        </div>
+          <button type="button" aria-label="다음 페이지" disabled={page >= lastPage || loading} onClick={() => goPage(page + 1)}>
+            <MaterialIcon name="chevron_right" size={22} />
+          </button>
+        </nav>
       )}
     </section>
   )

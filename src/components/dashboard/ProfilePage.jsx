@@ -1,5 +1,6 @@
 import { BounceLoader } from '../common/BounceLoader.jsx';
 import { formatDate } from '../../lib/formatDate.js';
+import { localDateKey } from '../../lib/studyActivity.js';
 import { AvatarCropEditor } from './AvatarCropEditor.jsx'
 import { pathForHomeItem } from '../../app/routes.js'
 import { StandardModal } from '../common/StandardModal.jsx';
@@ -52,31 +53,43 @@ function HistoryList({ items, kind, showDate = true }) {
   )
 }
 
+function historyDateKey(item) {
+  const value = item?.createdAt
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : localDateKey(date)
+}
+
 function HistoryModal({ title, items, kind, onClose, children }) {
-  const [selectedDate, setSelectedDate] = useState(() => formatDate(items[0]?.createdAt) || '날짜 미상')
-  const dateSelectRef = useRef(null)
+  const [selectedDate, setSelectedDate] = useState(() => historyDateKey(items[0]))
+  const dateInputRef = useRef(null)
   const byDate = new Map()
   for (const item of items) {
-    const date = formatDate(item.createdAt) || '날짜 미상'
-    const group = byDate.get(date) ?? []
+    const key = historyDateKey(item)
+    if (selectedDate && key !== selectedDate) continue
+    const group = byDate.get(key) ?? []
     group.push(item)
-    byDate.set(date, group)
+    byDate.set(key, group)
   }
   return (
-    <StandardModal title={title} className="profile-history-modal" onClose={onClose} initialFocusRef={dateSelectRef}>
-      <label className="profile-history-filter">
-        <span>날짜 선택</span>
-        <select ref={dateSelectRef} value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)}>
-          <option value="">전체 날짜</option>
-          {[...byDate.keys()].map((date) => <option key={date} value={date}>{date}</option>)}
-        </select>
-      </label>
-      {[...byDate].filter(([date]) => !selectedDate || date === selectedDate).map(([date, group]) => (
-        <section className="profile-history-day" key={date}>
-          <h3>{date}</h3>
+    <StandardModal title={title} className="profile-history-modal" onClose={onClose} initialFocusRef={dateInputRef}>
+      <div className="profile-history-filter">
+        <label>
+          <span>날짜 선택</span>
+          <input type="date" ref={dateInputRef} value={selectedDate} max={localDateKey()}
+            onChange={(event) => setSelectedDate(event.target.value)} />
+        </label>
+        <button type="button" className="profile-section-link" disabled={!selectedDate} onClick={() => setSelectedDate('')}>
+          전체 날짜
+        </button>
+      </div>
+      {[...byDate].map(([key, group]) => (
+        <section className="profile-history-day" key={key}>
+          <h3>{formatDate(group[0].createdAt) || '날짜 미상'}</h3>
           <HistoryList items={group} kind={kind} showDate={false} />
         </section>
       ))}
+      {byDate.size === 0 && <p className="profile-no-history">이 날짜에 표시할 기록이 없어요.</p>}
       {children}
     </StandardModal>
   )
