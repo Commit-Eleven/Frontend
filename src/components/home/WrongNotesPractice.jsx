@@ -1,3 +1,5 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
+import { QuestionActions } from '../lesson/questions/QuestionActions.jsx';
 import { QuestionDescription } from '../lesson/questions/QuestionDescription.jsx';
 import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
@@ -170,30 +172,19 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
           )}
           {feedback && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
           {error && <div className="precheck-feedback is-error" role="alert">{error}</div>}
-        </div>
-      </main>
-      <footer className="wrong-practice-footer">
-        <div className="wrong-practice-footer-inner">
-          <span>
-            {feedback?.correct
-              ? '잘했어요! 복습 완료로 옮겨졌어요.'
-              : feedback
-                ? '채점 결과를 확인했어요.'
-                : '답안을 제출하고 채점 결과를 확인해 보세요.'}
-          </span>
-          <div className="wrong-practice-actions">
+          <QuestionActions>
             {feedback ? (
-              <button type="button" className="wrong-practice-primary" onClick={onNext}>
+              <button type="button" className="precheck-submit" onClick={onNext}>
                 {isLast ? '결과 보기' : '다음 문제'}
               </button>
             ) : (
-              <button type="button" className="wrong-practice-primary" disabled={!canSubmit} onClick={submit}>
-                {submitting ? '채점 중…' : '정답 확인'}
+              <button type="button" className="precheck-submit" disabled={!canSubmit} onClick={submit}>
+                {submitting ? <BounceLoader label="채점 중…" /> : type === 'parsons' ? '제출하기' : '정답 확인'}
               </button>
             )}
-          </div>
+          </QuestionActions>
         </div>
-      </footer>
+      </main>
     </>
   );
 }
@@ -270,7 +261,7 @@ export function WrongNotesPractice({ notes, language, onExit }) {
         <StandardModal title="복습을 종료할까요?" role="alertdialog" descriptionId="practice-exit-copy" onClose={() => setConfirmExit(false)}>
             <p id="practice-exit-copy" className="standard-modal-copy">맞힌 문제는 복습 완료로 저장되고, 아직 틀린 문제는 오답 노트에 남아요.</p>
             <div className="standard-modal-actions">
-              <button type="button" className="standard-modal-primary" onClick={onExit}>복습 종료</button>
+              <button type="button" className="standard-modal-primary" onClick={onExit}>복습 종료하기</button>
               <button type="button" className="standard-modal-secondary" onClick={() => setConfirmExit(false)}>계속 풀기</button>
             </div>
         </StandardModal>

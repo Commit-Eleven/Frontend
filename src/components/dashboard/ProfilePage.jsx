@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { formatDate } from '../../lib/formatDate.js';
 import { AvatarCropEditor } from './AvatarCropEditor.jsx'
 import { pathForHomeItem } from '../../app/routes.js'
@@ -32,11 +33,52 @@ const levelNames = { beginner: '초급', intermediate: '중급', advanced: '고�
 const typeNames = { mcq: '선택형', blank: '빈칸 채우기', parsons: '순서 맞추기', short: '단답형', code: '코드 작성', coding: '코드 작성', coding_problem: '코드 작성' }
 const tierNames = { creator: '크리에이터', admin: '관리자' }
 
+function HistoryList({ items, kind, showDate = true }) {
+  const isXp = kind === 'xp'
+  return (
+    <ul className={`profile-history-list${showDate ? '' : ' is-grouped'}`}>
+      {items.map((item, index) => (
+        <li key={item.id ?? `${item.createdAt}-${index}`}>
+          {isXp
+            ? <span>{item.problemTitle || item.reason || '학습 보상'}</span>
+            : <span>{item.title || item.problemId}<small> · {typeNames[item.type] || item.type || '문제'}{item.language ? ' · ' + (languageNames[item.language] || item.language) : ''}</small></span>}
+          {showDate && <small>{formatDate(item.createdAt)}</small>}
+          {isXp
+            ? <b className="is-plus">+{item.amount}</b>
+            : <b className={item.isCorrect ? 'is-correct' : 'is-wrong'}>{item.isCorrect ? '정답' : '오답'}</b>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function HistoryModal({ title, items, kind, onClose, children }) {
+  const byDate = new Map()
+  for (const item of items) {
+    const date = formatDate(item.createdAt) || '날짜 미상'
+    const group = byDate.get(date) ?? []
+    group.push(item)
+    byDate.set(date, group)
+  }
+  return (
+    <StandardModal title={title} className="profile-history-modal" onClose={onClose}>
+      {[...byDate].map(([date, group]) => (
+        <section className="profile-history-day" key={date}>
+          <h3>{date}</h3>
+          <HistoryList items={group} kind={kind} showDate={false} />
+        </section>
+      ))}
+      {children}
+    </StandardModal>
+  )
+}
+
 /** GET /users/me/exp — 최근에 얻은 경험치 */
 function ExpHistory() {
   const preview = isAnonymousUiPreview()
   const [exp, setExp] = useState(null)
   const [failed, setFailed] = useState(preview)
+  const [showHistory, setShowHistory] = useState(false)
 
   useEffect(() => {
     if (preview) return undefined
@@ -54,26 +96,26 @@ function ExpHistory() {
     <article className="profile-type-card">
       <div className="profile-section-heading">
         <div><h3>최근 획득 XP</h3><p>문제를 맞혀 얻은 경험치예요.</p></div>
-        {exp && <strong>{exp.totalExp.toLocaleString()} <span>XP</span></strong>}
+        <button type="button" className="profile-section-link" disabled={!rows.length} onClick={() => setShowHistory(true)}>더 보기</button>
       </div>
       <LoadingTransition loading={!failed && !exp} skeleton={<LoadingSkeleton variant="history" label="경험치 기록을 불러오는 중" />}>
         {rows.length ? (
-        <ul className="profile-history-list">
-          {rows.map((row, index) => (
-            <li key={(row.createdAt ?? '') + index}>
-              <span>{row.problemTitle || row.reason || '학습 보상'}</span>
-              <small>{formatDate(row.createdAt)}</small>
-              <b className="is-plus">+{row.amount}</b>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="profile-history-total">총 {exp.totalExp.toLocaleString()} XP</p>
+          <HistoryList items={rows} kind="xp" />
+        </>
         ) : <p className="profile-no-history">{preview ? '로그인하면 경험치 기록이 표시돼요.' : failed ? '경험치 기록을 불러오지 못했어요.' : '아직 얻은 경험치가 없어요.'}</p>}
       </LoadingTransition>
+      {showHistory && (
+        <HistoryModal title="획득 XP 기록" items={exp.recent} kind="xp" onClose={() => setShowHistory(false)}>
+          <p className="profile-history-total">총 {exp.totalExp.toLocaleString()} XP</p>
+        </HistoryModal>
+      )}
     </article>
   )
 }
 
-/** GET /users/me/submissions — 내 제출 이력(더 보기로 다음 페이지) */
+/** GET /users/me/submissions — 내 제출 이력 */
 function SubmissionHistory() {
   const preview = isAnonymousUiPreview()
   const [items, setItems] = useState([])
@@ -81,17 +123,33 @@ function SubmissionHistory() {
   const [loading, setLoading] = useState(!preview)
   const [failed, setFailed] = useState(preview)
 
-  const load = async (cursor, signal) => {
+  const [showHistory, setShowHistory] = useState(false)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const [olderError, setOlderError] = useState('')
+  const olderRequest = useRef(null)
+
+  useEffect(() => () => olderRequest.current?.abort(), [])
+
+  async function loadOlder() {
+    if (!nextCursor || olderRequest.current) return
+    const controller = new AbortController()
+    olderRequest.current = controller
+    setLoadingOlder(true)
+    setOlderError('')
     try {
-      const page = await fetchMySubmissions({ cursor, limit: 10 }, { signal })
-      setItems((current) => (cursor ? [...current, ...page.items] : page.items))
-      setNextCursor(page.nextCursor)
-      setFailed(false)
-    } catch (requestError) {
-      if (requestError.name === 'CanceledError' || requestError.name === 'AbortError') return
-      setFailed(true)
+      const page = await fetchMySubmissions({ cursor: nextCursor, limit: 10 }, { signal: controller.signal })
+      if (controller.signal.aborted) return
+      setItems((current) => {
+        const ids = new Set(current.map((item) => item.id))
+        return [...current, ...page.items.filter((item) => !ids.has(item.id))]
+      })
+      setNextCursor(page.nextCursor === nextCursor ? null : page.nextCursor)
+    } catch {
+      if (!controller.signal.aborted) setOlderError('이전 기록을 불러오지 못했어요.')
+    } finally {
+      olderRequest.current = null
+      if (!controller.signal.aborted) setLoadingOlder(false)
     }
-    setLoading(false)
   }
 
   useEffect(() => {
@@ -110,23 +168,22 @@ function SubmissionHistory() {
     <article className="profile-type-card">
       <div className="profile-section-heading">
         <div><h3>제출 기록</h3><p>최근에 제출한 답안이에요.</p></div>
+        <button type="button" className="profile-section-link" disabled={!items.length} onClick={() => setShowHistory(true)}>더 보기</button>
       </div>
       <LoadingTransition loading={loading && !items.length} skeleton={<LoadingSkeleton variant="history" label="제출 기록을 불러오는 중" />}>
         {items.length ? (
-        <ul className="profile-history-list">
-          {items.map((item) => (
-            <li key={item.id}>
-              <span>{item.title || item.problemId}<small> · {typeNames[item.type] || item.type || '문제'}{item.language ? ' · ' + (languageNames[item.language] || item.language) : ''}</small></span>
-              <small>{formatDate(item.createdAt)}</small>
-              <b className={item.isCorrect ? 'is-correct' : 'is-wrong'}>{item.isCorrect ? '정답' : '오답'}</b>
-            </li>
-          ))}
-        </ul>
+        <HistoryList items={items.slice(0, 10)} />
         ) : !loading ? <p className="profile-no-history">{preview ? '로그인하면 제출 기록이 표시돼요.' : failed ? '제출 기록을 불러오지 못했어요.' : '아직 제출한 답안이 없어요.'}</p> : null}
       </LoadingTransition>
-      {loading && items.length > 0 && <LoadingSkeleton variant="history" label="제출 기록을 불러오는 중" />}
-      {!loading && nextCursor && (
-        <button type="button" className="profile-more-button" onClick={() => { setLoading(true); load(nextCursor) }}>더 보기</button>
+      {showHistory && (
+        <HistoryModal title="제출 기록" items={items} onClose={() => setShowHistory(false)}>
+          {olderError && <p className="profile-no-history" role="alert">{olderError}</p>}
+          {nextCursor && (
+            <button type="button" className="profile-more-button" onClick={loadOlder} disabled={loadingOlder}>
+              {loadingOlder ? <BounceLoader label="불러오는 중…" /> : olderError ? '다시 시도하기' : '이전 기록 더 보기'}
+            </button>
+          )}
+        </HistoryModal>
       )}
     </article>
   )
@@ -342,7 +399,6 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
       />
       <LocalPreviewNotice visible={anonymousPreview} />
 
-      <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="profile" sectionCount={sections.length} label="프로필을 불러오는 중" />}>
       {error ? (
         <div className="profile-error" role="alert">
           <p>프로필을 불러오지 못했어요.</p>
@@ -352,6 +408,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
       ) : <>
 
       <article className="profile-hero">
+        <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="profile-identity" label="프로필 정보를 불러오는 중" />}>
         <div className="profile-identity">
           <div className="profile-avatar-column">
             <button type="button" className="profile-avatar-trigger" aria-label="프로필 수정 열기" onClick={() => setEditing(true)} disabled={saving}>
@@ -371,7 +428,8 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
             <span className="profile-level">{levelNames[profile?.studyLevel] || '기초부터 차근차근'}</span>
           </div>
         </div>
-        <button type="button" className="profile-edit-button" aria-label="프로필 수정" title="프로필 수정" onClick={() => setEditing(true)}>
+        </LoadingTransition>
+        <button type="button" disabled={loading} className="profile-edit-button" aria-label="프로필 수정" title="프로필 수정" onClick={() => setEditing(true)}>
           <MaterialIcon name="edit" size={18} />
         </button>
       </article>
@@ -413,8 +471,8 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
                 <small id="profile-nickname-help">2~20자로 입력해 주세요.</small>
               </label>
               <div className="standard-modal-actions">
-                <button type="submit" className="standard-modal-primary" disabled={saving || Boolean(avatarError)}>{saving ? '저장 중…' : '저장하기'}</button>
-                <button type="button" className="standard-modal-secondary" onClick={closeEditor} disabled={saving}>취소</button>
+                <button type="submit" className="standard-modal-primary" disabled={saving || Boolean(avatarError)}>{saving ? <BounceLoader label="저장 중…" /> : '저장하기'}</button>
+                <button type="button" className="standard-modal-secondary" onClick={closeEditor} disabled={saving}>취소하기</button>
               </div>
             </form>
           )}
@@ -424,17 +482,17 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
       <div className="profile-stat-grid" aria-label="학습 통계">
         <article className="profile-stat-card">
           <span className="profile-stat-icon xp" aria-hidden="true"><MaterialIcon name="bolt" size={20} /></span>
-          <strong>{(stats?.totalExp ?? profile?.totalExp ?? 0).toLocaleString()}</strong>
+          {loading ? <LoadingSkeleton variant="stat-value" label="총 XP를 불러오는 중" /> : <strong>{(stats?.totalExp ?? profile?.totalExp ?? 0).toLocaleString()}</strong>}
           <small>총 XP</small>
         </article>
         <article className="profile-stat-card">
           <span className="profile-stat-icon solved" aria-hidden="true"><MaterialIcon name="check" size={20} /></span>
-          <strong>{solved.toLocaleString()}</strong>
+          {loading ? <LoadingSkeleton variant="stat-value" label="푼 문제 수를 불러오는 중" /> : <strong>{solved.toLocaleString()}</strong>}
           <small>푼 문제</small>
         </article>
         <article className="profile-stat-card">
           <span className="profile-stat-icon accuracy" aria-hidden="true"><MaterialIcon name="track_changes" size={20} /></span>
-          <strong>{stats?.accuracy ?? 0}%</strong>
+          {loading ? <LoadingSkeleton variant="stat-value" label="정답률을 불러오는 중" /> : <strong>{stats?.accuracy ?? 0}%</strong>}
           <small>정답률</small>
         </article>
       </div>
@@ -461,10 +519,12 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
         <article className="profile-progress-card">
           <div className="profile-section-heading">
             <div><h3>학습 진행</h3><p>현재 언어의 전체 문제 기준</p></div>
-            <strong>{solved} <span>/ {total}</span></strong>
+            <a className="profile-section-link" href={learningPath} onClick={(event) => navigateFromLink(event, '학습')}>학습 계속하기</a>
           </div>
+          <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="progress" label="학습 진행률을 불러오는 중" />}>
           <div className="profile-progress-track" aria-label={`학습 진행률 ${progress}%`}><span style={{ width: progress + '%' }} /></div>
-          <div className="profile-progress-foot"><span>{progress}% 완료</span><a className="profile-section-link" href={learningPath} onClick={(event) => navigateFromLink(event, '학습')}>학습 계속하기</a></div>
+          <div className="profile-progress-foot"><span>{progress}% 완료</span><span>{solved} / {total}</span></div>
+          </LoadingTransition>
         </article>
       )}
 
@@ -473,6 +533,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
           <div><h3>문제 유형별 기록</h3><p>유형별로 해결한 문제 수</p></div>
           <a className="profile-section-link" href={wrongNotesPath} onClick={(event) => navigateFromLink(event, '오답 노트')}>오답 노트</a>
         </div>
+        <LoadingTransition loading={loading} skeleton={<LoadingSkeleton variant="profile-types" label="문제 유형별 기록을 불러오는 중" />}>
         {typeStats.length ? (
           <ul className="profile-type-list">
             {typeStats.map((item) => (
@@ -485,12 +546,12 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
         ) : (
           <p className="profile-no-history">문제를 풀면 유형별 기록이 여기에 쌓여요.</p>
         )}
+        </LoadingTransition>
       </article>
 
       <ExpHistory />
       <SubmissionHistory />
       </>}
-      </LoadingTransition>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { useEffect, useRef, useState } from 'react'
 
 const cropSize = 384
@@ -95,8 +96,8 @@ export function AvatarCropEditor({ source, busy, onBusy, onApply, onCancel }) {
       </div>
       {error && <p className="profile-avatar-error" role="alert">{error}</p>}
       <div className="standard-modal-actions">
-        <button type="button" className="standard-modal-primary" disabled={!dimensions || busy} onClick={applyCrop}>적용하기</button>
-        <button type="button" className="standard-modal-secondary" disabled={busy} onClick={onCancel}>취소</button>
+        <button type="button" className="standard-modal-primary" disabled={!dimensions || busy} onClick={applyCrop}>{busy ? <BounceLoader label="사진 적용 중…" /> : '적용하기'}</button>
+        <button type="button" className="standard-modal-secondary" disabled={busy} onClick={onCancel}>취소하기</button>
       </div>
     </div>
   )
