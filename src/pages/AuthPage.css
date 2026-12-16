@@ -272,28 +272,6 @@
 
 
 
-.auth-google {
-  width: 100%;
-  background: white;
-  border: 2px solid #e5e5e5;
-  border-bottom-width: 4px;
-  border-radius: 13px;
-  min-height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #4b4b4b;
-}
-.auth-google:hover {
-  background: var(--button-hover-surface);
-}
-.auth-google svg {
-  width: 23px;
-  height: 23px;
-}
 .auth-status {
   min-height: 27px;
   font-size: 12px;
