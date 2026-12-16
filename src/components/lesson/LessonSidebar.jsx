@@ -28,6 +28,7 @@ export function LessonSidebar({ lesson, challenge, language, codeMode = false, c
         <h2>{title}</h2>
         {!codeMode && <>
           <p>{challenge.theory}</p>
+          {challenge.theoryGuide && <p>{challenge.theoryGuide}</p>}
           {challenge.example && <CodeSample code={challenge.example} language={language} />}
         </>}
         {(!codeMode || codeProblem) && (
@@ -35,6 +36,13 @@ export function LessonSidebar({ lesson, challenge, language, codeMode = false, c
             <h3>실습 목표</h3>
             <p className={codeMode ? 'code-problem-description' : undefined}>{instruction}</p>
           </section>
+        )}
+        {codeMode && challenge?.theory && (
+          <details className="code-theory-reference">
+            <summary>이론 보기</summary>
+            <p>{challenge.theory}</p>
+            {challenge.theoryGuide && <p>{challenge.theoryGuide}</p>}
+          </details>
         )}
       </div>
       {!codeMode && (

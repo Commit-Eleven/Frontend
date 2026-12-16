@@ -147,6 +147,7 @@
 }
 .profile-avatar-field input[hidden] { display: none; }
 .profile-avatar-pick {
+  position: relative;
   display: grid;
   width: 100px;
   height: 100px;
@@ -156,6 +157,20 @@
   background: var(--primary-soft);
   cursor: pointer;
 }
+.profile-avatar-edit-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--primary-strong);
+  color: #fff;
+}
+.profile-avatar-pick:disabled .profile-avatar-edit-badge { opacity: .55; }
 .profile-avatar-reset {
   padding: 4px 6px;
   border: 0;

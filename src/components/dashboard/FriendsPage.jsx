@@ -224,7 +224,7 @@ export function FriendsPage() {
       <LocalPreviewNotice visible={anonymousPreview} />
 
       {addingFriend && (
-        <StandardModal title="친구 추가하기" onClose={closeSearch} closeDisabled={actionId !== null} initialFocusRef={searchInputRef}>
+        <StandardModal dismissOnBackdrop={false} title="친구 추가하기" onClose={closeSearch} closeDisabled={actionId !== null} initialFocusRef={searchInputRef}>
           <div className="search-field">
             <MaterialIcon name="search" size={20} />
             <input
@@ -333,7 +333,7 @@ export function FriendsPage() {
                       </button>
                     </>
                   ) : activeTab === 'outgoing' ? (
-                    <button type="button" className="friends-text-button" disabled={actionId !== null} onClick={() => setConfirmation({ item, action: 'cancel' })}>
+                    <button type="button" className="friends-text-button is-danger" disabled={actionId !== null} onClick={() => setConfirmation({ item, action: 'cancel' })}>
                       요청 취소
                     </button>
                   ) : (

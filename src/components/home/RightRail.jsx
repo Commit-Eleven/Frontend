@@ -3,7 +3,6 @@ import { wasSolvedOnDate } from '../../lib/studyActivity.js';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
 import { LoadingTransition } from '../common/LoadingTransition.jsx';
 import { Stats } from '../common/Stats.jsx';
-import { chapterTitleFor } from '../../data/curricula.js';
 import './RightRail.css';
 
 const tierNames = { creator: '크리에이터', admin: '관리자' };
@@ -21,8 +20,6 @@ function currentLesson(journey, completed, active) {
     ? chapter.rows.filter((row) => !completed.includes(row.main.id)).length
     : 0;
   return {
-    courseTitle: journey.title,
-    chapterTitle: chapterTitleFor(next.id, journey),
     title: next.title,
     // 처음 쓰는 사람도 진행이 보이도록 코스 전체가 아니라 현재 챕터 기준으로 계산합니다.
     solved: chapter
@@ -76,7 +73,6 @@ export const RightRail = memo(function RightRail({ onNavigate, summary, journey,
             <strong>이어서 학습</strong>
             {onSyllabus && <button type="button" onClick={onSyllabus}>강의 계획</button>}
           </div>
-          <p className="unit-card-course">{unit.courseTitle} · {unit.chapterTitle}</p>
           <h3>{unit.title}</h3>
           <div className="unit-card-track" aria-label={`${unit.total}개 레슨 중 ${unit.solved}개 완료`}>
             <span style={{ width: (unit.total ? Math.round((unit.solved / unit.total) * 100) : 0) + '%' }} />
