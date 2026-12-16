@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/formatDate.js';
 import { AvatarCropEditor } from './AvatarCropEditor.jsx'
 import { pathForHomeItem } from '../../app/routes.js'
 import { StandardModal } from '../common/StandardModal.jsx';
@@ -30,13 +31,6 @@ const avatarMaxBytes = 2 * 1024 * 1024
 const levelNames = { beginner: '초급', intermediate: '중급', advanced: '고급' }
 const typeNames = { mcq: '선택형', blank: '빈칸 채우기', parsons: '순서 맞추기', short: '단답형', code: '코드 작성', coding: '코드 작성', coding_problem: '코드 작성' }
 const tierNames = { creator: '크리에이터', admin: '관리자' }
-
-const formatDate = (value) => {
-  const date = value ? new Date(value) : null
-  return date && !Number.isNaN(date.getTime())
-    ? date.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : ''
-}
 
 /** GET /users/me/exp — 최근에 얻은 경험치 */
 function ExpHistory() {
@@ -383,7 +377,7 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
       </article>
 
       {editing && (
-        <StandardModal title={cropSource ? '사진 미리보기' : '프로필 수정'} onClose={cropSource ? closeCrop : closeEditor} closeDisabled={saving || cropping} initialFocusRef={nicknameRef}>
+        <StandardModal dismissOnBackdrop={false} title={cropSource ? '사진 미리보기' : '프로필 수정'} onClose={cropSource ? closeCrop : closeEditor} closeDisabled={saving || cropping} initialFocusRef={nicknameRef}>
           <ToastViewport scope="profile-modal" />
           {cropSource ? (
             <AvatarCropEditor source={cropSource.url} busy={cropping} onBusy={setCropping} onApply={applyAvatarCrop} onCancel={closeCrop} />
@@ -402,6 +396,9 @@ export function ProfilePage({ onNavigate, languageCode, journey, completed = [] 
                   ) : (
                     <span className="profile-modal-avatar-preview profile-avatar-placeholder" aria-hidden="true">{[...(nickname.trim() || '나')][0]}</span>
                   )}
+                  <span className="profile-avatar-edit-badge" aria-hidden="true">
+                    <MaterialIcon name="edit" size={16} />
+                  </span>
                 </button>
                 <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={selectAvatar} disabled={saving} hidden />
                 {!useDefaultAvatar && (currentAvatarUrl || avatarDraft) && (

@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/formatDate.js';
 import { authorizationHeaders } from '../../api/auth.js';
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -5,7 +6,6 @@ import { fetchCodeProblem } from '../../api/codeProblems.js';
 import { apiRequest } from '../../api/client.js';
 import { fetchServerWrongNotes } from '../../api/learning.js';
 import { readWrongNotes, wrongNotesChangeEvent } from '../../lib/wrongNotes.js';
-import { languageContentFor } from '../../data/curricula.js';
 import { normalizeProblemLanguage } from '../../api/practiceProblems.js';
 import { isAnonymousUiPreview } from '../../lib/uiPreview.js';
 import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx';
@@ -25,13 +25,6 @@ const typeLabels = {
   code: '코드 작성',
 };
 
-
-function formatDate(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric' }).format(date);
-}
 
 function useWrongNotes() {
   const [notes, setNotes] = useState(readWrongNotes);
@@ -58,7 +51,6 @@ function useWrongNotes() {
 
 export function WrongNotes({ language }) {
   const allNotes = useWrongNotes();
-  const lessonContent = languageContentFor(language.code);
   const languageNotes = allNotes
     .filter((note) => {
       const problemLanguage = normalizeProblemLanguage(
@@ -192,8 +184,6 @@ export function WrongNotes({ language }) {
               >
                 <div className="wrong-note-card-meta">
                   <span className="wrong-note-type">{typeLabels[note.type] || '문제'}</span>
-                  <span>{lessonContent[note.lessonId]?.title || note.lessonTitle || language.label}</span>
-                  <span aria-hidden="true">·</span>
                   <span>{formatDate(note.lastWrongAt)}</span>
                 </div>
                 <h4>{note.problem.title}</h4>

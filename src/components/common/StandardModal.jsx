@@ -14,7 +14,7 @@ export function ModalHeading({ id, title, onClose, closeDisabled }) {
   );
 }
 
-export function StandardModal({ title, onClose, closeDisabled, className, role, descriptionId, initialFocusRef, children }) {
+export function StandardModal({ title, onClose, closeDisabled, dismissOnBackdrop = true, className, role, descriptionId, initialFocusRef, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -31,7 +31,7 @@ export function StandardModal({ title, onClose, closeDisabled, className, role, 
   }
 
   function dismissBackdrop(event) {
-    if (!onClose || closeDisabled || event.target !== event.currentTarget) return;
+    if (!dismissOnBackdrop || !onClose || closeDisabled || event.target !== event.currentTarget) return;
     const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) onClose();
   }

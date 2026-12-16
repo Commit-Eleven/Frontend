@@ -6,7 +6,7 @@ export function SyllabusModal({ journey, onClose, onJump, completedCount, curren
   const { chapterData } = journey;
 
   return (
-    <StandardModal title={journey.title} onClose={onClose}>
+    <StandardModal title={journey.title} className="syllabus-modal" onClose={onClose}>
         <div className="syllabus-heading">
           <div>
             <small>{chapterData[0]?.sectionTitle ? `섹션 1 · ${chapterData[0].sectionTitle}` : '섹션 1'}</small>

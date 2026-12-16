@@ -19,6 +19,7 @@ export function languageChallengeFor(language, lesson) {
   const challenge = {
     instruction: source.instruction,
     theory: source.theory,
+    theoryGuide: source.theoryGuide,
     example: source.example,
     checks: source.checks,
   };

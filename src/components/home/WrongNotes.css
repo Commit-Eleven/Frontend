@@ -61,7 +61,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.wrong-note-card-bottom { flex-wrap: wrap; justify-content: space-between; padding-top: 9px; border-top: 1px solid #f0f0f0; }
+.wrong-note-card-bottom { flex-wrap: wrap; justify-content: space-between; }
 .wrong-note-card-bottom > span:not(.wrong-note-open) { color: #888; font-size: var(--dashboard-text-sm); }
 .wrong-note-card-bottom button {
   padding: 4px 0 4px 8px;
