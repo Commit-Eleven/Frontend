@@ -121,7 +121,7 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
         )}
       </div>
       <button type="button" className={'stat stat-fire' + (flameActive ? ' is-active' : '')}
-        aria-haspopup="dialog" aria-label={`연속 학습 ${streakDays}일, 학습 기록 보기`}
+        aria-haspopup="dialog" aria-label={`연속 학습 ${streakDays}일, 출석 기록 보기`}
         onClick={() => { setLanguageOpen(false); setCalendarOpen(true) }}>
         <img src={icon(flameActive ? 'fire-active' : 'fire')} alt="" />
         <b>{streakDays}일</b>
