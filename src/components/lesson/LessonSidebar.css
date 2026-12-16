@@ -231,13 +231,38 @@
 }
 
 .code-theory-reference {
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid #e5e5e5;
+  margin-top: 16px;
+  border: 1px solid #e3e7e6;
+  border-radius: 10px;
+  background: #fff;
 }
 .code-theory-reference summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 9px;
   color: var(--primary-strong);
+  font-size: 14px;
   font-weight: 650;
+  list-style: none;
   cursor: pointer;
 }
-.code-theory-reference p { margin: 8px 0 0; }
+.code-theory-reference summary::-webkit-details-marker { display: none; }
+.code-theory-reference summary:hover,
+.code-theory-reference[open] summary { background: var(--primary-wash); }
+.code-theory-reference summary:focus-visible {
+  outline: 2px solid var(--primary-strong);
+  outline-offset: 2px;
+}
+.code-theory-chevron { margin-inline-start: auto; }
+.code-theory-reference[open] .code-theory-chevron { rotate: 180deg; }
+.code-theory-reference[open] summary { border-radius: 9px 9px 0 0; }
+.code-theory-copy {
+  padding: 12px;
+  border-top: 1px solid #e3e7e6;
+  overflow-wrap: anywhere;
+}
+.theory-content .code-theory-copy p { margin: 0; }
+.theory-content .code-theory-copy p + p { margin-top: 10px; }

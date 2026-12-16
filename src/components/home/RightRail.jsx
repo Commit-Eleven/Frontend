@@ -1,3 +1,4 @@
+import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { memo, useMemo } from 'react';
 import { wasSolvedOnDate } from '../../lib/studyActivity.js';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
@@ -47,11 +48,12 @@ export const RightRail = memo(function RightRail({ onNavigate, summary, journey,
     <aside className="right-rail">
       <Stats streakDays={summary.home?.stats.streakDays ?? 0} hasSolvedToday={wasSolvedOnDate(latest?.createdAt)} />
       <div className="rail-card level-card">
-        <div className="level-avatar" aria-hidden="true">XP</div>
+        <div className="level-avatar" aria-hidden="true"><MaterialIcon name="bolt" size={23} /></div>
         <div className="level-info">
           <LoadingTransition loading={loggedIn && !exp && !expError} skeleton={<LoadingSkeleton variant="xp" label="경험치를 불러오는 중" />}>
           {exp ? (
             <>
+              <small className="level-label">총 경험치</small>
               <div className="level-top">
                 <strong className="level-xp">{exp.totalExp.toLocaleString()} XP</strong>
                 {tierLabel && <span className="level-tier">{tierLabel}</span>}
@@ -73,9 +75,12 @@ export const RightRail = memo(function RightRail({ onNavigate, summary, journey,
             <strong>이어서 학습</strong>
             {onSyllabus && <button type="button" onClick={onSyllabus}>강의 계획</button>}
           </div>
-          <h3>{unit.title}</h3>
-          <div className="unit-card-track" aria-label={`${unit.total}개 레슨 중 ${unit.solved}개 완료`}>
-            <span style={{ width: (unit.total ? Math.round((unit.solved / unit.total) * 100) : 0) + '%' }} />
+          <div className="unit-card-lesson">
+            <h3>{unit.title}</h3>
+            <div className="unit-card-track" aria-hidden="true">
+              <span style={{ width: (unit.total ? Math.round((unit.solved / unit.total) * 100) : 0) + '%' }} />
+            </div>
+            <small className="unit-card-meta">{unit.solved} / {unit.total} 레슨 완료</small>
           </div>
         </div>
       )}

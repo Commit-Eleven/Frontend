@@ -39,9 +39,15 @@ export function LessonSidebar({ lesson, challenge, language, codeMode = false, c
         )}
         {codeMode && challenge?.theory && (
           <details className="code-theory-reference">
-            <summary>이론 보기</summary>
-            <p>{challenge.theory}</p>
-            {challenge.theoryGuide && <p>{challenge.theoryGuide}</p>}
+            <summary>
+              <MaterialIcon name="school" size={19} />
+              <span>이론 보기</span>
+              <MaterialIcon name="expand_more" className="code-theory-chevron" size={20} />
+            </summary>
+            <div className="code-theory-copy">
+              <p>{challenge.theory}</p>
+              {challenge.theoryGuide && <p>{challenge.theoryGuide}</p>}
+            </div>
           </details>
         )}
       </div>

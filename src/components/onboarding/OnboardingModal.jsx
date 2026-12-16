@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { useEffect, useState } from 'react'
 import { authorizationHeaders } from '../../api/auth.js'
 import { completeOnboarding, fetchOnboarding } from '../../api/learning.js'
@@ -82,7 +83,7 @@ export function OnboardingModal() {
         </fieldset>
 
         {error && <p className="onboarding-error" role="alert">{error}</p>}
-        <div className="standard-modal-actions"><button type="submit" className="standard-modal-primary" disabled={!language || !level || saving}>{saving ? '저장 중…' : '학습 시작하기'}</button></div>
+        <div className="standard-modal-actions"><button type="submit" className="standard-modal-primary" disabled={!language || !level || saving}>{saving ? <BounceLoader label="저장 중…" /> : '학습 시작하기'}</button></div>
       </form>
     </StandardModal>
   )

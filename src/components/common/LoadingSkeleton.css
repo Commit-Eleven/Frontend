@@ -27,21 +27,16 @@
 .skeleton-group { display: grid; gap: 12px; }
 .skeleton-group-top, .skeleton-group-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .skeleton-group-footer { margin-top: 3px; padding-top: 0; }
-.loading-skeleton--profile .skeleton-layout { gap: 0; }
-.loading-skeleton--profile :is(.profile-avatar, .profile-stat-icon) { background: #e9eeeb; }
-.skeleton-section { display: grid; gap: 6px; }
 .skeleton-progress { display: grid; gap: 7px; margin-top: 4px; }
 .skeleton-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .skeleton-notice { border: var(--panel-border-width) solid #e4e4e4; border-radius: 13px; background: #fff; }
 .skeleton-switch { width: 40px; height: 22px; border-radius: 999px; }
-.loading-skeleton--settings .skeleton-row-copy { gap: 6px; }
 .skeleton-dot { width: 8px; height: 8px; border-radius: 50%; }
 .skeleton-practice { display: grid; gap: 14px; }
 .loading-skeleton--practice .skeleton-practice { margin-top: 24px; }
 .skeleton-review { position: fixed; z-index: 120; inset: 0; background: #fff; }
 .skeleton-review-question { max-width: 740px; margin: 0 auto; padding: clamp(30px, 7vh, 70px) 24px 60px; }
 .skeleton-option { display: flex; min-height: 58px; align-items: center; gap: 14px; padding: 9px 14px; border: 2px solid #e5e5e5; border-bottom-width: 4px; border-radius: 10px; }
-.skeleton-practice-action { display: flex; justify-content: flex-end; margin-top: 8px; }
 .skeleton-practice .skeleton-option + .skeleton-option { margin-top: -3px; }
 .skeleton-rank-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid #f0f0f0; }
 .skeleton-rank-row > :first-child { justify-self: center; }
@@ -55,7 +50,6 @@
 .skeleton-lesson-body { display: grid; grid-template-columns: clamp(260px, 400px, 520px) 10px minmax(0, 1fr); height: calc(100vh - var(--study-header-height)); }
 .skeleton-lesson-side { display: grid; align-content: start; gap: 12px; padding: 30px; }
 .skeleton-lesson-example { width: 100%; height: 120px; border-radius: 10px; }
-.skeleton-lesson-start { display: none; }
 .skeleton-lesson-handle { background: #f4f4f4; }
 .skeleton-lesson-main { padding: 40px 28px 60px; overflow: hidden; }
 .skeleton-lesson-card { width: min(680px, 100%); margin: 0 auto; }
@@ -84,7 +78,6 @@
   .skeleton-lesson-side { padding: 16px; }
   .skeleton-lesson-example { height: 60px; }
   .skeleton-lesson-body > :is(.skeleton-lesson-main, .skeleton-lesson-handle) { display: none; }
-  .skeleton-lesson-start { display: block; height: 48px; margin-top: 8px; border-radius: 8px; }
   .skeleton-notice-time { grid-column: 2; }
 }
 @media (max-width: 480px) { .skeleton-panel { padding: 14px; } }
@@ -99,3 +92,4 @@
 .skeleton-code .code-pane .skeleton-block::after { opacity: .2; }
 .skeleton-editor-lines { display: grid; gap: 10px; padding: 18px 32px; }
 .skeleton-code-preview { padding: 16px; border-bottom: 1px solid #e5e5e5; align-self: start; }
+.loading-skeleton--profile-identity .profile-avatar { background: #e9eeeb; }
