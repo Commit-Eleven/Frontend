@@ -1,3 +1,19 @@
+.syllabus-modal[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.syllabus-modal > .standard-modal-heading {
+  flex: none;
+}
+.syllabus-modal > .standard-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bbb transparent;
+}
+
 .syllabus-heading {
   padding-bottom: 12px;
   border-bottom: 1px solid #eee;

@@ -7,6 +7,7 @@ export function ToastProvider({ children }) {
   const [items, setItems] = useState([])
   const itemsRef = useRef([])
   const timers = useRef(new Map())
+  const nextToastId = useRef(0)
 
   const dismiss = useCallback((id) => {
     const timer = timers.current.get(id)
@@ -20,12 +21,10 @@ export function ToastProvider({ children }) {
   const notify = useCallback((message, { tone = 'success', scope = 'global', duration = 3200 } = {}) => {
     const text = String(message || '').trim()
     if (!text) return
-    const id = JSON.stringify([scope, tone, text])
-    const existingTimer = timers.current.get(id)
-    if (existingTimer) window.clearTimeout(existingTimer)
+    const id = ++nextToastId.current
 
     const current = itemsRef.current
-    const scopeItems = current.filter((item) => item.scope === scope && item.id !== id)
+    const scopeItems = current.filter((item) => item.scope === scope)
     const retained = scopeItems.slice(-1)
     scopeItems.slice(0, -1).forEach((item) => {
       const timer = timers.current.get(item.id)
@@ -33,7 +32,7 @@ export function ToastProvider({ children }) {
       timers.current.delete(item.id)
     })
     const next = [
-      ...current.filter((item) => item.scope !== scope && item.id !== id),
+      ...current.filter((item) => item.scope !== scope),
       ...retained,
       { id, message: text, tone, scope },
     ]

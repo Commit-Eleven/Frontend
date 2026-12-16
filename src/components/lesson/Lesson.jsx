@@ -9,10 +9,9 @@ import { markProblemSolved } from '../../lib/studyActivity.js';
 import { LessonSidebar } from './LessonSidebar.jsx';
 import { CodeWorkspace } from './CodeWorkspace.jsx';
 import { QuizWorkspace } from './QuizWorkspace.jsx';
-import { PanelResizeHandle } from './PanelResizeHandle.jsx';
+import { LessonBody } from './LessonBody.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx';
 import { LoadingTransition } from '../common/LoadingTransition.jsx';
-import './Lesson.css';
 
 export function Lesson(props) {
   if (!props.journey?.allNodes?.some((node) => node.id === props.lessonId || node.id === props.journey.defaultActive)) {
@@ -72,42 +71,13 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
   };
   const coding = useCodeChallenge({ enabled: mode === 'challenge', language, lesson, onSuccess: saveSolved });
   const loadingCode = coding.status === 'idle' || coding.status === 'loading';
-  const lessonBodyRef = useRef(null);
-  const [lessonBodyWidth, setLessonBodyWidth] = useState(() => window.innerWidth - 49);
-  const [theoryWidth, setTheoryWidth] = useState(() => window.innerWidth <= 980 ? 300 : 400);
-  const [isResizingTheory, setIsResizingTheory] = useState(false);
-
-  useEffect(() => {
-    const element = lessonBodyRef.current;
-    if (!element) return undefined;
-    const observer = new ResizeObserver(([entry]) => setLessonBodyWidth(entry.contentRect.width));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const narrowLayout = lessonBodyWidth <= 980;
-  const theoryMinWidth = narrowLayout ? 220 : 260;
-  const workspaceMinWidth = narrowLayout ? 420 : 620;
-  const theoryMaxWidth = Math.max(
-    theoryMinWidth,
-    Math.min(narrowLayout ? 400 : 520, lessonBodyWidth - workspaceMinWidth - 10),
-  );
-
-  const boundedTheoryWidth = Math.max(theoryMinWidth, Math.min(theoryMaxWidth, theoryWidth));
-  const resizeTheory = (width) =>
-    setTheoryWidth(Math.max(theoryMinWidth, Math.min(theoryMaxWidth, width)));
-  const theoryWidthFromPointer = (clientX) => {
-    const bounds = lessonBodyRef.current?.getBoundingClientRect();
-    return bounds ? clientX - bounds.left - 5 : boundedTheoryWidth;
-  };
-
   useEffect(() => {
     sessionStorage.removeItem(returnModeKey);
   }, []);
 
   return (
     <div className="lesson-page">
-      <header className="lesson-topbar study-header-row">
+      <header className="study-header-row">
         <button
           type="button"
           className="study-back-button"
@@ -121,26 +91,10 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
           {mode === 'challenge' && <LessonProgress current={conceptCount + 1} total={conceptCount + 1} />}
         </div>
       </header>
-      <div
-        className={`lesson-body${mode === 'concept' && !theoryRead && !locked ? ' show-theory-intro' : ''}${isResizingTheory ? ' is-resizing' : ''}`}
-        ref={lessonBodyRef}
-        style={{
-          '--theory-width': `${boundedTheoryWidth}px`,
-          '--theory-min-width': `${theoryMinWidth}px`,
-          '--theory-max-width': `${theoryMaxWidth}px`,
-        }}
+      <LessonBody
+        showTheoryIntro={mode === 'concept' && !theoryRead && !locked}
+        sidebar={<LessonSidebar key={mode} language={language} lesson={lesson} challenge={challenge} codeMode={mode === 'challenge'} codeProblem={coding.problem} onStart={startPractice} />}
       >
-        <LessonSidebar key={mode} language={language} lesson={lesson} challenge={challenge} codeMode={mode === 'challenge'} codeProblem={coding.problem} onStart={startPractice} />
-        <PanelResizeHandle
-          className="lesson-theory-resizer"
-          label="이론 패널 너비 조절"
-          value={boundedTheoryWidth}
-          min={theoryMinWidth}
-          max={theoryMaxWidth}
-          onResize={resizeTheory}
-          getPointerValue={theoryWidthFromPointer}
-          onDragChange={setIsResizingTheory}
-        />
         <main ref={workspaceRef} tabIndex={-1} className={'lesson-workspace ' + (mode === 'concept' ? 'quiz-mode' : '')} inert={coding.showSuccess}>
           {mode === 'concept' ? (
             <QuizWorkspace
@@ -185,9 +139,11 @@ function LessonContent({ lessonId, language, journey, locked = false, onBack, on
             </LoadingTransition>
           )}
         </main>
-      </div>
+      </LessonBody>
       {coding.showSuccess && (
-        <div className="success-backdrop">
+        <div className="success-backdrop" onClick={(event) => {
+          if (event.target === event.currentTarget && !coding.busy) coding.closeSuccess();
+        }}>
           <div className="success-card" role="dialog" aria-modal="true" aria-labelledby="code-success-title">
             <span className="success-icon"><MaterialIcon name="check" /></span>
             <h2 id="code-success-title">{coding.completion === 'saved' ? '레슨 완료!' : '정답입니다!'}</h2>

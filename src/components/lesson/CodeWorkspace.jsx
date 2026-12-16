@@ -10,7 +10,7 @@ import './CodeWorkspace.css';
 
 const languageLabels = { html: 'HTML', javascript: 'JavaScript', python: 'Python', java: 'Java' };
 
-export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, authRequired, onLogin, language = 'html' }) {
+export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, authRequired, onLogin, completionAction, language = 'html' }) {
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(language === 'html');
   const [testOpen, setTestOpen] = useState(true);
@@ -50,7 +50,7 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
   };
 
   const run = () => {
-    if (busy || !code.trim()) return;
+    if (busy || completionAction || !code.trim()) return;
     setTestOpen(true);
     onRun();
   };
@@ -59,14 +59,14 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
     const onKey = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
         event.preventDefault();
-        if (busy || !code.trim()) return;
+        if (busy || completionAction || !code.trim()) return;
         setTestOpen(true);
         onRun();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onRun, busy, code]);
+  }, [onRun, busy, code, completionAction]);
 
   return (
     <div
@@ -100,12 +100,12 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
                 <MaterialIcon name="chevron_right" />
               </button>
             )}
-            <button type="button" className="run-button" onClick={run} disabled={busy || !code.trim()}>
+            {completionAction ?? <button type="button" className="run-button" onClick={run} disabled={busy || !code.trim()}>
               {busy ? '처리 중…' : '코드 제출'}
-            </button>
+            </button>}
           </div>
         </div>
-        <div className="editor-region" inert={busy}>
+        <div className="editor-region" inert={busy || Boolean(completionAction)}>
           {isHtml ? (
             <HtmlEditor value={code} onChange={onCodeChange} />
           ) : (

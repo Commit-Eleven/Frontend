@@ -1,3 +1,4 @@
+import { formatDate } from '../lib/formatDate.js'
 import { apiRequest } from './client.js'
 
 function camelize(value) {
@@ -89,7 +90,7 @@ export function relativeTime(value, now = Date.now()) {
   if (seconds < 3600) return `${Math.floor(seconds / 60)}분 전`
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}시간 전`
   if (seconds < 86400 * 7) return `${Math.floor(seconds / 86400)}일 전`
-  return new Date(time).toLocaleDateString('ko-KR')
+  return formatDate(time)
 }
 
 /** GET /notifications?page&limit&unread_only — 알림 목록 */

@@ -118,6 +118,7 @@ a:focus-visible {
   gap: 12px;
   height: var(--study-header-height);
   padding: 0 16px;
+  border-bottom: 1px solid #e5e5e5;
 }
 .study-header-row > strong { font-size: 18px; }
 .study-back-button,

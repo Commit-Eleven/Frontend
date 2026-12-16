@@ -337,7 +337,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
           </section>
 
           {editing && (
-            <StandardModal title="그룹 정보 수정" onClose={() => { setEditing(null); setMessage('') }} closeDisabled={busy}>
+            <StandardModal dismissOnBackdrop={false} title="그룹 정보 수정" onClose={() => { setEditing(null); setMessage('') }} closeDisabled={busy}>
               <form className="group-edit-form" onSubmit={saveEdit}>
                 <label className="group-field">그룹명
                   <input value={editing.name} maxLength={GROUP_NAME_MAX} onChange={(event) => setEditing({ ...editing, name: event.target.value })} />
@@ -624,7 +624,7 @@ export function Groups({ scrollRef }) {
         </>}
       </div>
       {creating && (
-        <StandardModal title="그룹 만들기" className="group-create-modal" onClose={closeForm} closeDisabled={saving} initialFocusRef={titleRef}>
+        <StandardModal dismissOnBackdrop={false} title="그룹 만들기" className="group-create-modal" onClose={closeForm} closeDisabled={saving} initialFocusRef={titleRef}>
         <ToastViewport scope="group-create" />
         <form className="group-form" onSubmit={save}>
           <section className="group-section">

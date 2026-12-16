@@ -46,7 +46,7 @@ export function SearchModal({ journey, onClose, onPick }) {
       .slice(0, 12);
   }, [query, journey, allMainLessons, chapterData]);
   return (
-    <StandardModal title="강의 검색" onClose={onClose} initialFocusRef={searchRef}>
+    <StandardModal dismissOnBackdrop={false} title="강의 검색" onClose={onClose} initialFocusRef={searchRef}>
         <div className="search-input-row">
           <MaterialIcon name="search" />
           <input

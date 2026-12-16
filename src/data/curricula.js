@@ -1,3 +1,4 @@
+import { theoryGuideFor } from './theoryGuides.js';
 import python1 from './lesson/python.js';
 import python2 from './lesson/python2.js';
 import python3 from './lesson/python3.js';
@@ -169,11 +170,14 @@ export function languageContentFor(language) {
   const result = {};
   flatChapters(curriculum).forEach((chapter, ci) => {
     chapter.lessons.forEach((lesson, li) => {
-      result[lessonId(curriculum.code, ci, li)] = lesson;
+      result[lessonId(curriculum.code, ci, li)] = {
+        ...lesson,
+        theoryGuide: theoryGuideFor(language, chapter, lesson),
+      };
     });
     // 트로피 노드: 챕터의 마지막 레슨 내용으로 복습합니다.
     const last = chapter.lessons[chapter.lessons.length - 1];
-    if (last) result[`${curriculum.code}-${ci + 1}-trophy`] = last;
+    if (last) result[`${curriculum.code}-${ci + 1}-trophy`] = result[lessonId(curriculum.code, ci, chapter.lessons.length - 1)];
   });
   return result;
 }
