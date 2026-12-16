@@ -92,9 +92,9 @@
   font-size: 13px;
   flex: none;
 }
-.quiz-options button:hover {
-  border-color: var(--primary);
-  background: var(--hover-surface);
+.quiz-options button:hover:not(.chosen):not(:disabled) {
+  border-color: #bdbdbd;
+  background: var(--button-hover-surface);
 }
 .quiz-options button.chosen {
   border-color: var(--primary);

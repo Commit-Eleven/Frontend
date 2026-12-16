@@ -85,7 +85,7 @@
   background: transparent;
   color: var(--primary-strong);
 }
-.course-search:hover { background: var(--hover-surface); }
+.course-search:hover { background: var(--button-hover-surface); }
 .next-section {
   border: 2px solid #e1e1e1;
   border-radius: 9px;

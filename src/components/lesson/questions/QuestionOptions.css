@@ -22,7 +22,7 @@
 }
 .precheck-option:hover:not(:disabled) {
   border-color: #bdbdbd;
-  background: #f4f4f4;
+  background: var(--button-hover-surface);
   transform: none;
 }
 .precheck-option:active:not(:disabled) {

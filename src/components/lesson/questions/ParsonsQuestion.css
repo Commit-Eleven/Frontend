@@ -71,7 +71,7 @@
 .practice-parsons-slot:hover:not(:disabled),
 .practice-parsons-slot:focus-visible {
   border-color: #bdbdbd;
-  background: #f4f4f4;
+  background: var(--button-hover-surface);
   outline: none;
 }
 .practice-parsons-slot.is-filled {
@@ -80,8 +80,8 @@
   color: var(--primary-strong);
 }
 .practice-parsons-slot.is-filled:hover:not(:disabled) {
-  border-color: var(--primary);
-  background: var(--hover-surface);
+  border-color: #bdbdbd;
+  background: var(--button-hover-surface);
 }
 .practice-parsons-slot.is-filled:focus-visible {
   outline: 2px solid var(--primary-strong);
@@ -155,12 +155,17 @@
     color 0.14s ease,
     opacity 0.14s ease;
 }
-.practice-parsons-block:hover,
-.practice-parsons-block:focus-visible,
 .practice-parsons-block[aria-pressed='true'] {
   border-color: var(--primary);
-  background: var(--hover-surface);
+  background: var(--primary-soft-hover);
   color: var(--primary-strong);
+  outline: none;
+}
+.practice-parsons-block:hover:not(:disabled):not([aria-pressed='true']),
+.practice-parsons-block:focus-visible:not([aria-pressed='true']) {
+  border-color: #bdbdbd;
+  background: var(--button-hover-surface);
+  color: #333;
   outline: none;
 }
 .practice-parsons-block:active {
