@@ -27,7 +27,6 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.friends-search-action:hover:not(:disabled) { color: var(--primary-strong); text-decoration: underline; text-underline-offset: 3px; }
 .friends-search-action:disabled { color: #737b77; }
 
 .community-person-identity { min-width: 0; gap: 10px; }
@@ -57,9 +56,8 @@
 .friends-small-button:disabled { border-color: #e8e8e8; background: #f4f4f4; color: #999; }
 .friends-small-button.is-sent { border-color: #e8e8e8; background: #f4f4f4; color: #888; }
 .friends-text-button { border: 0; background: transparent; color: #888; font-size: var(--dashboard-text-sm); }
-.friends-text-button:hover:not(:disabled):not(.is-danger) { background: var(--hover-surface); color: #555; }
+.friends-text-button.is-accept { color: var(--primary-strong); }
 .friends-text-button.is-danger { color: var(--danger-text); }
-.friends-text-button.is-danger:hover:not(:disabled) { background: var(--danger-hover-surface); color: var(--danger-solid-hover); }
 .friends-inline-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 9px; color: #b55c31; font-size: var(--dashboard-text-sm); }
 .friends-inline-error button { padding: 0; border: 0; background: transparent; color: var(--primary-strong); font-size: inherit; font-weight: 700; }
 .friends-inline-error button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
@@ -90,12 +88,7 @@
   .friends-text-button { font-size: var(--dashboard-text-xs); }
 }
 
-.friend-remove-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-.friend-remove-prompt { color: #777; font-size: 11px; }
-.friends-remove-button { min-height: 31px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--danger-solid); color: #fff; font-size: 11px; white-space: nowrap; }
-.friends-remove-button:is(:hover, :focus-visible):not(:disabled) { background: var(--danger-solid-hover); }
-.friends-remove-button:disabled { opacity: .5; }
-.friends-remove-error { color: #ae3636; font-size: 12px; line-height: 1.6; }
+.friends-confirmation-error { color: #ae3636; font-size: 12px; line-height: 1.6; }
 @media (max-width: 480px) {
   .friend-row { flex-wrap: wrap; padding: 12px 0; }
   .friend-row-actions { margin-left: auto; }

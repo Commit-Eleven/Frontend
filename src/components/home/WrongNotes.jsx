@@ -1,6 +1,7 @@
 import { authorizationHeaders } from '../../api/auth.js';
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { fetchCodeProblem } from '../../api/codeProblems.js';
 import { apiRequest } from '../../api/client.js';
 import { fetchServerWrongNotes } from '../../api/learning.js';
 import { readWrongNotes, wrongNotesChangeEvent } from '../../lib/wrongNotes.js';
@@ -55,7 +56,7 @@ function useWrongNotes() {
   return [...notes, ...serverNotes.filter((note) => !localKeys.has(noteKey(note)))];
 }
 
-export function WrongNotes({ language, onOpen }) {
+export function WrongNotes({ language }) {
   const allNotes = useWrongNotes();
   const lessonContent = languageContentFor(language.code);
   const languageNotes = allNotes
@@ -74,28 +75,31 @@ export function WrongNotes({ language, onOpen }) {
 
   /** 서버에서 온 오답은 문제 내용이 없어서, 문제 ID로 내용을 불러온 뒤 풀이 화면을 엽니다. */
   const openNote = async (note) => {
-    if (note.type === 'code') {
-      onOpen(note.lessonId);
-      return;
-    }
-    if (!note.readOnly) {
+    if (openingId) return;
+    if (!note.readOnly && (note.type !== 'code' ||
+      typeof (note.problem.content?.starterCode ?? note.problem.content?.starter_code) === 'string')) {
       setSessionNotes([note]);
       return;
     }
-    if (openingId) return;
     setOpeningId(note.id);
     setOpenError((current) => ({ ...current, [note.id]: '' }));
     try {
-      const problemId = String(note.id).replace(/^server::/, '');
-      const payload = await apiRequest({
-        url: '/problems/' + encodeURIComponent(note.type),
-        method: 'GET',
-        params: { id: problemId },
-      });
-      const problem = payload?.problem ?? payload?.data?.problem;
+      const problemId = note.problem.id ?? String(note.id).replace(/^server::/, '');
+      let problem;
+      if (note.type === 'code') {
+        problem = await fetchCodeProblem({ id: problemId, language: note.language });
+        if (problem.id !== problemId) throw new Error('오답에 기록된 코드 문제를 찾지 못했어요.');
+      } else {
+        const payload = await apiRequest({
+          url: '/problems/' + encodeURIComponent(note.type),
+          method: 'GET',
+          params: { id: problemId },
+        });
+        problem = payload?.problem ?? payload?.data?.problem;
+      }
       if (!problem?.content) throw new Error('문제를 불러오지 못했어요.');
       const lessonId = note.lessonId || problemId.split('-').slice(0, 3).join('-');
-      setSessionNotes([{ ...note, problem, lessonId, readOnly: false, source: 'server' }]);
+      setSessionNotes([{ ...note, problem, lessonId, readOnly: false, source: note.type === 'code' ? 'server-code' : 'server' }]);
     } catch (error) {
       setOpenError((current) => ({
         ...current,
