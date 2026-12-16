@@ -1,0 +1,32 @@
+.bounce-loader,
+.bounce-loader-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bounce-loader { position: relative; vertical-align: middle; }
+.bounce-loader-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.bounce-loader-dots { gap: 4px; height: 1em; }
+.bounce-loader-dots i {
+  width: .31em;
+  height: .31em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: bounce-loader 850ms ease-in-out infinite;
+}
+.bounce-loader-dots i:nth-child(2) { animation-delay: 110ms; }
+.bounce-loader-dots i:nth-child(3) { animation-delay: 220ms; }
+@keyframes bounce-loader {
+  0%, 55%, 100% { transform: translateY(0); }
+  28% { transform: translateY(-.24em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bounce-loader-dots i { animation: none; }
+}

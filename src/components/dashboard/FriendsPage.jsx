@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { StandardModal } from '../common/StandardModal.jsx'
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
@@ -19,10 +20,10 @@ import { useToast } from '../common/ToastContext.js'
 import './FriendsPage.css'
 
 const friendActions = {
-  accept: { title: '친구 요청을 수락할까요?', description: '님이 보낸 친구 요청을 수락합니다.', label: '수락' },
-  reject: { title: '친구 요청을 거절할까요?', description: '님이 보낸 친구 요청을 거절합니다.', label: '거절' },
-  cancel: { title: '친구 요청을 취소할까요?', description: '님에게 보낸 친구 요청을 취소합니다.', label: '요청 취소' },
-  remove: { title: '친구를 삭제할까요?', description: '님을 친구 목록에서 삭제합니다.', label: '삭제 확인' },
+  accept: { title: '친구 요청을 수락할까요?', description: '님이 보낸 친구 요청을 수락합니다.', label: '수락하기' },
+  reject: { title: '친구 요청을 거절할까요?', description: '님이 보낸 친구 요청을 거절합니다.', label: '거절하기' },
+  cancel: { title: '친구 요청을 취소할까요?', description: '님에게 보낸 친구 요청을 취소합니다.', label: '요청 취소하기' },
+  remove: { title: '친구를 삭제할까요?', description: '님을 친구 목록에서 삭제합니다.', label: '삭제하기' },
 }
 
 function initialFor(name = '') {
@@ -67,7 +68,7 @@ export function FriendSearchHint({ query }) {
 export function FriendSearchAction({ requested, sending, disabled, onClick }) {
   return (
     <button type="button" className="friends-search-action" disabled={disabled} onClick={onClick}>
-      {requested ? '요청됨' : sending ? '전송 중' : '친구 추가'}
+      {requested ? '요청됨' : sending ? <BounceLoader label="전송 중" /> : '친구 추가'}
     </button>
   );
 }
@@ -279,10 +280,10 @@ export function FriendsPage() {
           <p>{confirmation.item.user.nickname} {confirmationCopy.description}</p>
           {confirmationError && <p className="friends-confirmation-error" role="alert">{confirmationError}</p>}
           <div className="standard-modal-actions">
-            <button ref={cancelConfirmationRef} type="button" className="standard-modal-secondary" disabled={actionId !== null} onClick={closeConfirmation}>닫기</button>
             <button type="button" className={confirmation.action === 'accept' ? 'standard-modal-primary' : 'standard-modal-danger'} disabled={actionId !== null} onClick={confirmFriendAction}>
-              {actionId !== null ? '처리 중…' : confirmationCopy.label}
+              {actionId !== null ? <BounceLoader label="처리 중…" /> : confirmationCopy.label}
             </button>
+            <button ref={cancelConfirmationRef} type="button" className="standard-modal-secondary" disabled={actionId !== null} onClick={closeConfirmation}>취소하기</button>
           </div>
         </StandardModal>
       )}

@@ -64,13 +64,12 @@ export function NotificationSettings({ loggedIn }) {
         </div>
       </div>
       {loggedIn && error && <p className="notice-error" role="status">{error}</p>}
-      <LoadingTransition loading={loggedIn && !settings && !error} skeleton={<LoadingSkeleton variant="settings" label="알림 설정을 불러오는 중" />}>
-      {loggedIn && settings && (
+      {loggedIn && !error && (
         <ul className="notice-settings">
           {NOTIFICATION_TYPES.map(({ type, label, description }) => (
             <li key={type}>
               <span><b>{label}</b><small>{description}</small></span>
-              <button
+              {settings ? <button
                 type="button"
                 role="switch"
                 aria-checked={settings[type]}
@@ -78,12 +77,11 @@ export function NotificationSettings({ loggedIn }) {
                 className={'notice-switch' + (settings[type] ? ' is-on' : '')}
                 disabled={Boolean(savingType)}
                 onClick={() => toggle(type)}
-              />
+              /> : <LoadingSkeleton variant="switch" label={label + ' 설정을 불러오는 중'} />}
             </li>
           ))}
         </ul>
       )}
-      </LoadingTransition>
     </article>
   )
 }

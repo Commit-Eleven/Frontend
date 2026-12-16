@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { HtmlEditor } from './HtmlEditor.jsx';
@@ -101,7 +102,7 @@ export function CodeWorkspace({ code, onCodeChange, onRun, result, busy, error, 
               </button>
             )}
             {completionAction ?? <button type="button" className="run-button" onClick={run} disabled={busy || !code.trim()}>
-              {busy ? '처리 중…' : '코드 제출'}
+              {busy ? <BounceLoader label="처리 중…" /> : '코드 제출'}
             </button>}
           </div>
         </div>

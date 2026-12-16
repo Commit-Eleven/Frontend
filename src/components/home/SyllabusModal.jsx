@@ -31,10 +31,7 @@ export function SyllabusModal({ journey, onClose, onJump, completedCount, curren
               <span className="syllabus-number">{index + 1}</span>
               <span>
                 <b>{chapter.title}</b>
-                <small>
-                  {chapter.section ? `섹션 ${chapter.section} · ${chapter.sectionTitle} · ` : ''}
-                  {chapter.rows.length}개 레슨
-                </small>
+                <small>{chapter.rows.length}개 레슨</small>
               </span>
               <MaterialIcon name="chevron_right" size={20} />
             </button>

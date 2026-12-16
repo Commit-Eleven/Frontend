@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 
 function InvitePersonIcon() {
@@ -40,7 +41,7 @@ export function GroupSearchForm({ query, onQueryChange, onSearch, placeholder, l
         <input type="search" value={query} onChange={(event) => onQueryChange(event.target.value)}
           maxLength={maxLength} placeholder={placeholder} aria-label={label} />
       </div>
-      <button type="submit" className="group-secondary" disabled={searching}>{searching ? '찾는 중…' : '검색'}</button>
+      <button type="submit" className="group-secondary" disabled={searching}>{searching ? <BounceLoader label="찾는 중…" /> : '검색'}</button>
     </form>
   );
 }

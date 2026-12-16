@@ -51,23 +51,6 @@
   white-space: pre-line;
 }
 .wrong-practice-question .practice-parsons { margin-top: 10px; }
-.wrong-practice-footer {
-  flex: none;
-  border-top: 1px solid #e6e6e6;
-  background: #fff;
-}
-.wrong-practice-footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: 780px;
-  min-height: 88px;
-  margin: auto;
-  padding: 15px 24px;
-}
-.wrong-practice-footer-inner > span { color: #777; font-size: 13px; line-height: 1.4; }
-.wrong-practice-actions { display: flex; flex: none; gap: 9px; }
 .wrong-practice-primary {
   min-height: 43px;
   padding: 0 18px;
@@ -111,6 +94,5 @@
 @media (max-width: 700px) {
   .wrong-practice-question { padding: 30px 19px 45px; }
   .wrong-practice-description { font-size: 15px; }
-  .wrong-practice-footer-inner { flex-wrap: wrap; padding: 13px 19px; }
-  .wrong-practice-actions { justify-content: flex-end; width: 100%; }
+  .wrong-practice-question .precheck-submit { width: 100%; }
 }

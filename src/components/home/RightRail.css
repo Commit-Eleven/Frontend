@@ -16,25 +16,20 @@
   overflow: hidden;
 }
 .level-card {
-  height: 74px;
+  min-height: 74px;
+  background: linear-gradient(110deg, #fffbef, #fff 70%);
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .level-avatar {
-  display: flex;
-  flex: 0 0 34px;
-  align-items: center;
-  justify-content: center;
-  border: var(--panel-border-width) solid #ddd;
-  border-radius: 5px;
-  color: #777;
-  background: #f1f1f1;
-  width: 34px;
-  height: 27px;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: 1px;
+  display: grid;
+  flex: 0 0 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 11px;
+  color: #9b6200;
+  background: #fff0cb;
 }
 .level-info {
   flex: 1;
@@ -72,6 +67,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.level-info .level-label { color: #765525; font-size: 11px; font-weight: 650; }
 .rail-heading {
   display: flex;
   justify-content: space-between;
@@ -139,10 +135,16 @@
 .rail-rank-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rail-rank-row b { color: #444; font-size: 12px; }
 
-.unit-card h3 { margin: 2px 0 10px; font-size: 16px; }
-.unit-card-track { overflow: hidden; height: 6px; border-radius: 99px; background: #eee; }
+.unit-card-lesson {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: var(--primary-wash);
+}
+.unit-card h3 { margin: 0 0 10px; font-size: 16px; overflow-wrap: anywhere; }
+.unit-card-track { overflow: hidden; height: 6px; border-radius: 99px; background: #d4eee8; }
 .unit-card-track span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
-.unit-card-meta { display: block; margin-top: 7px; color: #777; font-size: 11px; line-height: 1.5; }
+.unit-card-meta { display: block; margin-top: 7px; color: #41645c; font-size: 11px; line-height: 1.5; }
 .unit-card-list { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid #f0f0f0; }
 .unit-card-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0 0; font-size: 12px; }
 .unit-card-list li span { display: grid; gap: 2px; min-width: 0; }

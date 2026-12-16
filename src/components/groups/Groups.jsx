@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { ModalHeading, StandardModal } from '../common/StandardModal.jsx';
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
@@ -124,6 +125,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const descriptionRef = useRef(null)
   const inviteDialogRef = useRef(null)
   const actionsRef = useRef(null)
+  const cancelJoinRef = useRef(null)
   const myId = tokenUserId()
 
   useLayoutEffect(() => {
@@ -169,10 +171,11 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
   }, [groupId, reloadKey, preview])
 
   async function join() {
-    if (joining) return
+    if (joining || lockedGroup.isFull) return
     setJoining(true); setMessage('')
     try {
       await joinGroup(groupId)
+      setConfirm(null)
       onChanged(`'${lockedGroup?.name || '그룹'}'에 참여했어요.`)
       setState((current) => ({ ...current, loading: true }))
       setReloadKey((key) => key + 1)
@@ -297,12 +300,24 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
           <section className="group-detail-section group-join-section" aria-label="그룹 참여">
             <div className="group-join-content">
               <p>{lockedGroup.isFull ? '정원이 가득 찼어요.' : '참여하면 그룹 랭킹과 멤버 경험치를 볼 수 있어요.'}</p>
-              <button type="button" className="group-primary" disabled={lockedGroup.isFull || joining} onClick={join}>
-                {lockedGroup.isFull ? '정원 마감' : joining ? '참여 중…' : '참여하기'}
+              <button type="button" className="group-primary" disabled={lockedGroup.isFull || joining} onClick={() => { setMessage(''); setConfirm({ type: 'join' }) }}>
+                {lockedGroup.isFull ? '정원 마감' : joining ? <BounceLoader label="참여 중…" /> : '참여하기'}
               </button>
             </div>
-            {message && <p className="group-error" role="alert">{message}</p>}
           </section>
+          {confirm?.type === 'join' && (
+            <StandardModal title="그룹에 참여할까요?" descriptionId="group-join-copy"
+              onClose={() => setConfirm(null)} closeDisabled={joining} initialFocusRef={cancelJoinRef}>
+              <p id="group-join-copy">‘{lockedGroup.name}’ 그룹에 참여합니다.</p>
+              {message && <p className="group-error" role="alert">{message}</p>}
+              <div className="standard-modal-actions">
+                <button type="button" className="standard-modal-primary" disabled={joining || lockedGroup.isFull} onClick={join}>
+                  {joining ? <BounceLoader label="참여 중…" /> : '참여하기'}
+                </button>
+                <button ref={cancelJoinRef} type="button" className="standard-modal-secondary" disabled={joining} onClick={() => setConfirm(null)}>취소하기</button>
+              </div>
+            </StandardModal>
+          )}
         </>
         : <>
           <section className="group-detail-section">
@@ -350,8 +365,8 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
                 </label>
                 {message && <p className="group-error" role="alert">{message}</p>}
                 <div className="standard-modal-actions">
-                  <button type="button" className="standard-modal-secondary" onClick={() => { setEditing(null); setMessage('') }} disabled={busy}>취소</button>
-                  <button type="submit" className="standard-modal-primary" disabled={busy}>{busy ? '저장 중…' : '저장'}</button>
+                  <button type="submit" className="standard-modal-primary" disabled={busy}>{busy ? <BounceLoader label="저장 중…" /> : '저장하기'}</button>
+                  <button type="button" className="standard-modal-secondary" onClick={() => { setEditing(null); setMessage('') }} disabled={busy}>취소하기</button>
                 </div>
               </form>
             </StandardModal>
@@ -364,10 +379,10 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
                 ? '그룹을 삭제할까요? 멤버 기록도 함께 사라지고 되돌릴 수 없어요.'
                 : `${displayName(confirm.member)}님에게 방장을 넘길까요? 나는 멤버가 돼요.`}</p>
               <div className="standard-modal-actions">
-                <button type="button" className="standard-modal-secondary" onClick={() => setConfirm(null)} disabled={busy}>취소</button>
                 <button type="button" className={confirm.type === 'delete' ? 'standard-modal-danger' : 'standard-modal-primary'} onClick={runConfirmed} disabled={busy}>
-                  {busy ? '처리 중…' : confirm.type === 'delete' ? '삭제하기' : '넘기기'}
+                  {busy ? <BounceLoader label="처리 중…" /> : confirm.type === 'delete' ? '삭제하기' : '넘기기'}
                 </button>
+                <button type="button" className="standard-modal-secondary" onClick={() => setConfirm(null)} disabled={busy}>취소하기</button>
               </div>
             </StandardModal>
           )}
@@ -648,8 +663,8 @@ export function Groups({ scrollRef }) {
             </label>
           </section>
           <div className="standard-modal-actions">
-            <button className="standard-modal-primary" disabled={saving || anonymousPreview} type="submit" title={anonymousPreview ? '로컬 미리보기에서는 저장할 수 없어요.' : undefined}>{saving ? '만드는 중…' : '그룹 생성하기'}</button>
-            <button type="button" className="standard-modal-secondary" disabled={saving} onClick={closeForm}>취소</button>
+            <button className="standard-modal-primary" disabled={saving || anonymousPreview} type="submit" title={anonymousPreview ? '로컬 미리보기에서는 저장할 수 없어요.' : undefined}>{saving ? <BounceLoader label="만드는 중…" /> : '그룹 생성하기'}</button>
+            <button type="button" className="standard-modal-secondary" disabled={saving} onClick={closeForm}>취소하기</button>
           </div>
         </form>
         </StandardModal>

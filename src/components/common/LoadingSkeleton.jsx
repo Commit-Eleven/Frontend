@@ -14,30 +14,13 @@ function SkeletonRows({ count = 3, avatar = false }) {
   ))
 }
 
-function ProfileSkeleton({ sectionCount }) {
-  return <>
-    <div className="profile-hero">
-      <div className="profile-identity">
-        <span className="skeleton-block profile-avatar" />
-        <div className="skeleton-row-copy"><Line width="112px" height={22} /><Line width="54px" /><Line width="38px" /></div>
-      </div>
-      <span className="profile-edit-button"><Line width="16px" height={16} /></span>
+function ProfileIdentitySkeleton() {
+  return (
+    <div className="profile-identity">
+      <span className="skeleton-block profile-avatar" />
+      <div className="skeleton-row-copy"><Line width="112px" height={22} /><Line width="54px" /><Line width="38px" /></div>
     </div>
-    <div className="profile-stat-grid">{[0, 1, 2].map((item) => <div className="profile-stat-card" key={item}><span className="skeleton-block profile-stat-icon" /><Line width="45px" height={23} /><Line width="38px" height={17} /></div>)}</div>
-    <div className="profile-progress-card skeleton-section">
-      <Line width="92px" height={17} /><Line width="146px" />
-      {Array.from({ length: Math.max(1, sectionCount) }, (_, index) => (
-        <div className="skeleton-progress" key={index}><Line width="32%" height={13} /><Line height={9} /></div>
-      ))}
-    </div>
-    <div className="profile-type-card skeleton-section">
-      <Line width="108px" height={17} /><Line width="118px" />
-      <ul className="profile-type-list">{[0, 1, 2, 3, 4].map((item) => (
-        <li className="profile-type-row skeleton-type-row" key={item}><Line width="58px" height={13} /><Line width="35px" height={18} /></li>
-      ))}</ul>
-    </div>
-    {[0, 1].map((item) => <div className="profile-type-card skeleton-section" key={item}><Line width="96px" height={17} /><Line width="148px" /><SkeletonRows count={3} /></div>)}
-  </>
+  )
 }
 
 function NoticeSkeleton({ count = 3 }) {
@@ -67,7 +50,6 @@ function PracticeSkeleton({ standalone = false }) {
       <Line width="70%" height={20} />
       <Line width="48%" height={14} />
       {[0, 1, 2, 3].map((item) => <div className="skeleton-option" key={item}><Line width="30px" height={30} /><Line width="42%" height={16} /></div>)}
-      <div className="skeleton-practice-action"><Line width="170px" height={48} /></div>
     </div>
   )
 }
@@ -84,7 +66,6 @@ function LessonSkeleton() {
         <div className="skeleton-lesson-side">
           <Line width="55%" height={20} /><Line /><Line width="88%" /><Line width="70%" />
           <span className="skeleton-block skeleton-lesson-example" />
-          <span className="skeleton-block skeleton-lesson-start" />
         </div>
         <span className="skeleton-lesson-handle" />
         <div className="skeleton-lesson-main"><div className="skeleton-lesson-card"><PracticeSkeleton standalone /></div></div>
@@ -93,12 +74,19 @@ function LessonSkeleton() {
   )
 }
 
-export function LoadingSkeleton({ variant, label, sectionCount = 1, preview = false }) {
+export function LoadingSkeleton({ variant, label, preview = false }) {
   return (
     <div className={`loading-skeleton loading-skeleton--${variant}`} role="status" aria-label={label}>
       <span className="skeleton-sr-only">{label}</span>
       <div aria-hidden="true" className="skeleton-layout">
-        {variant === 'profile' ? <ProfileSkeleton sectionCount={sectionCount} /> : variant === 'notifications' ? <NoticeSkeleton />
+        {variant === 'profile-identity' ? <ProfileIdentitySkeleton />
+        : variant === 'stat-value' ? <Line width="44px" height={23} />
+        : variant === 'progress' ? <div className="skeleton-progress"><Line height={8} /><Line width="58px" /></div>
+        : variant === 'profile-types' ? (
+          <ul className="profile-type-list">{[0, 1, 2, 3, 4].map((item) => (
+            <li className="profile-type-row" key={item}><Line width="58px" height={13} /><Line width="35px" height={18} /></li>
+          ))}</ul>
+        ) : variant === 'notifications' ? <NoticeSkeleton />
         : variant === 'ranking' ? <RankingSkeleton />
         : variant === 'practice' ? <PracticeSkeleton />
         : variant === 'lesson' ? <LessonSkeleton />
@@ -108,17 +96,11 @@ export function LoadingSkeleton({ variant, label, sectionCount = 1, preview = fa
             <div className="skeleton-review-question"><PracticeSkeleton standalone /></div>
           </div>
         )
-        : variant === 'settings' ? (
-          <ul className="notice-settings">{[0, 1, 2, 3, 4].map((item) => <li key={item}>
-            <div className="skeleton-row-copy"><Line width="72px" height={15} /><Line width="124px" height={12} /></div>
-            <span className="skeleton-block skeleton-switch" />
-          </li>)}</ul>
-        )
+        : variant === 'switch' ? <span className="skeleton-block skeleton-switch" />
         : variant === 'xp' ? <Line width="78px" height={19} />
         : variant === 'code' ? (
           <div className={`coding-workspace${preview ? '' : ' no-preview'} skeleton-code`}>
             <div className="code-pane">
-              <div className="code-toolbar"><Line width="58px" height={25} /><Line width="68px" height={28} /></div>
               <div className="skeleton-editor-lines"><Line width="40%" height={15} /><Line width="58%" height={15} /><Line width="28%" height={15} /></div>
             </div>
             {preview && <><span className="skeleton-lesson-handle" /><div className="skeleton-code-preview"><Line width="85px" height={13} /></div></>}

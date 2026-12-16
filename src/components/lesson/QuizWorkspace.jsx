@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { LessonProgress } from './LessonProgress.jsx';
 import { QuestionDescription } from './questions/QuestionDescription.jsx';
 import { createPortal } from 'react-dom';
@@ -441,7 +442,7 @@ export function QuizWorkspace({ lesson, languageCode, locked = false, onExit, on
                     onClick={submit}
                   >
                     {submitting
-                      ? '채점 중...'
+                      ? <BounceLoader label="채점 중..." />
                       : type === 'parsons' ? '제출하기' : '정답 확인'}
                   </button>
                 )}

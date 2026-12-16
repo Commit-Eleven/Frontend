@@ -1,3 +1,4 @@
+import { BounceLoader } from '../common/BounceLoader.jsx';
 import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react'
@@ -167,8 +168,8 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
           <StandardModal title="회원 탈퇴" role="alertdialog" descriptionId="settings-delete-copy" onClose={() => setConfirmDelete(false)} closeDisabled={deleting}>
             <p id="settings-delete-copy" className="standard-modal-copy">정말 탈퇴할까요? 계정과 학습 기록이 삭제되며 되돌릴 수 없어요.</p>
             <div className="standard-modal-actions">
-              <button type="button" className="standard-modal-secondary" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소</button>
-              <button type="button" className="standard-modal-danger" onClick={deleteAccount} disabled={deleting}>{deleting ? '처리 중…' : '탈퇴하기'}</button>
+              <button type="button" className="standard-modal-danger" onClick={deleteAccount} disabled={deleting}>{deleting ? <BounceLoader label="처리 중…" /> : '탈퇴하기'}</button>
+              <button type="button" className="standard-modal-secondary" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소하기</button>
             </div>
           </StandardModal>
         )}
