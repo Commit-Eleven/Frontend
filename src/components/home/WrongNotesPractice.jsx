@@ -2,6 +2,9 @@ import { QuestionDescription } from '../lesson/questions/QuestionDescription.jsx
 import { StandardModal } from '../common/StandardModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useState } from 'react';
+import { submitCodeAnswer } from '../../api/codeProblems.js';
+import { HtmlEditor } from '../lesson/HtmlEditor.jsx';
+import { TextCodeEditor } from '../lesson/TextCodeEditor.jsx';
 import { submitPracticeAnswer } from '../../api/practiceProblems.js';
 import { gradeExamplePractice } from '../../data/practiceProblems.js';
 import { recordWrongAnswer, resolveWrongNote } from '../../lib/wrongNotes.js';
@@ -17,6 +20,7 @@ const typeLabels = {
   blank: '빈칸 채우기',
   parsons: '순서 맞추기',
   short: '단답형',
+  code: '코드 작성',
 };
 
 function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
@@ -25,20 +29,21 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
   const [order, setOrder] = useState(() =>
     note.problem.content.fragments?.map(() => null) ?? [],
   );
+  const [code, setCode] = useState(() => note.problem.content?.starterCode ?? note.problem.content?.starter_code ?? '');
   const [shortAnswer, setShortAnswer] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { type, problem } = note;
 
-  const answer = type === 'mcq'
+  const answer = type === 'code' ? code : type === 'mcq'
     ? selected
     : type === 'blank'
       ? blankValues
       : type === 'parsons'
         ? order.filter(Number.isInteger)
         : shortAnswer;
-  const complete = type === 'mcq'
+  const complete = type === 'code' ? code.trim().length > 0 : type === 'mcq'
     ? selected !== null
     : type === 'blank'
       ? problem.content.blanks.every(({ no }) => String(blankValues[no] ?? '').trim())
@@ -57,9 +62,11 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
     setSubmitting(true);
     setError('');
     try {
-      const result = note.source === 'example'
-        ? gradeExamplePractice(type, problem, answer)
-        : await submitPracticeAnswer(type, problem, answer);
+      const result = type === 'code'
+        ? await submitCodeAnswer(problem.id, answer)
+        : note.source === 'example'
+          ? gradeExamplePractice(type, problem, answer)
+          : await submitPracticeAnswer(type, problem, answer);
       setFeedback(result);
       if (result.correct) {
         resolveWrongNote(note.id);
@@ -72,7 +79,9 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
           type,
           problem,
           submittedAnswer: answer,
-          feedback: result,
+          feedback: type === 'code'
+            ? { ...result, results: result.failed.map((label) => ({ label, passed: false })) }
+            : result,
           source: note.source,
         });
       }
@@ -131,7 +140,23 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
               disabled={submitting || Boolean(feedback)}
             />
           )}
-          {feedback && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
+          {type === 'code' && (
+            <div className="wrong-practice-editor" role="group" aria-label="코드 답안" inert={submitting || Boolean(feedback)}>
+              {note.language === 'html'
+                ? <HtmlEditor value={code} onChange={(value) => changeAnswer(setCode, value)} />
+                : <TextCodeEditor language={note.language} value={code} onChange={(value) => changeAnswer(setCode, value)} />}
+            </div>
+          )}
+          {feedback && type === 'code' && (
+            <div className={`precheck-feedback ${feedback.correct ? 'is-correct' : 'is-wrong'}`} role="status">
+              <strong>{feedback.passed} / {feedback.total}개 기준 통과</strong>
+              {feedback.syntaxError && <p>{String(feedback.syntaxError)}</p>}
+              {feedback.failed.length > 0 && (
+                <ul>{feedback.failed.map((message, index) => <li key={index}>{message}</li>)}</ul>
+              )}
+            </div>
+          )}
+          {feedback && type !== 'code' && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
           {error && <div className="precheck-feedback is-error" role="alert">{error}</div>}
         </div>
       </main>
@@ -141,8 +166,8 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
             {feedback?.correct
               ? '잘했어요! 복습 완료로 옮겨졌어요.'
               : feedback
-                ? '정답과 해설을 확인했어요.'
-                : '답을 선택하고 정답을 확인해 보세요.'}
+                ? '채점 결과를 확인했어요.'
+                : '답안을 제출하고 채점 결과를 확인해 보세요.'}
           </span>
           <div className="wrong-practice-actions">
             {feedback ? (
@@ -151,7 +176,7 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
               </button>
             ) : (
               <button type="button" className="wrong-practice-primary" disabled={!canSubmit} onClick={submit}>
-                {submitting ? '채점 중...' : '정답 확인'}
+                {submitting ? '채점 중...' : type === 'code' ? '코드 제출' : '정답 확인'}
               </button>
             )}
           </div>
