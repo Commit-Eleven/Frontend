@@ -23,7 +23,7 @@ const typeLabels = {
   code: '코드 작성',
 };
 
-function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
+function WrongNoteStep({ note, languageLabel, isLast, onCorrect, onNext }) {
   const [selected, setSelected] = useState(null);
   const [blankValues, setBlankValues] = useState({});
   const [order, setOrder] = useState(() =>
@@ -94,17 +94,30 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
     }
   };
 
+  const isCode = type === 'code';
+  const action = feedback ? (
+    <button type="button" className="wrong-practice-primary" onClick={onNext}>
+      {isLast ? '결과 보기' : '다음 문제'}
+    </button>
+  ) : (
+    <button type="button" className="wrong-practice-primary" disabled={!canSubmit} onClick={submit}>
+      {submitting ? '채점 중…' : isCode ? '코드 제출' : '정답 확인'}
+    </button>
+  );
+
   return (
     <>
       <main className="wrong-practice-main">
-        <div className="wrong-practice-question">
-          <div className="wrong-practice-context">
-            <span>{typeLabels[type]}</span>
-            <span>{note.lessonTitle}</span>
+        <div className={isCode ? 'wrong-practice-question wrong-practice-code-layout' : 'wrong-practice-question'}>
+          <div className="wrong-practice-prompt">
+            <div className="wrong-practice-context">
+              <span>{typeLabels[type]}</span>
+              <span>{note.lessonTitle}</span>
+            </div>
+            <h2>{problem.title}</h2>
+            <QuestionDescription className="wrong-practice-description" language={note.language}
+              text={problem.description || '이전에 틀린 문제를 다시 풀어보세요.'} />
           </div>
-          <h2>{problem.title}</h2>
-          <QuestionDescription className="wrong-practice-description" language={note.language}
-            text={problem.description || '이전에 틀린 문제를 다시 풀어보세요.'} />
           {type === 'mcq' && (
             <MultipleChoiceQuestion
               problem={problem}
@@ -140,48 +153,51 @@ function WrongNoteStep({ note, isLast, onCorrect, onNext }) {
               disabled={submitting || Boolean(feedback)}
             />
           )}
-          {type === 'code' && (
-            <div className="wrong-practice-editor" role="group" aria-label="코드 답안" inert={submitting || Boolean(feedback)}>
-              {note.language === 'html'
-                ? <HtmlEditor value={code} onChange={(value) => changeAnswer(setCode, value)} />
-                : <TextCodeEditor language={note.language} value={code} onChange={(value) => changeAnswer(setCode, value)} />}
-            </div>
-          )}
-          {feedback && type === 'code' && (
-            <div className={`precheck-feedback ${feedback.correct ? 'is-correct' : 'is-wrong'}`} role="status">
-              <strong>{feedback.passed} / {feedback.total}개 기준 통과</strong>
-              {feedback.syntaxError && <p>{String(feedback.syntaxError)}</p>}
-              {feedback.failed.length > 0 && (
-                <ul>{feedback.failed.map((message, index) => <li key={index}>{message}</li>)}</ul>
+          {isCode && (
+            <section className="wrong-practice-code-panel" aria-label="코드 답안">
+              <div className="wrong-practice-editor-heading">
+                <strong>코드 답안</strong>
+                <span>{languageLabel}</span>
+              </div>
+              <div className="wrong-practice-editor" inert={submitting || Boolean(feedback)}>
+                {note.language === 'html'
+                  ? <HtmlEditor value={code} onChange={(value) => changeAnswer(setCode, value)} />
+                  : <TextCodeEditor language={note.language} value={code} onChange={(value) => changeAnswer(setCode, value)} />}
+              </div>
+              <div className="wrong-practice-code-actions">
+                {feedback?.correct && <span>복습 완료로 옮겨졌어요.</span>}
+                {action}
+              </div>
+              {feedback && (
+                <div className={`precheck-feedback ${feedback.correct ? 'is-correct' : 'is-wrong'}`} role="status">
+                  <strong>{feedback.passed} / {feedback.total}개 기준 통과</strong>
+                  {feedback.syntaxError && <p>{String(feedback.syntaxError)}</p>}
+                  {feedback.failed.length > 0 && (
+                    <ul>{feedback.failed.map((message, index) => <li key={index}>{message}</li>)}</ul>
+                  )}
+                </div>
               )}
-            </div>
+              {error && <div className="precheck-feedback is-error" role="alert">{error}</div>}
+            </section>
           )}
-          {feedback && type !== 'code' && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
-          {error && <div className="precheck-feedback is-error" role="alert">{error}</div>}
+          {feedback && !isCode && <ProblemFeedback type={type} problem={problem} feedback={feedback} selected={selected} />}
+          {!isCode && error && <div className="precheck-feedback is-error" role="alert">{error}</div>}
         </div>
       </main>
-      <footer className="wrong-practice-footer">
-        <div className="wrong-practice-footer-inner">
-          <span>
-            {feedback?.correct
-              ? '잘했어요! 복습 완료로 옮겨졌어요.'
-              : feedback
-                ? '채점 결과를 확인했어요.'
-                : '답안을 제출하고 채점 결과를 확인해 보세요.'}
-          </span>
-          <div className="wrong-practice-actions">
-            {feedback ? (
-              <button type="button" className="wrong-practice-primary" onClick={onNext}>
-                {isLast ? '결과 보기' : '다음 문제'}
-              </button>
-            ) : (
-              <button type="button" className="wrong-practice-primary" disabled={!canSubmit} onClick={submit}>
-                {submitting ? '채점 중...' : type === 'code' ? '코드 제출' : '정답 확인'}
-              </button>
-            )}
+      {!isCode && (
+        <footer className="wrong-practice-footer">
+          <div className="wrong-practice-footer-inner">
+            <span>
+              {feedback?.correct
+                ? '잘했어요! 복습 완료로 옮겨졌어요.'
+                : feedback
+                  ? '채점 결과를 확인했어요.'
+                  : '답안을 제출하고 채점 결과를 확인해 보세요.'}
+            </span>
+            <div className="wrong-practice-actions">{action}</div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </>
   );
 }
@@ -220,7 +236,7 @@ export function WrongNotesPractice({ notes, language, onExit }) {
   return (
     <div className="wrong-practice" role="dialog" aria-modal="true" aria-label="오답 복습">
       <header className="wrong-practice-header">
-        <div className="wrong-practice-header-inner study-header-row">
+        <div className={`wrong-practice-header-inner study-header-row${!finished && currentNote.type === 'code' ? ' is-wide' : ''}`}>
           <button
             type="button"
             className="study-back-button"
@@ -258,6 +274,7 @@ export function WrongNotesPractice({ notes, language, onExit }) {
         <WrongNoteStep
           key={currentNote.id}
           note={currentNote}
+          languageLabel={language.label}
           isLast={index === notes.length - 1}
           onCorrect={(id) => setSuccessfulIds((previous) =>
             previous.includes(id) ? previous : [...previous, id])}
