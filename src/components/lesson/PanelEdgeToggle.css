@@ -23,6 +23,7 @@
 }
 .panel-edge-toggle--preview:hover {
   background: #e2e2e2;
+  border-color: #d5d5d5;
   color: #333;
 }
 .panel-edge-toggle--preview:focus-visible {

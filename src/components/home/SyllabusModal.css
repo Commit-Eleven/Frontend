@@ -45,7 +45,7 @@
   text-align: left;
 }
 .syllabus-list button:hover:not([aria-current]) {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
 }
 .syllabus-list button[aria-current] { background: var(--primary-wash); }
 .syllabus-list button > .material-symbol {

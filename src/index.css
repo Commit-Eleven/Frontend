@@ -99,10 +99,13 @@ a:focus-visible {
   background: #f1f1f1;
   color: #777;
 }
+.search-field > button:hover:not(:disabled) { background: #e4e4e4; color: var(--primary-strong); }
 
 :root {
   --study-header-height: 56px;
   --hover-surface: #f1f1f1;
+  --button-hover-surface: var(--hover-surface);
+  --primary-soft-hover: #d2f6eb;
   --interaction-transition: 150ms ease;
   --danger-text: #b42318;
   --danger-solid: #b42318;
@@ -131,7 +134,7 @@ a:focus-visible {
   color: #555;
 }
 .study-back-button:hover,
-.standard-modal-close:hover { background: var(--hover-surface); }
+.standard-modal-close:hover { background: var(--button-hover-surface); }
 
 
 .standard-modal {
@@ -170,7 +173,7 @@ a:focus-visible {
 .standard-modal-primary:hover:not(:disabled) { background: var(--primary-hover); }
 .standard-modal-primary:disabled { opacity: .5; }
 .standard-modal-secondary { background: #f4f4f4; color: #000; }
-.standard-modal-secondary:hover { background: #e9e9e9; }
+.standard-modal-secondary:hover { background: var(--button-hover-surface); }
 
 .standard-modal::backdrop { background: #0000004d; }
 .standard-modal-body { margin-top: 20px; }

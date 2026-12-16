@@ -91,7 +91,7 @@
   border: 1px solid var(--primary-border);
 }
 .success-card .success-secondary:hover {
-  background: var(--hover-surface);
+  background: var(--button-hover-surface);
 }
 .success-card > small { display: block; color: #777; font-size: 12px; }
 .success-card .code-completion-error { color: #a63225; font-size: 13px; }
