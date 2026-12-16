@@ -62,12 +62,60 @@
   line-height: 1.65;
   white-space: pre-line;
 }
-.wrong-practice-editor {
-  height: clamp(220px, 40vh, 420px);
-  margin-bottom: 20px;
+.wrong-practice-header-inner.is-wide { max-width: 1200px; }
+.wrong-practice-code-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 56px);
+  max-width: 1200px;
+  padding-top: clamp(28px, 5vh, 52px);
+}
+.wrong-practice-code-layout .wrong-practice-context { flex-wrap: wrap; }
+.wrong-practice-code-layout h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(24px, 2.5vw, 32px);
+  overflow-wrap: anywhere;
+}
+.wrong-practice-code-layout .wrong-practice-description {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+.wrong-practice-code-panel {
+  min-width: 0;
   overflow: hidden;
-  border: 1px solid #424242;
-  border-radius: 8px;
+  border: 1px solid #e1e1e1;
+  border-radius: 12px;
+  background: #fff;
+}
+.wrong-practice-editor-heading,
+.wrong-practice-code-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.wrong-practice-editor-heading {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.wrong-practice-editor-heading > span,
+.wrong-practice-code-actions > span {
+  color: #666;
+  font-size: 13px;
+}
+.wrong-practice-editor {
+  height: clamp(220px, 43vh, 520px);
+  overflow: hidden;
+}
+.wrong-practice-code-actions {
+  justify-content: flex-end;
+  border-top: 1px solid #e8e8e8;
+}
+.wrong-practice-code-actions > span { margin-right: auto; }
+.wrong-practice-code-panel > .precheck-feedback { margin: 0 16px 16px; }
+@media (max-width: 820px) {
+  .wrong-practice-code-layout { grid-template-columns: minmax(0, 1fr); }
 }
 .wrong-practice-question .practice-parsons { margin-top: 10px; }
 .wrong-practice-footer {
