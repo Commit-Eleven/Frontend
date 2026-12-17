@@ -1,4 +1,4 @@
-import { PeopleSearchField, PeopleSearchHint, PersonIdentity } from '../common/PeopleSearch.jsx'
+import { PeopleSearchAction, PeopleSearchField, PeopleSearchHint, PersonIdentity } from '../common/PeopleSearch.jsx'
 import { BounceLoader } from '../common/BounceLoader.jsx';
 import { StandardModal } from '../common/StandardModal.jsx'
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
@@ -33,14 +33,6 @@ function EmptyFriends({ title, description }) {
       <p>{description}</p>
     </div>
   )
-}
-
-export function FriendSearchAction({ requested, sending, disabled, onClick }) {
-  return (
-    <button type="button" className="people-search-action" disabled={disabled} onClick={onClick}>
-      {requested ? '요청됨' : sending ? <BounceLoader label="전송 중" /> : '친구 추가'}
-    </button>
-  );
 }
 
 export function FriendsPage() {
@@ -219,8 +211,10 @@ export function FriendsPage() {
                 return (
                   <div className="people-search-result" key={user.id}>
                     <PersonIdentity user={user} />
-                    <FriendSearchAction requested={requested} sending={actionId === user.id}
-                      disabled={requested || actionId !== null} onClick={() => handleSendRequest(user)} />
+                    <PeopleSearchAction pending={actionId === user.id ? '전송 중' : undefined}
+                      disabled={requested || actionId !== null} onClick={() => handleSendRequest(user)}>
+                      {requested ? '요청됨' : '친구 추가'}
+                    </PeopleSearchAction>
                   </div>
                 )
               })}

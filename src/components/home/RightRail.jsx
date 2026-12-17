@@ -1,3 +1,4 @@
+import { PersonAvatar } from '../common/PeopleSearch.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { memo, useMemo } from 'react';
 import { wasSolvedOnDate } from '../../lib/studyActivity.js';
@@ -96,7 +97,7 @@ export const RightRail = memo(function RightRail({ onNavigate, summary, journey,
               {topRanks.map((user) => (
                 <li className={'rail-rank-row' + (user.isMe ? ' is-me' : '')} key={user.userId ?? user.rank}>
                   <span className="rail-rank-number">{user.rank}</span>
-                  <span className="rail-rank-name">{user.nickname || '학습자'}</span>
+                  <span className="rail-rank-name community-inline-person"><PersonAvatar user={user} compact /><span>{user.nickname || '학습자'}</span></span>
                   <b>{user.totalExp.toLocaleString()} XP</b>
                 </li>
               ))}
