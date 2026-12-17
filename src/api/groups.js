@@ -157,6 +157,11 @@ export function joinGroup(groupId, { signal } = {}) {
   return request({ url: '/groups/join', method: 'POST', data: { group_id: Number(groupId) }, signal })
 }
 
+/** DELETE /groups/{id}/members/me — 그룹 나가기 */
+export function leaveGroup(groupId, { signal } = {}) {
+  return request({ url: groupPath(groupId) + '/members/me', method: 'DELETE', signal })
+}
+
 /** POST /groups/{id}/invites — 그룹에 사용자 초대 */
 export function inviteToGroup(groupId, targetUserId, { signal } = {}) {
   return request({ url: groupPath(groupId) + '/invites', method: 'POST', data: { target_user_id: Number(targetUserId) }, signal })

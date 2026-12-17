@@ -9,20 +9,14 @@
   pointer-events: none;
 }
 .toast-viewport.is-scoped {
-  position: fixed;
-  z-index: 1300;
-  top: max(16px, env(safe-area-inset-top));
-  bottom: auto;
-  left: 50%;
-  right: auto;
-  width: min(380px, calc(100vw - 32px));
+  top: auto;
+  left: auto;
   margin: 0;
   border: 0;
   padding: 0;
   overflow: visible;
   background: transparent;
   color: inherit;
-  transform: translateX(-50%);
 }
 .app-toast {
   display: flex;
@@ -50,7 +44,7 @@
 @media (prefers-reduced-motion: reduce) { .app-toast { animation: none; } }
 
 @media (max-width: 700px) {
-  body:has(.mobile-nav) .toast-viewport:not(.is-scoped) {
+  body:has(.mobile-nav) .toast-viewport {
     bottom: calc(50px + max(16px, env(safe-area-inset-bottom)));
   }
 }

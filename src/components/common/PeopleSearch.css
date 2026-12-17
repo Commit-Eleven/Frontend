@@ -1,0 +1,28 @@
+.people-search-results { margin-top: 10px; border-top: 1px solid #eee; }
+.people-search-result { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 11px 1px 3px; }
+.people-search-hint { display: grid; gap: 3px; margin-top: 16px; line-height: 1.4; }
+.people-search-hint p { margin: 0; color: #353e3a; font-size: var(--dashboard-text-sm); font-weight: 650; }
+.people-search-hint span { display: block; color: #626c68; font-size: var(--dashboard-text-xs); }
+.people-search-action {
+  min-height: 38px;
+  flex: none;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: #087962;
+  font-size: var(--dashboard-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.people-search-action:disabled { color: #737b77; }
+
+.community-person-identity { display: flex; align-items: center; min-width: 0; gap: 10px; }
+.community-avatar { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; background: #e4fbf5; color: #04977a; font-size: var(--dashboard-text-lg); font-weight: 750; }
+.community-person-copy { display: grid; min-width: 0; gap: 4px; }
+.community-person-copy strong { overflow: hidden; color: #272727; font-size: var(--dashboard-text-body); text-overflow: ellipsis; white-space: nowrap; }
+.community-person-copy span { color: #8a8a8a; font-size: var(--dashboard-text-xs); }
+.community-avatar { line-height: 1; }
+.people-search-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 9px; color: #b55c31; font-size: var(--dashboard-text-sm); }
+.people-search-error button { padding: 0; border: 0; background: transparent; color: var(--primary-strong); font-size: inherit; font-weight: 700; }
+.people-search-error button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
+.people-search-result-message { margin: 13px 0 3px; color: #888; font-size: var(--dashboard-text-body); }
