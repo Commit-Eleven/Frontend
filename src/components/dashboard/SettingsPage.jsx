@@ -1,5 +1,6 @@
 import { BounceLoader } from '../common/BounceLoader.jsx';
 import { StandardModal } from '../common/StandardModal.jsx';
+import { LanguageLevelModal } from '../common/LanguageLevelModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react'
 import { authorizationHeaders, clearAccessToken } from '../../api/auth.js'
@@ -254,49 +255,16 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
       </article>
 
       {pendingLanguage && (
-        <StandardModal
-          title={`${pendingLanguage.label} 학습 수준 설정`}
-          className="settings-language-level-modal"
-          descriptionId="settings-language-level-copy"
+        <LanguageLevelModal
+          languageLabel={pendingLanguage.label}
+          description={`${pendingLanguage.label}의 학습 수준을 선택해 주세요. 선택한 수준으로 저장한 뒤 학습 언어를 바꿉니다.`}
+          selectedLevel={pendingLevel}
+          onSelectLevel={setPendingLevel}
+          onSubmit={confirmLanguageLevel}
           onClose={() => { setPendingLanguage(null); setPendingLevel(''); setLanguageLevelError('') }}
-          closeDisabled={savingLearning}
-        >
-          <form onSubmit={(event) => { event.preventDefault(); confirmLanguageLevel() }}>
-            <p id="settings-language-level-copy" className="settings-level-prompt-copy">
-              {pendingLanguage.label}의 학습 수준을 선택해 주세요. 선택한 수준으로 저장한 뒤 학습 언어를 바꿉니다.
-            </p>
-            <div className="settings-language-list settings-level-prompt-options" role="group" aria-label={`${pendingLanguage.label} 학습 수준`}>
-              {studyLevels.map((option) => {
-                const selected = pendingLevel === option.code
-                return (
-                  <button
-                    type="button"
-                    key={option.code}
-                    className={'settings-language-option settings-level-option' + (selected ? ' is-selected' : '')}
-                    aria-pressed={selected}
-                    disabled={savingLearning}
-                    onClick={() => setPendingLevel(option.code)}
-                  >
-                    <span><strong>{option.label}</strong><small>{option.description}</small></span>
-                    {selected && <MaterialIcon name="check" size={18} />}
-                  </button>
-                )
-              })}
-            </div>
-            {languageLevelError && <p className="settings-language-level-error" role="alert">{languageLevelError}</p>}
-            <div className="standard-modal-actions">
-              <button type="submit" className="standard-modal-primary" disabled={!pendingLevel || savingLearning}>
-                {savingLearning ? <BounceLoader label="저장 중…" /> : '저장하기'}
-              </button>
-              <button
-                type="button"
-                className="standard-modal-secondary"
-                onClick={() => { setPendingLanguage(null); setPendingLevel(''); setLanguageLevelError('') }}
-                disabled={savingLearning}
-              >취소</button>
-            </div>
-          </form>
-        </StandardModal>
+          saving={savingLearning}
+          error={languageLevelError}
+        />
       )}
 
       <NotificationSettings loggedIn={loggedIn} />

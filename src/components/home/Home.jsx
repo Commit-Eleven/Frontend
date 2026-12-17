@@ -1,6 +1,11 @@
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDashboardSummary } from '../../hooks/useDashboardSummary.js';
+import { authorizationHeaders } from '../../api/auth.js';
+import { updateLanguageLevel } from '../../api/learning.js';
+import { useToast } from '../common/ToastContext.js';
+import { LanguageLevelModal } from '../common/LanguageLevelModal.jsx';
+import { hasSavedStudyLevel, readStudyLevel, saveStudyLevel } from '../../lib/studyLevel.js';
 import { Stats } from '../common/Stats.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { MobileNav } from './MobileNav.jsx';
@@ -20,7 +25,14 @@ import './Home.css';
 export function Home(props) {
   const { language, activeItem, onActiveItemChange, onSelect, onLogout } = props;
   const summary = useDashboardSummary();
+  const notify = useToast();
+  const loggedIn = Boolean(authorizationHeaders().Authorization);
   const [transitionStage, setTransitionStage] = useState('entering');
+  const [levelModalOpen, setLevelModalOpen] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState('');
+  const [savingLevel, setSavingLevel] = useState(false);
+  const [levelError, setLevelError] = useState('');
+  const levelRequest = useRef(false);
   const transitionTimer = useRef(null);
   const navigate = useCallback((label) => {
     window.clearTimeout(transitionTimer.current);
@@ -42,6 +54,45 @@ export function Home(props) {
     }, 100);
   }, [activeItem, language.code, onActiveItemChange, onSelect]);
 
+  const openLevelModal = useCallback(() => {
+    setSelectedLevel(hasSavedStudyLevel(language.code) ? readStudyLevel(language.code) : '');
+    setLevelError('');
+    setLevelModalOpen(true);
+  }, [language.code]);
+
+  const openLearning = useCallback(() => {
+    if (levelRequest.current) return;
+    navigate('학습');
+    openLevelModal();
+  }, [navigate, openLevelModal]);
+
+  const closeLevelModal = () => {
+    setLevelModalOpen(false);
+    setSelectedLevel('');
+    setLevelError('');
+  };
+
+  const saveSelectedLevel = async () => {
+    if (!selectedLevel || levelRequest.current) return;
+    levelRequest.current = true;
+    setSavingLevel(true);
+    try {
+      if (loggedIn) await updateLanguageLevel(language.code, selectedLevel);
+      saveStudyLevel(selectedLevel, language.code);
+      closeLevelModal();
+      notify('학습 수준을 저장했어요.', { tone: 'success' });
+    } catch (requestError) {
+      const message = requestError.status === 401
+        ? '로그인 세션이 만료됐어요. 다시 로그인해 주세요.'
+        : requestError.message || '학습 수준을 저장하지 못했어요. 다시 시도해 주세요.';
+      setLevelError(message);
+      notify(message, { tone: 'error' });
+    } finally {
+      levelRequest.current = false;
+      setSavingLevel(false);
+    }
+  };
+
   useEffect(() => {
     transitionTimer.current = window.setTimeout(() => setTransitionStage('idle'), 200);
     return () => window.clearTimeout(transitionTimer.current);
@@ -49,13 +100,24 @@ export function Home(props) {
 
   return (
     <div className={'home-layout' + (activeItem === '그룹' ? ' groups-page' : '')}>
-      <Sidebar activeItem={activeItem} onNavigate={navigate} onLogout={onLogout} homePath={`/journeys/${language.code}/fundamentals`} />
+      <Sidebar activeItem={activeItem} onNavigate={navigate} onLearningSelect={openLearning} onLogout={onLogout} homePath={`/journeys/${language.code}/fundamentals`} />
       <HomeContent key={activeItem === '학습' ? language.code : 'dashboard'} {...props} onNavigate={navigate} transitionStage={transitionStage} />
       <RightRail onNavigate={navigate} summary={summary} journey={props.journey} completed={props.completed} active={props.active} onSyllabus={props.onSyllabus} />
       <div className="mobile-stats">
         <Stats compact streakDays={summary.home?.stats.streakDays ?? 0} />
       </div>
-      <MobileNav activeItem={activeItem} onNavigate={navigate} onLogout={onLogout} />
+      <MobileNav activeItem={activeItem} onNavigate={navigate} onLearningSelect={openLearning} onLogout={onLogout} />
+      {levelModalOpen && (
+        <LanguageLevelModal
+          languageLabel={language.label}
+          selectedLevel={selectedLevel}
+          onSelectLevel={(code) => { setSelectedLevel(code); setLevelError('') }}
+          onSubmit={saveSelectedLevel}
+          onClose={closeLevelModal}
+          saving={savingLevel}
+          error={levelError}
+        />
+      )}
     </div>
   );
 }
