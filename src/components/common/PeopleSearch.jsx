@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { BounceLoader } from './BounceLoader.jsx';
 import { MaterialIcon } from './MaterialIcon.jsx';
 import './PeopleSearch.css';
 
@@ -26,11 +28,29 @@ export function PeopleSearchHint({ query, children }) {
   );
 }
 
+export function PeopleSearchAction({ children, pending, disabled, onClick }) {
+  return (
+    <button type="button" className="people-search-action" disabled={disabled} onClick={onClick}>
+      {pending ? <BounceLoader label={pending} /> : children}
+    </button>
+  );
+}
+
+export function PersonAvatar({ user, compact = false }) {
+  const [failedUrl, setFailedUrl] = useState(null);
+  const url = user.avatarUrl ?? user.imageUrl;
+  const className = `community-avatar${compact ? ' is-compact' : ''}`;
+  if (url && url !== failedUrl) {
+    return <img className={className} src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)} />;
+  }
+  return <span className={className} aria-hidden="true">{[...(user.nickname?.trim() ?? '')][0] || '?'}</span>;
+}
+
 export function PersonIdentity({ user }) {
   const nickname = user.nickname?.trim();
   return (
     <div className="community-person-identity">
-      <span className="community-avatar" aria-hidden="true">{[...(nickname ?? '')][0] || '?'}</span>
+      <PersonAvatar user={user} />
       <div className="community-person-copy">
         <strong>{nickname || '코드 학습자'}</strong>
         <span>#{user.tag || '----'}</span>

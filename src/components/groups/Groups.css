@@ -7,7 +7,7 @@
 .group-secondary{border:1px solid var(--primary-border);background:#fff;color:var(--primary-strong)}
 .group-secondary:hover:not(:disabled){background: var(--button-hover-surface)}
 .group-danger{border:1px solid var(--danger-solid);background:var(--danger-solid);color:#fff}
-.group-danger:is(:hover,:focus-visible):not(:disabled){background:var(--danger-solid-hover)}
+.group-danger:focus-visible{outline-color:var(--danger-solid)}
 .group-primary:disabled,.group-secondary:disabled,.group-danger:disabled{opacity:.5}
 .group-text-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 11px;border:1px solid var(--primary-border);border-radius:8px;background:#fff;color:var(--primary-strong);font-size:var(--dashboard-text-sm);font-weight:700;white-space:nowrap}
 .group-text-button:hover:not(:disabled){background: var(--button-hover-surface)}
