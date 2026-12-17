@@ -290,8 +290,10 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const lockedGroup = info?.group ?? preview
   const group = data?.group
   const members = data?.members ?? []
-  const isOwner = data?.myRole === 'owner'
-  const isMember = data?.myRole === 'member'
+  const myRole = data?.myRole ?? members.find((member) => member.id === myId)?.role
+  const isOwner = myRole === 'owner' || (myId != null && group?.ownerId === myId)
+  // The group detail endpoint is available only to existing members.
+  const canLeave = Boolean(group) && !isOwner
   const leaving = confirm?.type === 'leave'
   const deleting = confirm?.type === 'delete'
 
@@ -315,7 +317,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
                   actionsRef.current.hidePopover()
                   setInviteOpen(true)
                 }}>멤버 초대</button>
-                {isMember && <button type="button" className="group-more-danger" onClick={() => {
+                {canLeave && <button type="button" className="group-more-danger" onClick={() => {
                   actionsRef.current.hidePopover()
                   setMessage('')
                   setConfirm({ type: 'leave' })
