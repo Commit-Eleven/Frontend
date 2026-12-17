@@ -4,6 +4,7 @@ import { authorizationHeaders } from '../../api/auth.js'
 import { completeOnboarding, fetchOnboarding } from '../../api/learning.js'
 import { codingLanguages } from '../../data/navigation.js'
 import { selectCodingLanguage } from '../../hooks/useCodingLanguage.js'
+import { clearRecordsAfterReset } from '../../lib/learningReset.js'
 import { saveStudyLevel } from '../../lib/studyLevel.js'
 import { StandardModal } from '../common/StandardModal.jsx';
 import './OnboardingModal.css'
@@ -21,7 +22,11 @@ export function OnboardingModal() {
     if (!loggedIn) return undefined
     const controller = new AbortController()
     fetchOnboarding({ signal: controller.signal })
-      .then((data) => { if (data?.required) setOptions(data) })
+      .then((data) => {
+        // 이미 화면에 올라온 예전 기록까지 없애려고 한 번 새로고침합니다.
+        if (clearRecordsAfterReset(data?.resetId)) window.location.reload()
+        else if (data?.required) setOptions(data)
+      })
       .catch(() => {})
     return () => controller.abort()
   }, [loggedIn])
@@ -37,7 +42,7 @@ export function OnboardingModal() {
     setSaving(true); setError('')
     try {
       await completeOnboarding({ language, level })
-      saveStudyLevel(level)
+      saveStudyLevel(level, language)
       setOptions(null)
       const option = codingLanguages.find((item) => item.code === language)
       if (option) selectCodingLanguage(option)
