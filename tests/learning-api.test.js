@@ -1,6 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { expSummary, normalizeHome, normalizeRanking, normalizeServerWrongNotes, normalizeUnit, toLanguageCode } from '../src/api/learning.js'
+import { apiClient } from '../src/api/client.js'
+import {
+  expSummary,
+  fetchLanguageLevel,
+  fetchLanguageLevels,
+  normalizeHome,
+  normalizeRanking,
+  normalizeServerWrongNotes,
+  normalizeUnit,
+  toLanguageCode,
+  updateLanguageLevel,
+} from '../src/api/learning.js'
+
+function mockApi(context, respond) {
+  const original = apiClient.request
+  apiClient.request = respond
+  context.after(() => { apiClient.request = original })
+}
 
 test('내 경험치 응답을 화면용으로 맞춘다', () => {
   const summary = expSummary({ totalExp: 120, tier: 'normal', recent: [{ amount: 10, reason: 'solve', problemTitle: '변수' }] })
@@ -19,6 +36,44 @@ test('서버 오답 노트는 다시 풀 수 없는 읽기 전용 기록이 된�
 
 test('js 태그는 javascript로 맞춘다', () => {
   assert.equal(toLanguageCode('JS'), 'javascript')
+})
+
+test('언어별 등급 목록을 최신 API에서 불러온다', async (context) => {
+  mockApi(context, async (config) => {
+    assert.equal(apiClient.getUri(config), '/api/users/levels')
+    assert.equal(config.method, 'GET')
+    return { data: { data: { levels: [
+      { language: 'html', level: 'beginner', required: false },
+      { language: 'javascript', level: null, required: true },
+    ] } } }
+  })
+  assert.deepEqual(await fetchLanguageLevels(), {
+    levels: [
+      { language: 'html', level: 'beginner', required: false },
+      { language: 'javascript', level: null, required: true },
+    ],
+  })
+})
+
+test('언어별 등급 조회와 저장은 언어별 API 경로를 사용한다', async (context) => {
+  let calls = 0
+  mockApi(context, async (config) => {
+    calls += 1
+    assert.equal(apiClient.getUri(config), '/api/users/levels/javascript')
+    if (calls === 1) {
+      assert.equal(config.method, 'GET')
+      return { data: { data: { language: 'javascript', level: 'intermediate', required: false } } }
+    }
+    assert.equal(config.method, 'PUT')
+    assert.deepEqual(config.data, { level: 'advanced' })
+    return { data: { data: { language: 'javascript', level: 'advanced', required: false } } }
+  })
+  assert.deepEqual(await fetchLanguageLevel('js'), {
+    language: 'javascript', level: 'intermediate', required: false,
+  })
+  assert.deepEqual(await updateLanguageLevel('js', 'advanced'), {
+    language: 'javascript', level: 'advanced', required: false,
+  })
 })
 
 test('로그인 토큰에서 내 사용자 ID를 꺼낸다', async () => {
