@@ -3,8 +3,8 @@ import { journeyFor } from '../data/curricula.js';
 import { statusFor } from '../data/journey.js';
 import { readSaved, saveProgress } from '../lib/progress.js';
 import { authorizationHeaders } from '../api/auth.js';
-import { completeLesson as saveLessonCompletion, fetchCompletedLessons } from '../api/learning.js';
-import { readStudyLevel } from '../lib/studyLevel.js';
+import { completeLesson as saveLessonCompletion, fetchCompletedLessons, fetchLanguageLevel } from '../api/learning.js';
+import { readStudyLevel, studyLevelChangeEvent } from '../lib/studyLevel.js';
 
 function journeyPath(language) {
   return `/journeys/${language}/fundamentals`;
@@ -25,13 +25,28 @@ function initialSession(language, loggedIn) {
 
 export function useJourneyController(language) {
   const [loggedIn] = useState(() => Boolean(authorizationHeaders().Authorization));
-  const [levelTick, setLevelTick] = useState(0);
+  const [savedLevel, setSavedLevel] = useState(() => loggedIn ? undefined : readStudyLevel(language));
   useEffect(() => {
-    const onLevel = () => setLevelTick((tick) => tick + 1);
-    window.addEventListener('codegram-level-change', onLevel);
-    return () => window.removeEventListener('codegram-level-change', onLevel);
-  }, []);
-  const level = useMemo(() => readStudyLevel(language), [language, levelTick]);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const onLevel = ({ detail }) => {
+      if (detail.language !== language) return;
+      // 저장에 성공한 뒤 이전 조회 응답이 도착해도 저장한 등급을 유지합니다.
+      controller.abort();
+      setSavedLevel(detail.level);
+    };
+    window.addEventListener(studyLevelChangeEvent, onLevel);
+    if (loggedIn) {
+      fetchLanguageLevel(language, { signal })
+        .then(({ level }) => { if (!signal.aborted) setSavedLevel(level); })
+        .catch(() => { if (!signal.aborted) setSavedLevel(null); });
+    }
+    return () => {
+      controller.abort();
+      window.removeEventListener(studyLevelChangeEvent, onLevel);
+    };
+  }, [language, loggedIn]);
+  const level = savedLevel ?? 'beginner';
   const [progress, setProgress] = useState(() => initialSession(language, loggedIn));
   const journey = useMemo(
     () => journeyFor(language, level, progress.completed),
@@ -58,6 +73,7 @@ export function useJourneyController(language) {
   let view = 'home';
   if (lessonId !== null) {
     if (progress.status !== 'ready') view = progress.status;
+    else if (savedLevel === undefined) view = 'loading';
     else view = canOpenLesson(lessonId) ? 'lesson' : 'locked';
   }
   const [searchOpen, setSearchOpen] = useState(false);
@@ -68,6 +84,7 @@ export function useJourneyController(language) {
   if (progress.language !== language) {
     const nextProgress = initialSession(language, loggedIn);
     setProgress(nextProgress);
+    setSavedLevel(loggedIn ? undefined : readStudyLevel(language));
     setSelectedId(nextProgress.active ?? null);
     setLessonId(lessonFromPath(language));
     setSearchOpen(false);
@@ -180,6 +197,7 @@ export function useJourneyController(language) {
 
   return {
     journey,
+    savedLevel,
     view,
     needsLogin: progress.needsLogin,
     lessonId,

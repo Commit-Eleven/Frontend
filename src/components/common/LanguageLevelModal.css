@@ -1,0 +1,19 @@
+.language-level-modal .standard-modal-heading h2,
+.language-level-modal-copy,
+.language-level-option,
+.language-level-modal-actions button { word-break: keep-all; overflow-wrap: break-word; }
+.language-level-modal-copy { margin: 0; color: #666; font-size: var(--dashboard-text-sm); line-height: 1.6; }
+.language-level-modal-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 8px; padding-top: 14px; }
+.language-level-option { position: relative; min-height: 118px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; padding: 13px; }
+.language-level-option > span:not(.material-symbol) { align-self: stretch; gap: 7px; }
+.language-level-option strong { overflow: visible; white-space: normal; line-height: 1.4; }
+.language-level-option small { font-size: var(--dashboard-text-xs); line-height: 1.45; }
+.language-level-option > .material-symbol { position: absolute; top: 10px; right: 10px; margin: 0; }
+.language-level-modal-actions { margin-top: 14px; }
+.language-level-modal-error { margin: 10px 0 0; color: var(--danger-text); font-size: var(--dashboard-text-xs); line-height: 1.5; }
+
+@media (max-width: 420px) {
+  .language-level-modal-options { grid-template-columns: 1fr; }
+  .language-level-option { min-height: 72px; flex-direction: row; align-items: center; padding: 10px 12px; }
+  .language-level-option > .material-symbol { top: 50%; transform: translateY(-50%); }
+}

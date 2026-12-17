@@ -74,11 +74,6 @@ export function fetchMyStats({ signal } = {}) {
   return request({ url: '/users/me/stats', method: 'GET', signal })
 }
 
-/** PATCH /tags — 학습 언어 변경 */
-export function updateStudyLanguage(tag, { signal } = {}) {
-  return request({ url: '/tags', method: 'PATCH', data: { tag }, signal })
-}
-
 /** GET /users/friends — 친구 목록(받은·보낸 요청 포함) */
 export async function fetchFriends({ signal } = {}) {
   return itemsOf(await request({ url: '/users/friends', method: 'GET', signal }))

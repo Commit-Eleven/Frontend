@@ -4,7 +4,7 @@ import { authorizationHeaders } from '../../api/auth.js';
 import { MoreIcon } from '../common/MoreIcon.jsx';
 import './MobileNav.css';
 
-export function MobileNav({ activeItem = '학습', onNavigate = () => {}, onLogout = () => {} }) {
+export function MobileNav({ activeItem = '학습', onNavigate = () => {}, onLearningSelect, onLogout = () => {} }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const loggedIn = Boolean(authorizationHeaders().Authorization);
   const moreRef = useRef(null);
@@ -39,7 +39,7 @@ export function MobileNav({ activeItem = '학습', onNavigate = () => {}, onLogo
             aria-label={item.label}
             aria-current={isActive ? 'page' : undefined}
             title={item.label}
-            onClick={() => onNavigate(item.label)}
+            onClick={() => item.label === '학습' && onLearningSelect ? onLearningSelect() : onNavigate(item.label)}
           >
             <img src={'/coddy/sidebar/' + item.asset} alt="" />
           </button>
