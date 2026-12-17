@@ -224,6 +224,7 @@ function JoinRequests({ groupId, onAccepted }) {
 function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const notify = useToast()
   const [state, setState] = useState({ loading: true, data: null, ranking: null, rankingError: '', error: '' })
+  const [detailTab, setDetailTab] = useState('ranking')
   const [reloadKey, setReloadKey] = useState(0)
   const [confirm, setConfirm] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -477,8 +478,15 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
         </>
         : <>
           {isOwner && <JoinRequests groupId={groupId} onAccepted={() => { setReloadKey((key) => key + 1); onChanged() }} />}
-          <section className="group-detail-section">
-            <h2>그룹 랭킹</h2>
+          <SlidingTabs appearance="segmented" className="group-tabs" label="그룹 상세 보기" selected={detailTab}>
+            <button id="group-ranking-tab" type="button" role="tab" aria-controls="group-ranking-panel"
+              aria-selected={detailTab === 'ranking'} onClick={() => setDetailTab('ranking')}>그룹 랭킹</button>
+            <button id="group-members-tab" type="button" role="tab" aria-controls="group-members-panel"
+              aria-selected={detailTab === 'members'} onClick={() => setDetailTab('members')}>멤버 <span>{members.length}</span></button>
+          </SlidingTabs>
+
+          <section id="group-ranking-panel" className="group-detail-section" role="tabpanel"
+            aria-labelledby="group-ranking-tab" hidden={detailTab !== 'ranking'}>
             {rankingError ? <p className="group-detail-state">{rankingError}</p>
               : ranking?.items.length ? (
                 <ol className="group-ranking">
@@ -493,8 +501,8 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
               ) : <p className="group-detail-state">아직 랭킹 정보가 없어요.</p>}
           </section>
 
-          <section className="group-detail-section">
-            <h2>멤버 <span className="group-detail-count">{members.length}</span></h2>
+          <section id="group-members-panel" className="group-detail-section" role="tabpanel"
+            aria-labelledby="group-members-tab" hidden={detailTab !== 'members'}>
             <ul className="group-detail-members">
               {members.map((member) => (
                 <li key={member.id}>
