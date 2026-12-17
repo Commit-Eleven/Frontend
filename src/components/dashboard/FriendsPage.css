@@ -1,40 +1,13 @@
 .friends-page { padding-bottom: 24px; }
 .friends-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .friends-section-title,
-.friends-search-result,
 .friend-row,
-.community-person-identity,
 .friend-row-actions { display: flex; align-items: center; }
 .friends-section-title,
-.friends-search-result,
 .friend-row { justify-content: space-between; gap: 12px; }
 .friends-section-title h2 { margin: 0; font-size: var(--dashboard-text-xl); }
 .friends-section-title p { margin: 5px 0 0; color: #888; font-size: var(--dashboard-text-sm); }
 .friends-section-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: var(--primary-soft); color: var(--primary-strong); font-size: var(--dashboard-text-4xl); }
-.friends-search-results { margin-top: 10px; border-top: 1px solid #eee; }
-.friends-search-result { padding: 11px 1px 3px; }
-.friends-search-hint { display: grid; gap: 3px; margin-top: 16px; line-height: 1.4; }
-.friends-search-hint p { margin: 0; color: #353e3a; font-size: var(--dashboard-text-sm); font-weight: 650; }
-.friends-search-hint span { display: block; color: #626c68; font-size: var(--dashboard-text-xs); }
-.friends-search-action {
-  min-height: 38px;
-  flex: none;
-  padding: 0 5px;
-  border: 0;
-  background: transparent;
-  color: #087962;
-  font-size: var(--dashboard-text-sm);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.friends-search-action:disabled { color: #737b77; }
-
-.community-person-identity { min-width: 0; gap: 10px; }
-.community-avatar { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; background: #e4fbf5; color: #04977a; font-size: var(--dashboard-text-lg); font-weight: 750; }
-.community-avatar.large { width: 76px; height: 76px; font-size: var(--dashboard-text-5xl); }
-.community-person-copy { display: grid; min-width: 0; gap: 4px; }
-.community-person-copy strong { overflow: hidden; color: #272727; font-size: var(--dashboard-text-body); text-overflow: ellipsis; white-space: nowrap; }
-.community-person-copy span { color: #8a8a8a; font-size: var(--dashboard-text-xs); }
 .friends-small-button,
 .friends-refresh,
 .friends-auth-card button,
@@ -58,18 +31,13 @@
 .friends-text-button { border: 0; background: transparent; color: #888; font-size: var(--dashboard-text-sm); }
 .friends-text-button.is-accept { color: var(--primary-strong); }
 .friends-text-button.is-danger { color: var(--danger-text); }
-.friends-inline-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 9px; color: #b55c31; font-size: var(--dashboard-text-sm); }
-.friends-inline-error button { padding: 0; border: 0; background: transparent; color: var(--primary-strong); font-size: inherit; font-weight: 700; }
-.friends-inline-error button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
 .friends-notice { margin: 9px 0 0; color: var(--primary-strong); font-size: var(--dashboard-text-sm); }
-.friends-result-message { margin: 13px 0 3px; color: #888; font-size: var(--dashboard-text-body); }
 .friends-refresh { min-height: 34px; border-color: #e3e3e3; background: #fff; color: #777; font-weight: 600; }
 .friends-list { display: grid; }
 .friend-row { min-height: 72px; padding: 12px 0; flex-wrap: wrap; border-bottom: 1px solid #f0f0f0; }
 .friend-row:last-child { border-bottom: 0; }
 .friend-row-actions { justify-content: flex-end; flex-wrap: wrap; gap: 7px; margin-left: auto; }
-.friends-search-result { flex-wrap: wrap; }
-.community-avatar, .community-empty-mark, .friends-section-icon { line-height: 1; }
+.community-empty-mark, .friends-section-icon { line-height: 1; }
 .friends-xp-badge { padding: 5px 9px; border-radius: 99px; background: #f4f4f4; color: #777; font-size: var(--dashboard-text-xs); font-weight: 650; }
 .community-empty { display: grid; min-height: 168px; align-content: center; justify-items: center; padding: 18px; text-align: center; }
 .community-empty-mark { display: grid; width: 37px; height: 37px; place-items: center; border-radius: 50%; background: var(--primary-soft); color: var(--primary-strong); font-size: 23px; }

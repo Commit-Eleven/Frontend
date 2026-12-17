@@ -160,9 +160,9 @@ export function joinGroup(groupId, { signal } = {}) {
   return request({ url: '/groups/join', method: 'POST', data: { group_id: Number(groupId) }, signal })
 }
 
-/** POST /groups/{id}/leave — 그룹 나가기(방장은 불가) */
+/** DELETE /groups/{id}/members/me — 그룹 나가기 */
 export function leaveGroup(groupId, { signal } = {}) {
-  return request({ url: groupPath(groupId) + '/leave', method: 'POST', signal })
+  return request({ url: groupPath(groupId) + '/members/me', method: 'DELETE', signal })
 }
 
 /** DELETE /groups/{id}/join-requests/me — 내가 보낸 참여 요청 취소 */

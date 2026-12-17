@@ -1,5 +1,6 @@
+import { PeopleSearchField, PeopleSearchHint, PersonIdentity } from '../common/PeopleSearch.jsx'
 import { BounceLoader } from '../common/BounceLoader.jsx';
-import { ModalHeading, StandardModal } from '../common/StandardModal.jsx';
+import { StandardModal } from '../common/StandardModal.jsx';
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
@@ -40,7 +41,7 @@ import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
 import { ToastViewport } from '../common/Toast.jsx'
 import { useToast } from '../common/ToastContext.js'
-import { GroupDetailMeta, GroupInviteSearch, GroupSearchForm, GroupVisibilityField } from './GroupDetailPanels.jsx'
+import { GroupDetailMeta, GroupSearchForm, GroupVisibilityField } from './GroupDetailPanels.jsx'
 import './Groups.css'
 
 const emptyGroup = () => ({ name: '', description: '', capacity: String(GROUP_CAPACITY_DEFAULT) })
@@ -71,49 +72,95 @@ function GroupCard({ group, onOpen, children }) {
   )
 }
 
-function InviteMembers({ groupId, memberIds, dialogRef }) {
+function InviteMembers({ groupId, memberIds, open, onClose }) {
   const notify = useToast()
+  const inputRef = useRef(null)
   const [query, setQuery] = useState('')
+  const term = query.trim()
   const [results, setResults] = useState([])
   const [searching, setSearching] = useState(false)
-  const [message, setMessage] = useState('')
+  const [searchError, setSearchError] = useState('')
+  const [inviteError, setInviteError] = useState('')
   const [invited, setInvited] = useState([])
+  const [inviting, setInviting] = useState(null)
 
-  async function search(event) {
-    event.preventDefault()
-    const term = query.trim()
-    if (!term) return
-    setSearching(true); setMessage('')
-    try {
-      const people = await searchPeople(term)
-      setResults(people)
-      if (!people.length) setMessage('검색 결과가 없어요.')
-    } catch (error) {
-      setMessage(groupErrorMessage(error, '사용자를 찾지 못했어요.'))
-    } finally {
-      setSearching(false)
+  useEffect(() => {
+    if (!open || term.length < 2) return undefined
+    const controller = new AbortController()
+    const { signal } = controller
+    const timer = window.setTimeout(() => {
+      searchPeople(term, { signal })
+        .then((people) => { if (!signal.aborted) setResults(people) })
+        .catch((error) => {
+          if (!signal.aborted) setSearchError(groupErrorMessage(error, '사용자를 찾지 못했어요.'))
+        })
+        .finally(() => { if (!signal.aborted) setSearching(false) })
+    }, 250)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
     }
+  }, [open, term])
+
+  function updateQuery(value) {
+    if (value.trim() !== query.trim()) {
+      setResults([])
+      setSearchError('')
+      setInviteError('')
+      setSearching(value.trim().length >= 2)
+    }
+    setQuery(value)
+  }
+
+  function close() {
+    updateQuery('')
+    onClose()
   }
 
   async function invite(person) {
-    setMessage('')
+    if (inviting !== null || memberIds.includes(person.id) || invited.includes(person.id)) return
+    setInviting(person.id)
+    setInviteError('')
     try {
       await inviteToGroup(groupId, person.id)
       setInvited((list) => [...list, person.id])
       notify(`${displayName(person)}님에게 초대를 보냈어요.`, { scope: 'group-invite' })
     } catch (error) {
-      setMessage(groupErrorMessage(error, '초대를 보내지 못했어요.'))
+      setInviteError(groupErrorMessage(error, '초대를 보내지 못했어요.'))
+    } finally {
+      setInviting(null)
     }
   }
 
+  if (!open) return null
   return (
-    <dialog ref={dialogRef} className="standard-modal group-invite-dialog" aria-labelledby="group-invite-title" aria-describedby="group-invite-description">
-      <ModalHeading id="group-invite-title" title="멤버 초대" onClose={() => dialogRef.current.close()} />
+    <StandardModal title="멤버 초대" dismissOnBackdrop={false} onClose={close}
+      closeDisabled={inviting !== null} initialFocusRef={inputRef}>
       <ToastViewport scope="group-invite" />
-      <GroupInviteSearch query={query} onQueryChange={setQuery} results={results}
-        searching={searching} message={message} memberIds={memberIds} invited={invited}
-        onSearch={search} onInvite={invite} />
-    </dialog>
+      <PeopleSearchField query={query} onChange={updateQuery} inputRef={inputRef}
+        placeholder="닉네임 또는 닉네임#1234" label="초대할 사용자 검색" />
+      <PeopleSearchHint query={query}>닉네임이나 태그로 멤버를 찾아보세요</PeopleSearchHint>
+      {(searchError || inviteError) && <p className="people-search-error" role="alert">{searchError || inviteError}</p>}
+      {query.trim().length >= 2 && (
+        <div className="people-search-results" aria-live="polite">
+          {searching && <p className="people-search-result-message">찾는 중…</p>}
+          {!searching && !results.length && !searchError && <p className="people-search-result-message">검색 결과가 없어요.</p>}
+          {results.map((person) => {
+            const member = memberIds.includes(person.id)
+            const sent = invited.includes(person.id)
+            return (
+              <div className="people-search-result" key={person.id}>
+                <PersonIdentity user={person} />
+                <button type="button" className="people-search-action" disabled={member || sent || inviting !== null}
+                  onClick={() => invite(person)}>
+                  {member ? '이미 멤버' : sent ? '초대 완료' : inviting === person.id ? <BounceLoader label="초대 중…" /> : '초대하기'}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </StandardModal>
   )
 }
 
@@ -174,20 +221,6 @@ function JoinRequests({ groupId, onAccepted }) {
   )
 }
 
-function confirmCopy(confirm, group) {
-  if (confirm.type === 'delete') return { title: '그룹 삭제', text: '그룹을 삭제할까요? 멤버 기록도 함께 사라지고 되돌릴 수 없어요.', action: '삭제하기' }
-  if (confirm.type === 'leave') {
-    return {
-      title: '그룹 나가기',
-      text: group.visibility === 'private'
-        ? '그룹에서 나갈까요? 다시 들어오려면 방장이 참여 요청을 수락해야 해요.'
-        : '그룹에서 나갈까요? 나중에 다시 참여할 수 있어요.',
-      action: '나가기',
-    }
-  }
-  return { title: '방장 위임', text: `${displayName(confirm.member)}님에게 방장을 넘길까요? 나는 멤버가 돼요.`, action: '넘기기' }
-}
-
 function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const notify = useToast()
   const [state, setState] = useState({ loading: true, data: null, ranking: null, rankingError: '', error: '' })
@@ -198,7 +231,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const [joining, setJoining] = useState(false)
   const [editing, setEditing] = useState(null)
   const descriptionRef = useRef(null)
-  const inviteDialogRef = useRef(null)
+  const [inviteOpen, setInviteOpen] = useState(false)
   const actionsRef = useRef(null)
   const cancelJoinRef = useRef(null)
   const myId = tokenUserId()
@@ -292,7 +325,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
       }
       if (confirm.type === 'leave') {
         await leaveGroup(groupId)
-        onChanged(`'${group.name}' 그룹에서 나왔어요.`)
+        onChanged('그룹에서 나왔어요.')
         onClose()
         return
       }
@@ -305,7 +338,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
       setMessage(confirm.type === 'delete' && error.status === 404
         ? '그룹 삭제는 서버 업데이트 후 사용할 수 있어요.'
         : groupErrorMessage(error, '요청을 처리하지 못했어요.'))
-      setConfirm(null)
+      if (confirm.type !== 'leave') setConfirm(null)
     } finally {
       setBusy(false)
     }
@@ -340,7 +373,9 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const canInvite = isOwner || group?.visibility !== 'private'
   const needsApproval = lockedGroup?.visibility === 'private'
   const isPending = needsApproval && lockedGroup.isRequested
-  const copy = confirm && confirm.type !== 'join' ? confirmCopy(confirm, group) : null
+  const isMember = Boolean(data) && !isOwner
+  const leaving = confirm?.type === 'leave'
+  const deleting = confirm?.type === 'delete'
 
   const displayGroup = group ?? lockedGroup
 
@@ -360,9 +395,9 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
               <div id="group-detail-actions" className="group-more-popover" ref={actionsRef} popover="auto">
                 {canInvite && <button type="button" onClick={() => {
                   actionsRef.current.hidePopover()
-                  inviteDialogRef.current?.showModal()
+                  setInviteOpen(true)
                 }}>멤버 초대</button>}
-                {!isOwner && <button type="button" className="group-more-danger" onClick={() => {
+                {isMember && <button type="button" className="group-more-danger" onClick={() => {
                   actionsRef.current.hidePopover()
                   setMessage('')
                   setConfirm({ type: 'leave' })
@@ -492,20 +527,23 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
               </form>
             </StandardModal>
           )}
-          <InviteMembers groupId={groupId} memberIds={members.map((member) => member.id)} dialogRef={inviteDialogRef} />
+          <InviteMembers groupId={groupId} memberIds={members.map((member) => member.id)} open={inviteOpen} onClose={() => setInviteOpen(false)} />
 
-          {copy && (
-            <StandardModal title={copy.title} role="alertdialog" descriptionId="group-confirm-copy" onClose={() => setConfirm(null)} closeDisabled={busy}>
-              <p id="group-confirm-copy" className="standard-modal-copy">{copy.text}</p>
+          {confirm && (
+            <StandardModal title={leaving ? '그룹에서 나갈까요?' : deleting ? '그룹 삭제' : '방장 위임'} role="alertdialog" descriptionId="group-confirm-copy" onClose={() => { setConfirm(null); if (leaving) setMessage('') }} closeDisabled={busy}>
+              <p id="group-confirm-copy" className="standard-modal-copy">{leaving ? `‘${group.name}’ 그룹에서 나갑니다.${group.visibility === 'private' ? ' 다시 들어오려면 방장이 참여 요청을 수락해야 해요.' : ''}` : deleting
+                ? '그룹을 삭제할까요? 멤버 기록도 함께 사라지고 되돌릴 수 없어요.'
+                : `${displayName(confirm.member)}님에게 방장을 넘길까요? 나는 멤버가 돼요.`}</p>
+              {leaving && message && <p className="group-error" role="alert">{message}</p>}
               <div className="standard-modal-actions">
-                <button type="button" className={confirm.type === 'owner' ? 'standard-modal-primary' : 'standard-modal-danger'} onClick={runConfirmed} disabled={busy}>
-                  {busy ? <BounceLoader label="처리 중…" /> : copy.action}
+                <button type="button" className={leaving || deleting ? 'standard-modal-danger' : 'standard-modal-primary'} onClick={runConfirmed} disabled={busy}>
+                  {busy ? <BounceLoader label="처리 중…" /> : leaving ? '나가기' : deleting ? '삭제하기' : '넘기기'}
                 </button>
-                <button type="button" className="standard-modal-secondary" onClick={() => setConfirm(null)} disabled={busy}>취소하기</button>
+                <button type="button" className="standard-modal-secondary" onClick={() => { setConfirm(null); if (leaving) setMessage('') }} disabled={busy}>취소하기</button>
               </div>
             </StandardModal>
           )}
-          {!editing && message && <p className="group-detail-state" role="status">{message}</p>}
+          {!editing && !leaving && message && <p className="group-detail-state" role="status">{message}</p>}
         </>}
       </LoadingTransition>
     </section>
