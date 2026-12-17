@@ -69,6 +69,7 @@ export function normalizeGroupDetail(data = {}) {
       id: member.id,
       nickname: String(member.nickname ?? ''),
       tag: member.tag ?? '',
+      ...(member.avatarUrl ? { avatarUrl: member.avatarUrl } : {}),
       totalExp: Number(member.totalExp ?? 0),
       role: member.role === 'owner' ? 'owner' : 'member',
     })),
@@ -86,6 +87,7 @@ export function normalizeGroupPreview(data = {}) {
       id: member.id,
       nickname: String(member.nickname ?? ''),
       tag: member.tag ?? '',
+      ...(member.avatarUrl ? { avatarUrl: member.avatarUrl } : {}),
       role: member.role === 'owner' ? 'owner' : 'member',
     })),
     isMember: Boolean(data.isMember),
@@ -114,6 +116,7 @@ export function normalizeGroupRanking(data = {}) {
       id: item.user?.id ?? null,
       nickname: String(item.user?.nickname ?? ''),
       tag: item.user?.tag ?? '',
+      ...(item.user?.avatarUrl ? { avatarUrl: item.user.avatarUrl } : {}),
       totalExp: Number(item.user?.totalExp ?? 0),
     })),
   }
@@ -198,7 +201,7 @@ export function normalizeGroupInvites(data) {
     id: String(item.id),
     groupId: String(item.group.id ?? ''),
     groupName: String(item.group.name ?? ''),
-    inviter: item.inviter ? { nickname: String(item.inviter.nickname ?? ''), tag: item.inviter.tag ?? '' } : null,
+    inviter: item.inviter ? { nickname: String(item.inviter.nickname ?? ''), tag: item.inviter.tag ?? '', ...(item.inviter.avatarUrl ? { avatarUrl: item.inviter.avatarUrl } : {}) } : null,
     createdAt: item.createdAt ?? null,
   }))
 }

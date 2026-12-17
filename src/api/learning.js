@@ -89,6 +89,7 @@ export function normalizeRanking(data = {}) {
       userId: item.userId ?? null,
       nickname: String(item.nickname ?? ''),
       tag: item.tag ?? '',
+      ...(item.avatarUrl ? { avatarUrl: item.avatarUrl } : {}),
       totalExp: Number(item.totalExp ?? 0),
       isMe: me ? item.userId === me.userId : false,
     })),
