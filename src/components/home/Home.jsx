@@ -28,9 +28,8 @@ export function Home(props) {
   const notify = useToast();
   const loggedIn = Boolean(authorizationHeaders().Authorization);
   const [transitionStage, setTransitionStage] = useState('entering');
-  const [levelModalOpen, setLevelModalOpen] = useState(false);
-  const [chosenLevel, setChosenLevel] = useState(null);
-  const selectedLevel = chosenLevel ?? savedLevel ?? '';
+  const [levelModalLanguage, setLevelModalLanguage] = useState(null);
+  const [selectedLevel, setSelectedLevel] = useState('');
   const [savingLevel, setSavingLevel] = useState(false);
   const [levelError, setLevelError] = useState('');
   const levelRequest = useRef(false);
@@ -55,21 +54,18 @@ export function Home(props) {
     }, 100);
   }, [activeItem, language.code, onActiveItemChange, onSelect]);
 
-  const openLevelModal = useCallback(() => {
-    setChosenLevel(null);
-    setLevelError('');
-    setLevelModalOpen(true);
-  }, []);
-
   const openLearning = useCallback(() => {
     if (levelRequest.current) return;
     navigate('학습');
-    openLevelModal();
-  }, [navigate, openLevelModal]);
+    if (savedLevel != null) return;
+    setSelectedLevel('');
+    setLevelError('');
+    setLevelModalLanguage(language.code);
+  }, [navigate, savedLevel, language.code]);
 
   const closeLevelModal = () => {
-    setLevelModalOpen(false);
-    setChosenLevel(null);
+    setLevelModalLanguage(null);
+    setSelectedLevel('');
     setLevelError('');
   };
 
@@ -108,11 +104,11 @@ export function Home(props) {
         <Stats compact streakDays={summary.home?.stats.streakDays ?? 0} />
       </div>
       <MobileNav activeItem={activeItem} onNavigate={navigate} onLearningSelect={openLearning} onLogout={onLogout} />
-      {levelModalOpen && (
+      {activeItem === '학습' && levelModalLanguage === language.code && savedLevel === null && (
         <LanguageLevelModal
           languageLabel={language.label}
           selectedLevel={selectedLevel}
-          onSelectLevel={(code) => { setChosenLevel(code); setLevelError('') }}
+          onSelectLevel={(code) => { setSelectedLevel(code); setLevelError('') }}
           onSubmit={saveSelectedLevel}
           onClose={closeLevelModal}
           saving={savingLevel}
