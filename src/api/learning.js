@@ -26,6 +26,8 @@ function listOf(data, keys = []) {
 }
 
 const languageAliases = { js: 'javascript', html_css: 'html' }
+const supportedLanguageCodes = new Set(['html', 'javascript', 'java', 'python'])
+const supportedStudyLevels = new Set(['beginner', 'intermediate', 'advanced'])
 
 /** 서버 태그 코드를 앱의 언어 코드로 맞춥니다. */
 export function toLanguageCode(tag) {
@@ -168,6 +170,51 @@ export function updateLearningSettings({ language, level } = {}, { signal } = {}
   if (language) data.language = language
   if (level) data.level = level
   return request({ url: '/users/me/learning', method: 'PATCH', data, signal })
+}
+
+function normalizeLanguageLevel(data) {
+  const language = toLanguageCode(data?.language)
+  const level = data?.level ?? null
+  if (!supportedLanguageCodes.has(language) || (level !== null && !supportedStudyLevels.has(level)) || typeof data?.required !== 'boolean') {
+    throw new Error('언어별 학습 수준 응답을 확인하지 못했어요.')
+  }
+  return { language, level, required: data.required }
+}
+
+/** GET /users/levels — 언어별 저장 수준과 첫 선택 여부 */
+export async function fetchLanguageLevels({ signal } = {}) {
+  const result = await request({ url: '/users/levels', method: 'GET', signal })
+  if (!Array.isArray(result?.levels)) throw new Error('언어별 학습 수준 응답을 확인하지 못했어요.')
+  return { levels: result.levels.map(normalizeLanguageLevel) }
+}
+
+/** GET /users/levels/{language} — 선택한 언어의 저장 수준 */
+export async function fetchLanguageLevel(language, { signal } = {}) {
+  const expectedLanguage = toLanguageCode(language)
+  const result = await request({
+    url: '/users/levels/' + encodeURIComponent(toLanguageCode(language)),
+    method: 'GET',
+    signal,
+  })
+  const normalized = normalizeLanguageLevel(result)
+  if (normalized.language !== expectedLanguage) throw new Error('언어별 학습 수준 응답을 확인하지 못했어요.')
+  return normalized
+}
+
+/** PUT /users/levels/{language} — 선택한 언어의 수준 저장 */
+export async function updateLanguageLevel(language, level, { signal } = {}) {
+  const expectedLanguage = toLanguageCode(language)
+  const result = await request({
+    url: '/users/levels/' + encodeURIComponent(toLanguageCode(language)),
+    method: 'PUT',
+    data: { level },
+    signal,
+  })
+  const normalized = normalizeLanguageLevel(result)
+  if (normalized.language !== expectedLanguage || normalized.level !== level || normalized.required) {
+    throw new Error('언어별 학습 수준 저장 응답을 확인하지 못했어요.')
+  }
+  return normalized
 }
 
 /** GET /users/me/learning — 현재 학습 언어·등급과 고를 수 있는 목록 */

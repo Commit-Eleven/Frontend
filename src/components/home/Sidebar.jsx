@@ -4,7 +4,7 @@ import { authorizationHeaders } from '../../api/auth.js';
 import { MoreIcon } from '../common/MoreIcon.jsx';
 import './Sidebar.css';
 
-export function Sidebar({ activeItem = '학습', onNavigate = () => {}, onLogout = () => {}, homePath = '/journeys/html/fundamentals' }) {
+export function Sidebar({ activeItem = '학습', onNavigate = () => {}, onLearningSelect, onLogout = () => {}, homePath = '/journeys/html/fundamentals' }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const loggedIn = Boolean(authorizationHeaders().Authorization);
   const moreRef = useRef(null);
@@ -50,7 +50,7 @@ export function Sidebar({ activeItem = '학습', onNavigate = () => {}, onLogout
               className={'sidebar-link' + (isActive ? ' is-active' : '')}
               aria-current={isActive || (!activeItem && index === 0) ? 'page' : undefined}
               disabled={item.disabled}
-              onClick={() => onNavigate(item.label)}
+              onClick={() => item.label === '학습' && onLearningSelect ? onLearningSelect() : onNavigate(item.label)}
             >
               <img src={'/coddy/sidebar/' + item.asset} alt="" />
               <span>{item.label}</span>

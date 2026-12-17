@@ -1,10 +1,17 @@
 import { BounceLoader } from '../common/BounceLoader.jsx';
 import { StandardModal } from '../common/StandardModal.jsx';
+import { LanguageLevelModal } from '../common/LanguageLevelModal.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { useEffect, useRef, useState } from 'react'
 import { authorizationHeaders, clearAccessToken } from '../../api/auth.js'
-import { deleteMyAccount, fetchLearningSettings, updateLearningSettings } from '../../api/learning.js'
-import { hasSavedStudyLevel, readStudyLevel, saveStudyLevel, studyLevels } from '../../lib/studyLevel.js'
+import {
+  deleteMyAccount,
+  fetchLanguageLevel,
+  fetchLanguageLevels,
+  updateLanguageLevel,
+  updateLearningSettings,
+} from '../../api/learning.js'
+import { readStudyLevel, saveStudyLevel, studyLevelChangeEvent, studyLevels } from '../../lib/studyLevel.js'
 import { codingLanguages } from '../../data/navigation.js'
 import { selectCodingLanguage } from '../../hooks/useCodingLanguage.js'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
@@ -14,57 +21,133 @@ import './SettingsPage.css'
 
 export function SettingsPage({ language, onNavigate, onLogout }) {
   const notify = useToast()
+  const loggedIn = Boolean(authorizationHeaders().Authorization)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [savingLearning, setSavingLearning] = useState(false)
   const learningRequest = useRef(false)
-  const [level, setLevel] = useState(() => readStudyLevel(language.code))
-  const loggedIn = Boolean(authorizationHeaders().Authorization)
+  const [localLevels, setLocalLevels] = useState(() => Object.fromEntries(codingLanguages
+    .map((option) => [option.code, readStudyLevel(option.code)])))
+  const [levelsByLanguage, setLevelsByLanguage] = useState({})
+  const [levelsStatus, setLevelsStatus] = useState(loggedIn ? 'loading' : 'ready')
+  const [pendingLanguage, setPendingLanguage] = useState(null)
+  const [pendingLevel, setPendingLevel] = useState('')
+  const [languageLevelError, setLanguageLevelError] = useState('')
+  const level = loggedIn
+    ? Object.hasOwn(levelsByLanguage, language.code)
+      ? levelsByLanguage[language.code].level
+      : levelsStatus === 'ready' ? null : localLevels[language.code] ?? null
+    : localLevels[language.code] ?? null
 
-  // 로그인 상태면 서버에 저장된 학습 등급을 불러옵니다.
+  // 로그인 상태면 백엔드에서 언어별 등급을 불러옵니다.
   useEffect(() => {
     if (!loggedIn) return undefined
     const controller = new AbortController()
-    fetchLearningSettings({ signal: controller.signal })
-      .then((settings) => {
-        if (controller.signal.aborted || !settings?.studyLevel || hasSavedStudyLevel(language.code)) return
-        setLevel(settings.studyLevel)
-        saveStudyLevel(settings.studyLevel, language.code)
+    const updatedLevels = {}
+    const onLevelChange = ({ detail }) => {
+      const entry = { level: detail.level, required: false }
+      updatedLevels[detail.language] = entry
+      setLevelsByLanguage((current) => ({ ...current, [detail.language]: entry }))
+    }
+    window.addEventListener(studyLevelChangeEvent, onLevelChange)
+    fetchLanguageLevels({ signal: controller.signal })
+      .then(({ levels }) => {
+        if (controller.signal.aborted) return
+        const nextLevels = Object.fromEntries(levels.map((entry) => [entry.language, entry]))
+        setLevelsByLanguage({ ...nextLevels, ...updatedLevels })
+        setLevelsStatus('ready')
       })
-      .catch(() => {})
-    return () => controller.abort()
-  }, [loggedIn, language.code])
+      .catch((requestError) => {
+        if (controller.signal.aborted) return
+        setLevelsStatus('error')
+        notify(requestError.message || '언어별 학습 수준을 불러오지 못했어요.', { tone: 'error' })
+      })
+    return () => {
+      controller.abort()
+      window.removeEventListener(studyLevelChangeEvent, onLevelChange)
+    }
+  }, [loggedIn, notify])
 
-  const saveLearning = async (change, apply) => {
+  const runLearningRequest = async (operation, onError) => {
     if (learningRequest.current) return
     learningRequest.current = true
     setSavingLearning(true)
     try {
-      if (loggedIn) await updateLearningSettings(change)
-      apply()
+      await operation()
     } catch (requestError) {
-      notify(requestError.status === 401
-        ? '로그인 세션이 만료됐어요. 다시 로그인해 주세요.'
-        : requestError.message || '학습 설정을 저장하지 못했어요.', { tone: 'error' })
+      if (onError) {
+        onError(requestError)
+      } else {
+        notify(requestError.status === 401
+          ? '로그인 세션이 만료됐어요. 다시 로그인해 주세요.'
+          : requestError.message || '학습 설정을 저장하지 못했어요.', { tone: 'error' })
+      }
     } finally {
       learningRequest.current = false
       setSavingLearning(false)
     }
   }
 
+  const saveLanguageSelection = async (option, code) => {
+    if (loggedIn) await updateLearningSettings({ language: option.code, level: code })
+    saveStudyLevel(code, option.code)
+    setLocalLevels((current) => ({ ...current, [option.code]: code }))
+    selectCodingLanguage(option)
+    setPendingLanguage(null)
+    setPendingLevel('')
+    setLanguageLevelError('')
+    notify(`${option.label} 학습 언어로 변경했어요.`, { tone: 'success' })
+  }
+
   const chooseLanguage = (option) => {
-    if (option.code === language.code) return
-    saveLearning({ language: option.code }, () => {
-      selectCodingLanguage(option)
-      setLevel(readStudyLevel(option.code))
+    if (option.code === language.code || learningRequest.current || levelsStatus === 'loading') return
+    runLearningRequest(async () => {
+      let savedLevel
+      if (loggedIn) {
+        let saved = levelsByLanguage[option.code]
+        if (!saved) {
+          saved = await fetchLanguageLevel(option.code)
+          setLevelsByLanguage((current) => ({ ...current, [option.code]: saved }))
+        }
+        savedLevel = saved.level
+      } else {
+        savedLevel = readStudyLevel(option.code)
+      }
+
+      if (!savedLevel) {
+        setPendingLanguage(option)
+        setPendingLevel('')
+        setLanguageLevelError('')
+        return
+      }
+
+      await saveLanguageSelection(option, savedLevel)
     })
   }
 
   const chooseLevel = (code) => {
-    if (code === level) return
-    saveLearning({ language: language.code, level: code }, () => {
+    const hasCurrentLevel = loggedIn ? Boolean(levelsByLanguage[language.code]?.level) : Boolean(localLevels[language.code])
+    if ((code === level && hasCurrentLevel) || learningRequest.current) return
+    runLearningRequest(async () => {
+      if (loggedIn) await updateLanguageLevel(language.code, code)
       saveStudyLevel(code, language.code)
-      setLevel(code)
+      setLocalLevels((current) => ({ ...current, [language.code]: code }))
+      notify(`${language.label} 학습 수준을 ${studyLevels.find((item) => item.code === code)?.label}으로 저장했어요.`, { tone: 'success' })
+    })
+  }
+
+  const confirmLanguageLevel = () => {
+    if (!pendingLanguage || !pendingLevel || learningRequest.current) return
+    const target = pendingLanguage
+    const selectedLevel = pendingLevel
+    runLearningRequest(async () => {
+      await saveLanguageSelection(target, selectedLevel)
+    }, (requestError) => {
+      const message = requestError.status === 401
+        ? '로그인 세션이 만료됐어요. 다시 로그인해 주세요.'
+        : requestError.message || '학습 수준을 저장하지 못했어요. 다시 시도해 주세요.'
+      setLanguageLevelError(message)
+      notify(message, { tone: 'error' })
     })
   }
 
@@ -94,22 +177,39 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
       <article className="settings-section-card">
         <div className="settings-section-heading">
-          <div><h2>학습 언어</h2><p>언어를 바꾸면 해당 과정과 문제가 열려요.</p></div>
+          <div><h2>학습 언어</h2><p>언어마다 학습 수준을 따로 저장해요.</p></div>
         </div>
         <div className="settings-language-list" role="group" aria-label="학습 언어 선택">
           {codingLanguages.map((option) => {
             const selected = language.code === option.code
+            const serverLevel = levelsByLanguage[option.code]?.level
+            const savedLevel = loggedIn
+              ? Object.hasOwn(levelsByLanguage, option.code)
+                ? serverLevel
+                : levelsStatus === 'ready' ? null : localLevels[option.code] ?? null
+              : localLevels[option.code] ?? null
+            const levelStatus = levelsStatus === 'loading'
+              ? '등급 확인 중…'
+              : savedLevel
+                ? studyLevels.find((item) => item.code === savedLevel)?.label
+                : levelsStatus === 'error' && loggedIn
+                  ? '등급 정보를 다시 확인해 주세요'
+                  : '등급 선택'
             return (
               <button
                 type="button"
                 key={option.code}
                 className={'settings-language-option' + (selected ? ' is-selected' : '')}
                 aria-pressed={selected}
-                disabled={savingLearning}
+                disabled={savingLearning || levelsStatus === 'loading'}
                 onClick={() => chooseLanguage(option)}
               >
                 <img src={option.icon} alt="" />
-                <span><strong>{option.label}</strong><small>{option.description}</small></span>
+                <span>
+                  <strong>{option.label}</strong>
+                  <small>{option.description}</small>
+                  <small className="settings-language-level-status">{levelStatus}</small>
+                </span>
                 {selected && <MaterialIcon name="check" size={18} />}
               </button>
             )
@@ -119,7 +219,7 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
 
       <article className="settings-section-card">
         <div className="settings-section-heading">
-          <div><h2>학습 등급</h2><p>{language.label}의 등급이에요. 등급에 따라 열리는 섹션이 달라져요.</p></div>
+          <div><h2>학습 등급</h2><p>{language.label}의 등급이에요. 언어별로 설정할 수 있어요.</p></div>
         </div>
         <div className="settings-language-list" role="group" aria-label="학습 등급 선택">
           {studyLevels.map((option) => {
@@ -130,7 +230,7 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
                 key={option.code}
                 className={'settings-language-option' + (selected ? ' is-selected' : '')}
                 aria-pressed={selected}
-                disabled={savingLearning}
+                disabled={savingLearning || levelsStatus === 'loading'}
                 onClick={() => chooseLevel(option.code)}
               >
                 <span><strong>{option.label}</strong><small>{option.description}</small></span>
@@ -139,8 +239,22 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
             )
           })}
         </div>
-        {!loggedIn && <p className="settings-learning-hint">로그인하면 학습 언어와 등급이 계정에 저장돼요.</p>}
+        {!level && loggedIn && levelsStatus === 'ready' && <p className="settings-learning-hint">이 언어의 학습 수준을 선택해 주세요.</p>}
+        {!loggedIn && <p className="settings-learning-hint">현재 선택은 이 기기에 저장돼요. 로그인하면 계정에도 저장할 수 있어요.</p>}
       </article>
+
+      {pendingLanguage && (
+        <LanguageLevelModal
+          languageLabel={pendingLanguage.label}
+          description={`${pendingLanguage.label}의 학습 수준을 선택해 주세요. 선택한 수준으로 저장한 뒤 학습 언어를 바꿉니다.`}
+          selectedLevel={pendingLevel}
+          onSelectLevel={setPendingLevel}
+          onSubmit={confirmLanguageLevel}
+          onClose={() => { setPendingLanguage(null); setPendingLevel(''); setLanguageLevelError('') }}
+          saving={savingLearning}
+          error={languageLevelError}
+        />
+      )}
 
       <NotificationSettings loggedIn={loggedIn} />
 

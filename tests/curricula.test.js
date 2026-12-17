@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { journeyFor } from '../src/data/curricula.js';
 import { challengeFor, starterCodeFor } from '../src/data/challenges.js';
+import { readStudyLevel, saveStudyLevel } from '../src/lib/studyLevel.js';
 
 test('each programming language has its own curriculum and first lesson', () => {
   for (const language of ['javascript', 'python', 'java']) {
@@ -17,6 +18,24 @@ test('each programming language has its own curriculum and first lesson', () => 
 
   assert.notEqual(journeyFor('javascript').defaultActive, journeyFor('html').defaultActive);
   assert.notEqual(journeyFor('python').defaultActive, journeyFor('java').defaultActive);
+});
+
+test('an unset language starts at the beginning even with a legacy advanced level', (context) => {
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const values = new Map([['codegram-study-level', 'advanced']]);
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) },
+  });
+  context.after(() => {
+    if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+    else delete globalThis.localStorage;
+  });
+
+  saveStudyLevel('advanced', 'html');
+  assert.equal(readStudyLevel('html'), 'advanced');
+  assert.equal(readStudyLevel('python'), null);
+  assert.deepEqual(journeyFor('python', readStudyLevel('python') ?? 'beginner').preCompleted, []);
 });
 
 test('language lessons provide matching starter code and coding tasks', () => {
