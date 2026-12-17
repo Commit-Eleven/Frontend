@@ -238,13 +238,10 @@ button.profile-section-link:disabled { opacity: .5; cursor: default; }
   font-size: var(--dashboard-text-sm);
   font-weight: 650;
 }
-.profile-history-filter label {
-  display: flex;
-  flex-wrap: wrap;
+.profile-history-date-trigger {
+  display: inline-flex;
   align-items: center;
-  gap: 6px 10px;
-}
-.profile-history-filter input {
+  gap: 8px;
   min-height: 38px;
   padding: 5px 10px;
   border: 1px solid #ddd;
@@ -252,4 +249,14 @@ button.profile-section-link:disabled { opacity: .5; cursor: default; }
   background: #fff;
   color: #333;
   font: inherit;
+}
+
+.profile-history-calendar {
+  max-width: 360px;
+  margin: 0 0 12px auto;
+}
+.profile-history-calendar .study-calendar-date { grid-template-rows: auto; }
+.profile-history-calendar .study-calendar-date:disabled {
+  background: transparent;
+  color: #999;
 }

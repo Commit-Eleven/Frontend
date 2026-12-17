@@ -392,7 +392,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
               aria-selected={detailTab === 'members'} onClick={() => setDetailTab('members')}>멤버 <span>{members.length}</span></button>
           </SlidingTabs>
 
-          <section id="group-ranking-panel" className="group-detail-section" role="tabpanel"
+          <section id="group-ranking-panel" className="group-detail-tab-panel" role="tabpanel"
             aria-labelledby="group-ranking-tab" hidden={detailTab !== 'ranking'}>
             {rankingError ? <p className="group-detail-state">{rankingError}</p>
               : ranking?.items.length ? (
@@ -408,7 +408,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
               ) : <p className="group-detail-state">아직 랭킹 정보가 없어요.</p>}
           </section>
 
-          <section id="group-members-panel" className="group-detail-section" role="tabpanel"
+          <section id="group-members-panel" className="group-detail-tab-panel" role="tabpanel"
             aria-labelledby="group-members-tab" hidden={detailTab !== 'members'}>
             <ul className="group-detail-members">
               {members.map((member) => (
