@@ -1,3 +1,4 @@
+import { PersonAvatar } from '../common/PeopleSearch.jsx';
 import { MaterialIcon } from '../common/MaterialIcon.jsx'
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
@@ -76,7 +77,7 @@ export function RankingPage() {
               {data.items.map((row) => (
                 <li key={row.userId ?? row.rank} className={row.isMe ? 'is-me' : ''}>
                   <b className={row.rank <= 3 ? 'is-top' : ''}>{row.rank}</b>
-                  <span className="ranking-name">{row.nickname || '학습자'}{row.tag ? <small> #{row.tag}</small> : null}{row.isMe ? <small> (나)</small> : null}</span>
+                  <span className="ranking-name community-inline-person"><PersonAvatar user={row} compact /><span>{row.nickname || '학습자'}{row.tag ? <small> #{row.tag}</small> : null}{row.isMe ? <small> (나)</small> : null}</span></span>
                   <span className="ranking-exp">{row.totalExp.toLocaleString()} XP</span>
                 </li>
               ))}

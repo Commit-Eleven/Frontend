@@ -26,3 +26,12 @@
 .people-search-error button { padding: 0; border: 0; background: transparent; color: var(--primary-strong); font-size: inherit; font-weight: 700; }
 .people-search-error button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
 .people-search-result-message { margin: 13px 0 3px; color: #888; font-size: var(--dashboard-text-body); }
+
+img.community-avatar { object-fit: cover; }
+.community-avatar.is-compact {
+  width: 26px;
+  height: 26px;
+  font-size: var(--dashboard-text-xs);
+}
+.community-inline-person { display: flex; align-items: center; min-width: 0; gap: 8px; }
+.community-inline-person > span:not(.community-avatar) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

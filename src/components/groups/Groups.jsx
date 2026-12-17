@@ -1,4 +1,4 @@
-import { PeopleSearchField, PeopleSearchHint, PersonIdentity } from '../common/PeopleSearch.jsx'
+import { PeopleSearchAction, PeopleSearchField, PeopleSearchHint, PersonAvatar, PersonIdentity } from '../common/PeopleSearch.jsx'
 import { BounceLoader } from '../common/BounceLoader.jsx';
 import { StandardModal } from '../common/StandardModal.jsx';
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
@@ -148,10 +148,10 @@ function InviteMembers({ groupId, memberIds, open, onClose }) {
             return (
               <div className="people-search-result" key={person.id}>
                 <PersonIdentity user={person} />
-                <button type="button" className="people-search-action" disabled={member || sent || inviting !== null}
-                  onClick={() => invite(person)}>
-                  {member ? '이미 멤버' : sent ? '초대 완료' : inviting === person.id ? <BounceLoader label="초대 중…" /> : '초대하기'}
-                </button>
+                <PeopleSearchAction disabled={member || sent || inviting !== null}
+                  pending={inviting === person.id ? '초대 중…' : undefined} onClick={() => invite(person)}>
+                  {member ? '이미 멤버' : sent ? '초대 완료' : '초대하기'}
+                </PeopleSearchAction>
               </div>
             )
           })}
@@ -351,7 +351,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
               <ul className="group-detail-members">
                 {info.members.map((member) => (
                   <li key={member.id}>
-                    <span>{member.nickname}{member.tag ? <small> #{member.tag}</small> : null}</span>
+                    <span className="community-inline-person"><PersonAvatar user={member} compact /><span>{member.nickname}{member.tag ? <small> #{member.tag}</small> : null}</span></span>
                     <span className="group-detail-role">{member.role === 'owner' ? '방장' : '멤버'}</span>
                     <span />
                   </li>
@@ -390,7 +390,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
                   {ranking.items.map((row) => (
                     <li key={row.id ?? row.rank} className={row.rank === ranking.myRank ? 'is-me' : ''}>
                       <b>{row.rank}</b>
-                      <span>{row.nickname}{row.tag ? <small> #{row.tag}</small> : null}</span>
+                      <span className="community-inline-person"><PersonAvatar user={row} compact /><span>{row.nickname}{row.tag ? <small> #{row.tag}</small> : null}</span></span>
                       <span>{row.totalExp.toLocaleString()} XP</span>
                     </li>
                   ))}
@@ -403,7 +403,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
             <ul className="group-detail-members">
               {members.map((member) => (
                 <li key={member.id}>
-                  <span>{member.nickname}{member.tag ? <small> #{member.tag}</small> : null}{member.id === myId ? <small> (나)</small> : null}</span>
+                  <span className="community-inline-person"><PersonAvatar user={member} compact /><span>{member.nickname}{member.tag ? <small> #{member.tag}</small> : null}{member.id === myId ? <small> (나)</small> : null}</span></span>
                   <span className="group-detail-role">{member.role === 'owner' ? '방장' : '멤버'}</span>
                   {isOwner && member.role !== 'owner'
                     ? <button type="button" className="group-text-button" onClick={() => setConfirm({ type: 'owner', member })}>방장 위임</button>
@@ -492,10 +492,10 @@ function ReceivedInvites({ reloadKey, onAccepted }) {
           <li key={invite.id}>
             <div>
               <strong>{invite.groupName}</strong>
-              <small>{invite.inviter ? `${displayName(invite.inviter)}님이 초대했어요` : '그룹 초대가 왔어요'}</small>
+              <small className="community-inline-person">{invite.inviter && <PersonAvatar user={invite.inviter} compact />}{invite.inviter ? `${displayName(invite.inviter)}님이 초대했어요` : '그룹 초대가 왔어요'}</small>
             </div>
             <div className="group-invite-actions">
-              <button type="button" className="group-secondary" disabled={busyId === invite.id} onClick={() => respond(invite, false)}>거절</button>
+              <button type="button" className="group-danger" disabled={busyId === invite.id} onClick={() => respond(invite, false)}>거절</button>
               <button type="button" className="group-primary" disabled={busyId === invite.id} onClick={() => respond(invite, true)}>수락</button>
             </div>
           </li>
