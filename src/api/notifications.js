@@ -23,6 +23,8 @@ export const NOTIFICATION_TYPES = [
   { type: 'friend_accepted', label: '친구 수락', description: '내 친구 요청이 수락됐을 때' },
   { type: 'group_invite', label: '그룹 초대', description: '그룹에 초대받았을 때' },
   { type: 'group_joined', label: '그룹 참여', description: '누군가 내 그룹에 참여했을 때' },
+  { type: 'group_join_request', label: '그룹 참여 요청', description: '누군가 내 비공개 그룹에 참여를 요청했을 때' },
+  { type: 'group_join_accepted', label: '참여 요청 수락', description: '내 그룹 참여 요청이 수락됐을 때' },
   { type: 'system', label: '공지', description: '서비스 공지와 안내' },
 ]
 
@@ -51,6 +53,10 @@ export function normalizeNotification(item = {}) {
     title = '문서 댓글'; message = String(payload.message ?? '문서에 새 댓글이 달렸어요.')
   } else if (type === 'group_joined') {
     message = '새 멤버가 그룹에 참여했어요.'
+  } else if (type === 'group_join_request') {
+    message = '새 참여 요청이 도착했어요. 그룹 상세에서 수락하거나 거절할 수 있어요.'
+  } else if (type === 'group_join_accepted') {
+    message = '그룹 참여 요청이 수락됐어요.'
   }
   return {
     id: item.id,

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groupCreateBody, groupUpdateBody, normalizeGroupPreview, normalizeGroupDetail, normalizeGroupInvites, normalizeGroupRanking, normalizeGroups } from '../src/api/groups.js'
+import { groupCreateBody, groupUpdateBody, normalizeGroupPreview, normalizeGroupDetail, normalizeGroupInvites, normalizeGroupRanking, normalizeGroups, normalizeJoinRequests } from '../src/api/groups.js'
 import { validateGroup } from '../src/lib/groups.js'
 
 test('validates group fields with the server limits', () => {
@@ -22,7 +22,7 @@ test('builds the create body with only filled fields', () => {
 
 test('normalizes my groups and group search items', () => {
   assert.deepEqual(normalizeGroups({ items: [{ id: 12, name: '스터디', description: null, ownerId: 3, capacity: 10, role: 'owner', memberCount: 1 }] }), [
-    { id: '12', name: '스터디', description: '', ownerId: 3, role: 'owner', memberCount: 1, capacity: 10, isFull: false },
+    { id: '12', name: '스터디', description: '', ownerId: 3, role: 'owner', memberCount: 1, capacity: 10, visibility: 'public', isRequested: false, isFull: false },
   ])
   assert.equal(normalizeGroups({ items: [{ id: 1, name: 'a', capacity: 2, memberCount: 2, isFull: true }] })[0].isFull, true)
   assert.deepEqual(normalizeGroups(null), [])
@@ -65,4 +65,27 @@ test('builds the update body with only changed fields', () => {
   const current = { name: '스터디', description: '소개', capacity: 10 }
   assert.deepEqual(groupUpdateBody({ name: '스터디', description: '소개', capacity: '10' }, current), {})
   assert.deepEqual(groupUpdateBody({ name: ' 새 이름 ', description: '', capacity: '20' }, current), { name: '새 이름', description: '', capacity: 20 })
+})
+
+test('reads group visibility and my pending request', () => {
+  const [group] = normalizeGroups({ items: [{ id: 1, name: 'a', visibility: 'private', isRequested: true }] })
+  assert.equal(group.visibility, 'private')
+  assert.equal(group.isRequested, true)
+
+  const preview = normalizeGroupPreview({ group: { id: 1, name: 'a', visibility: 'private', memberCount: 4 }, members: [], isRequested: true })
+  assert.equal(preview.group.isRequested, true)
+  assert.equal(preview.group.memberCount, 4)
+})
+
+test('sends visibility only when it changed', () => {
+  const current = { name: '스터디', description: '', capacity: 10, visibility: 'public' }
+  assert.deepEqual(groupUpdateBody({ ...current }, current), {})
+  assert.deepEqual(groupUpdateBody({ ...current, visibility: 'private' }, current), { visibility: 'private' })
+})
+
+test('normalizes join requests', () => {
+  assert.deepEqual(normalizeJoinRequests({ items: [{ user: { id: 3, nickname: '민트', tag: '0001', totalExp: 40 }, createdAt: '2026-12-01' }, null] }), [
+    { id: 3, nickname: '민트', tag: '0001', totalExp: 40 },
+  ])
+  assert.deepEqual(normalizeJoinRequests(null), [])
 })
