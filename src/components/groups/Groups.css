@@ -86,7 +86,8 @@
 .group-detail-meta > div:not(:last-child) { padding-inline-end: 10px; margin-inline-end: 10px; border-inline-end: 1px solid #dedede; }
 .group-detail-meta dt { flex: none; color: #6b6b6b; }
 .group-detail-meta dd { margin: 0; color: #222; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.group-detail-section { margin-top: 12px; }
+.group-detail-section,
+.group-detail-tab-panel { margin-top: 12px; }
 .group-detail-section h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: var(--dashboard-text-lg); }
 .group-detail-count { border-radius: 99px; padding: 2px 8px; background: #f2f3f3; color: #555; font-size: var(--dashboard-text-xs); }
 .group-detail-section .group-search { margin-bottom: 0; }

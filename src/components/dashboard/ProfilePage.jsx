@@ -16,6 +16,7 @@ import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
 import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import { ToastViewport } from '../common/Toast.jsx'
 import { useToast } from '../common/ToastContext.js'
+import '../common/StudyCalendarModal.css'
 import './ProfilePage.css'
 
 const languageNames = {
@@ -62,7 +63,26 @@ function historyDateKey(item) {
 
 function HistoryModal({ title, items, kind, onClose, children }) {
   const [selectedDate, setSelectedDate] = useState(() => historyDateKey(items[0]))
-  const dateInputRef = useRef(null)
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const [month, setMonth] = useState(null)
+  const dateButtonRef = useRef(null)
+  const today = new Date()
+  const todayKey = localDateKey(today)
+  const year = month?.getFullYear()
+  const monthIndex = month?.getMonth()
+  const selectedDay = selectedDate ? new Date(selectedDate + 'T00:00:00') : null
+
+  function toggleCalendar() {
+    const initialDay = selectedDay ?? today
+    setMonth(new Date(initialDay.getFullYear(), initialDay.getMonth(), 1))
+    setCalendarOpen(!calendarOpen)
+  }
+
+  function pickDate(key) {
+    setSelectedDate(key)
+    setCalendarOpen(false)
+    dateButtonRef.current?.focus()
+  }
   const byDate = new Map()
   for (const item of items) {
     const key = historyDateKey(item)
@@ -72,17 +92,47 @@ function HistoryModal({ title, items, kind, onClose, children }) {
     byDate.set(key, group)
   }
   return (
-    <StandardModal title={title} className="profile-history-modal" onClose={onClose} initialFocusRef={dateInputRef}>
+    <StandardModal title={title} className="profile-history-modal" onClose={onClose} initialFocusRef={dateButtonRef}>
       <div className="profile-history-filter">
-        <label>
-          <span>날짜 선택</span>
-          <input type="date" ref={dateInputRef} value={selectedDate} max={localDateKey()}
-            onChange={(event) => setSelectedDate(event.target.value)} />
-        </label>
-        <button type="button" className="profile-section-link" disabled={!selectedDate} onClick={() => setSelectedDate('')}>
-          전체 날짜
+        <span>날짜 선택</span>
+        <button type="button" className="profile-history-date-trigger" ref={dateButtonRef}
+          aria-label={selectedDay ? `날짜 선택, ${formatDate(selectedDay)}` : '날짜 선택'}
+          aria-expanded={calendarOpen} aria-controls={calendarOpen ? 'profile-history-calendar' : undefined}
+          onClick={toggleCalendar}>
+          {formatDate(selectedDay) || '날짜 선택'}
+          <MaterialIcon name="calendar_today" size={18} />
         </button>
       </div>
+      {calendarOpen && (
+        <div id="profile-history-calendar" className="profile-history-calendar">
+          <div className="study-calendar-heading">
+            <button type="button" aria-label="이전 달" onClick={() => setMonth(new Date(year, monthIndex - 1, 1))}>
+              <MaterialIcon name="chevron_left" size={22} />
+            </button>
+            <strong aria-live="polite">{year}년 {monthIndex + 1}월</strong>
+            <button type="button" aria-label="다음 달"
+              disabled={year === today.getFullYear() && monthIndex === today.getMonth()}
+              onClick={() => setMonth(new Date(year, monthIndex + 1, 1))}>
+              <MaterialIcon name="chevron_right" size={22} />
+            </button>
+          </div>
+          <div className="study-calendar-grid" role="group" aria-label="날짜 선택">
+            {['일', '월', '화', '수', '목', '금', '토'].map((day) => <span className="study-calendar-weekday" key={day}>{day}</span>)}
+            {Array.from({ length: month.getDay() }, (_, index) => <span key={index} aria-hidden="true" />)}
+            {Array.from({ length: new Date(year, monthIndex + 1, 0).getDate() }, (_, index) => {
+              const day = new Date(year, monthIndex, index + 1)
+              const key = localDateKey(day)
+              return (
+                <button type="button" key={key} className="study-calendar-date"
+                  aria-label={formatDate(day)} aria-current={key === todayKey ? 'date' : undefined}
+                  aria-pressed={key === selectedDate} disabled={key > todayKey} onClick={() => pickDate(key)}>
+                  {index + 1}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
       {[...byDate].map(([key, group]) => (
         <section className="profile-history-day" key={key}>
           <h3>{formatDate(group[0].createdAt) || '날짜 미상'}</h3>
@@ -118,7 +168,7 @@ function ExpHistory() {
     <article className="profile-type-card">
       <div className="profile-section-heading">
         <div><h3>최근 획득 XP</h3><p>문제를 맞혀 얻은 경험치예요.</p></div>
-        <button type="button" className="profile-section-link" disabled={!rows.length} onClick={() => setShowHistory(true)}>더 보기</button>
+        <button type="button" className="profile-section-link" disabled={!rows.length} onClick={() => setShowHistory(true)}>더보기</button>
       </div>
       <LoadingTransition loading={!failed && !exp} skeleton={<LoadingSkeleton variant="history" label="경험치 기록을 불러오는 중" />}>
         {rows.length ? (
@@ -190,7 +240,7 @@ function SubmissionHistory() {
     <article className="profile-type-card">
       <div className="profile-section-heading">
         <div><h3>제출 기록</h3><p>최근에 제출한 답안이에요.</p></div>
-        <button type="button" className="profile-section-link" disabled={!items.length} onClick={() => setShowHistory(true)}>더 보기</button>
+        <button type="button" className="profile-section-link" disabled={!items.length} onClick={() => setShowHistory(true)}>더보기</button>
       </div>
       <LoadingTransition loading={loading && !items.length} skeleton={<LoadingSkeleton variant="history" label="제출 기록을 불러오는 중" />}>
         {items.length ? (
