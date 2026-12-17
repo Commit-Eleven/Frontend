@@ -1,22 +1,31 @@
 import { MaterialIcon } from './MaterialIcon.jsx';
 import { memo, useEffect, useRef, useState } from 'react'
 import { authorizationHeaders } from '../../api/auth.js'
-import { fetchTags, toLanguageCode } from '../../api/learning.js'
+import { fetchTags, toLanguageCode, updateLanguageLevel } from '../../api/learning.js'
 import { updateStudyLanguage } from '../../api/community.js'
 import { icon } from '../../lib/assets.js'
 import { codingLanguages } from '../../data/navigation.js'
+import { hasSavedStudyLevel, readStudyLevel, saveStudyLevel } from '../../lib/studyLevel.js'
 import { hasSolvedToday as readHasSolvedToday, solvedProblemEvent } from '../../lib/studyActivity.js'
 import { selectCodingLanguage, useCodingLanguage } from '../../hooks/useCodingLanguage.js'
+import { useToast } from './ToastContext.js'
+import { LanguageLevelModal } from './LanguageLevelModal.jsx'
 import { StudyCalendarModal } from './StudyCalendarModal.jsx'
 import './Stats.css'
 
 export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasSolvedToday = false }) {
   const language = useCodingLanguage()
+  const notify = useToast()
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [languageOpen, setLanguageOpen] = useState(false)
   const [languageError, setLanguageError] = useState('')
-  const [savingLanguage, setSavingLanguage] = useState(false)
+  const [pendingLanguage, setPendingLanguage] = useState(null)
+  const [selectedLevel, setSelectedLevel] = useState('')
+  const [levelModalOpen, setLevelModalOpen] = useState(false)
+  const [levelError, setLevelError] = useState('')
+  const [savingLevel, setSavingLevel] = useState(false)
   const [availableLanguages, setAvailableLanguages] = useState(codingLanguages)
+  const levelRequest = useRef(false)
   const languageRef = useRef(null)
   const [solvedToday, setSolvedToday] = useState(readHasSolvedToday)
   const loggedIn = Boolean(authorizationHeaders().Authorization)
@@ -37,10 +46,14 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
         setAvailableLanguages(codingLanguages.filter((option) => codes.includes(option.code)))
       })
       .catch(() => {
-        if (!controller.signal.aborted) setLanguageError('사용 가능한 언어를 불러오지 못했어요.')
+        if (!controller.signal.aborted) {
+          const message = '사용 가능한 언어를 불러오지 못했어요.'
+          setLanguageError(message)
+          notify(message, { tone: 'error' })
+        }
       })
     return () => controller.abort()
-  }, [languageOpen, loggedIn])
+  }, [languageOpen, loggedIn, notify])
 
   useEffect(() => {
     if (!languageOpen) return undefined
@@ -60,18 +73,45 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
     }
   }, [languageOpen])
 
-  const selectLanguage = async (nextLanguage) => {
-    if (savingLanguage) return
+  const selectLanguage = (nextLanguage) => {
+    if (savingLevel || levelRequest.current) return
     setLanguageError('')
-    setSavingLanguage(true)
+    setLanguageOpen(false)
+    setPendingLanguage(nextLanguage)
+    setSelectedLevel(hasSavedStudyLevel(nextLanguage.code) ? readStudyLevel(nextLanguage.code) : '')
+    setLevelError('')
+    setLevelModalOpen(true)
+  }
+
+  const closeLevelModal = () => {
+    setLevelModalOpen(false)
+    setPendingLanguage(null)
+    setSelectedLevel('')
+    setLevelError('')
+  }
+
+  const saveSelectedLevel = async () => {
+    if (!pendingLanguage || !selectedLevel || levelRequest.current) return
+    levelRequest.current = true
+    setSavingLevel(true)
     try {
-      if (loggedIn) await updateStudyLanguage(nextLanguage.code)
-      selectCodingLanguage(nextLanguage)
-      setLanguageOpen(false)
-    } catch (error) {
-      setLanguageError(error.message || '언어를 변경하지 못했어요.')
+      if (loggedIn) {
+        await updateLanguageLevel(pendingLanguage.code, selectedLevel)
+        await updateStudyLanguage(pendingLanguage.code)
+      }
+      saveStudyLevel(selectedLevel, pendingLanguage.code)
+      selectCodingLanguage(pendingLanguage)
+      closeLevelModal()
+      notify('학습 설정을 저장했어요.', { tone: 'success' })
+    } catch (requestError) {
+      const message = requestError.status === 401
+        ? '로그인 세션이 만료됐어요. 다시 로그인해 주세요.'
+        : requestError.message || '학습 설정을 저장하지 못했어요. 다시 시도해 주세요.'
+      setLevelError(message)
+      notify(message, { tone: 'error' })
     } finally {
-      setSavingLanguage(false)
+      levelRequest.current = false
+      setSavingLevel(false)
     }
   }
 
@@ -105,7 +145,7 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
                       type="button"
                       className={'language-menu-item' + (isSelected ? ' is-selected' : '')}
                       role="menuitemradio"
-                      disabled={savingLanguage}
+                      disabled={savingLevel}
                       aria-checked={isSelected}
                       onClick={() => selectLanguage(option)}
                     >
@@ -127,6 +167,17 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
         <b>{streakDays}일</b>
       </button>
       {calendarOpen && <StudyCalendarModal loggedIn={loggedIn} onClose={() => setCalendarOpen(false)} />}
+      {levelModalOpen && pendingLanguage && (
+        <LanguageLevelModal
+          languageLabel={pendingLanguage.label}
+          selectedLevel={selectedLevel}
+          onSelectLevel={(code) => { setSelectedLevel(code); setLevelError('') }}
+          onSubmit={saveSelectedLevel}
+          onClose={closeLevelModal}
+          saving={savingLevel}
+          error={levelError}
+        />
+      )}
     </div>
   )
 })
