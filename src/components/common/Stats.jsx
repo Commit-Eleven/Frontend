@@ -79,9 +79,17 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
     setSavingLevel(true)
     try {
       const savedLevel = loggedIn ? (await fetchLanguageLevel(nextLanguage.code)).level : readStudyLevel(nextLanguage.code)
+      if (savedLevel) {
+        if (nextLanguage.code !== language.code) {
+          if (loggedIn) await updateLearningSettings({ language: nextLanguage.code })
+          selectCodingLanguage(nextLanguage)
+        }
+        setLanguageOpen(false)
+        return
+      }
       setLanguageOpen(false)
       setPendingLanguage(nextLanguage)
-      setSelectedLevel(savedLevel ?? '')
+      setSelectedLevel('')
       setLevelError('')
       setLevelModalOpen(true)
     } catch (error) {
