@@ -51,6 +51,8 @@ export function normalizeGroup(item = {}) {
     role: item.role ?? null,
     memberCount: Number(item.memberCount ?? 0),
     capacity: item.capacity ?? null,
+    visibility: item.visibility === 'private' ? 'private' : 'public',
+    isRequested: Boolean(item.isRequested),
     isFull: Boolean(item.isFull ?? (item.capacity && Number(item.memberCount) >= Number(item.capacity))),
   }
 }
@@ -76,11 +78,11 @@ export function normalizeGroupDetail(data = {}) {
   }
 }
 
-/** 그룹 미리보기 응답({ group, owner, members, isMember, myRole })을 화면용으로 바꿉니다. */
+/** 그룹 미리보기 응답({ group, owner, members, isMember, isRequested, myRole })을 화면용으로 바꿉니다. */
 export function normalizeGroupPreview(data = {}) {
   const members = Array.isArray(data.members) ? data.members : []
   return {
-    group: normalizeGroup({ ...data.group, memberCount: data.group?.memberCount ?? members.length }),
+    group: normalizeGroup({ ...data.group, isRequested: data.isRequested, memberCount: data.group?.memberCount ?? members.length }),
     owner: data.owner ? { id: data.owner.id, nickname: String(data.owner.nickname ?? ''), tag: data.owner.tag ?? '' } : null,
     members: members.map((member) => ({
       id: member.id,
@@ -102,6 +104,7 @@ export function groupUpdateBody(next, current = {}) {
   if (description !== String(current.description ?? '')) body.description = description
   const capacity = Number(next.capacity)
   if (next.capacity !== '' && Number.isInteger(capacity) && capacity !== Number(current.capacity)) body.capacity = capacity
+  if (next.visibility && next.visibility !== current.visibility) body.visibility = next.visibility
   return body
 }
 
@@ -152,9 +155,40 @@ export function updateGroup(groupId, body, { signal } = {}) {
   return request({ url: groupPath(groupId), method: 'PATCH', data: body, signal })
 }
 
-/** POST /groups/join — 그룹 참여 */
+/** POST /groups/join — 그룹 참여. 공개 그룹은 { status: 'joined' }, 비공개 그룹은 요청만 보내고 { status: 'requested' }를 받습니다. */
 export function joinGroup(groupId, { signal } = {}) {
   return request({ url: '/groups/join', method: 'POST', data: { group_id: Number(groupId) }, signal })
+}
+
+/** POST /groups/{id}/leave — 그룹 나가기(방장은 불가) */
+export function leaveGroup(groupId, { signal } = {}) {
+  return request({ url: groupPath(groupId) + '/leave', method: 'POST', signal })
+}
+
+/** DELETE /groups/{id}/join-requests/me — 내가 보낸 참여 요청 취소 */
+export function cancelJoinRequest(groupId, { signal } = {}) {
+  return request({ url: groupPath(groupId) + '/join-requests/me', method: 'DELETE', signal })
+}
+
+/** 참여 요청 목록 응답({ items })을 화면용 사용자 배열로 바꿉니다. */
+export function normalizeJoinRequests(data) {
+  return listOf(data).filter((item) => item?.user?.id !== undefined).map(({ user }) => ({
+    id: user.id,
+    nickname: String(user.nickname ?? ''),
+    tag: user.tag ?? '',
+    totalExp: Number(user.totalExp ?? 0),
+  }))
+}
+
+/** GET /groups/{id}/join-requests — 받은 참여 요청(방장만 조회 가능) */
+export async function fetchJoinRequests(groupId, { signal } = {}) {
+  return normalizeJoinRequests(await request({ url: groupPath(groupId) + '/join-requests', method: 'GET', signal }))
+}
+
+/** POST /groups/{id}/join-requests/{userId}/accept·reject — 참여 요청 수락·거절(방장만 가능) */
+export function respondJoinRequest(groupId, userId, accept, { signal } = {}) {
+  const action = accept ? '/accept' : '/reject'
+  return request({ url: groupPath(groupId) + '/join-requests/' + encodeURIComponent(userId) + action, method: 'POST', signal })
 }
 
 /** POST /groups/{id}/invites — 그룹에 사용자 초대 */

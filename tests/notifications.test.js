@@ -10,6 +10,8 @@ test('normalizes system and invite notifications', () => {
   const invite = normalizeNotification({ id: 2, type: 'group_invite', payload: { groupId: 3 }, isRead: true })
   assert.equal(invite.title, '그룹 초대')
   assert.equal(invite.isRead, true)
+  assert.equal(normalizeNotification({ id: 3, type: 'group_join_request' }).title, '그룹 참여 요청')
+  assert.match(normalizeNotification({ id: 4, type: 'group_join_accepted' }).message, /수락됐어요/)
 })
 
 test('normalizes the notification list response', () => {

@@ -91,6 +91,8 @@ export function NotificationSettings({ loggedIn }) {
 const notificationTargets = {
   group_invite: '그룹',
   group_joined: '그룹',
+  group_join_request: '그룹',
+  group_join_accepted: '그룹',
   friend_request: '친구',
   friend_accepted: '친구',
 }

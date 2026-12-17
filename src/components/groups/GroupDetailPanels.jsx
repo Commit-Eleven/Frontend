@@ -14,13 +14,14 @@ function MetaItem({ label, children }) {
   return <div><dt>{label}</dt><dd>{children}</dd></div>;
 }
 
-export function GroupDetailMeta({ memberCount, capacity, locked, isFull, ownerName, isOwner, rank }) {
+export function GroupDetailMeta({ memberCount, capacity, visibility, locked, isFull, ownerName, isOwner, rank }) {
   return (
     <dl className="group-detail-meta">
       <MetaItem label="인원">{capacity ? `${memberCount} / ${capacity}명` : `${memberCount}명`}</MetaItem>
+      <MetaItem label="공개 범위">{visibility === 'private' ? '비공개' : '공개'}</MetaItem>
       {locked ? (
         <>
-          <MetaItem label="상태">{isFull ? '정원 마감' : '참여 가능'}</MetaItem>
+          <MetaItem label="상태">{isFull ? '정원 마감' : visibility === 'private' ? '승인 후 참여' : '참여 가능'}</MetaItem>
           {ownerName && <MetaItem label="방장">{ownerName}</MetaItem>}
         </>
       ) : (
@@ -30,6 +31,26 @@ export function GroupDetailMeta({ memberCount, capacity, locked, isFull, ownerNa
         </>
       )}
     </dl>
+  );
+}
+
+const VISIBILITY_OPTIONS = [
+  { value: 'public', label: '공개', description: '누구나 바로 참여할 수 있어요.' },
+  { value: 'private', label: '비공개', description: '방장이 참여 요청을 수락해야 들어올 수 있어요. 멤버 명단은 멤버에게만 보여요.' },
+];
+
+export function GroupVisibilityField({ value, onChange }) {
+  return (
+    <fieldset className="group-visibility">
+      <legend>공개 범위</legend>
+      {VISIBILITY_OPTIONS.map((option) => (
+        <label key={option.value}>
+          <input type="radio" name="group-visibility" value={option.value}
+            checked={value === option.value} onChange={() => onChange(option.value)} />
+          <span><strong>{option.label}</strong><small>{option.description}</small></span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

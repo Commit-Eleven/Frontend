@@ -16,17 +16,21 @@ import {
   GROUP_NAME_MAX,
   acceptGroupInvite,
   canUseGroupApi,
+  cancelJoinRequest,
   createGroup,
   deleteGroup,
   fetchGroup,
   fetchGroupPreview,
   fetchGroupRanking,
+  fetchJoinRequests,
   fetchMyGroupInvites,
   fetchMyGroups,
   inviteToGroup,
   groupUpdateBody,
   joinGroup,
+  leaveGroup,
   rejectGroupInvite,
+  respondJoinRequest,
   searchGroups,
   transferGroupOwner,
   updateGroup,
@@ -36,7 +40,7 @@ import { isAnonymousUiPreview } from '../../lib/uiPreview.js'
 import { LocalPreviewNotice } from '../common/LocalPreviewNotice.jsx'
 import { ToastViewport } from '../common/Toast.jsx'
 import { useToast } from '../common/ToastContext.js'
-import { GroupDetailMeta, GroupInviteSearch, GroupSearchForm } from './GroupDetailPanels.jsx'
+import { GroupDetailMeta, GroupInviteSearch, GroupSearchForm, GroupVisibilityField } from './GroupDetailPanels.jsx'
 import './Groups.css'
 
 const emptyGroup = () => ({ name: '', description: '', capacity: String(GROUP_CAPACITY_DEFAULT) })
@@ -113,6 +117,77 @@ function InviteMembers({ groupId, memberIds, dialogRef }) {
   )
 }
 
+/** 방장에게만 보이는 참여 요청 목록입니다. 요청이 없으면 그리지 않습니다. */
+function JoinRequests({ groupId, onAccepted }) {
+  const notify = useToast()
+  const [requests, setRequests] = useState([])
+  const [busyId, setBusyId] = useState(null)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchJoinRequests(groupId, { signal: controller.signal })
+      .then(setRequests)
+      .catch((error) => { if (!isAbort(error)) setMessage(groupErrorMessage(error, '참여 요청을 불러오지 못했어요.')) })
+    return () => controller.abort()
+  }, [groupId])
+
+  async function respond(person, accept) {
+    if (busyId !== null) return
+    setBusyId(person.id); setMessage('')
+    try {
+      await respondJoinRequest(groupId, person.id, accept)
+      setRequests((list) => list.filter((item) => item.id !== person.id))
+      notify(accept ? `${displayName(person)}님이 그룹에 참여했어요.` : `${displayName(person)}님의 요청을 거절했어요.`)
+      if (accept) onAccepted()
+    } catch (error) {
+      // 그사이 신청한 사람이 요청을 취소한 경우입니다.
+      if (error.status === 404) {
+        setRequests((list) => list.filter((item) => item.id !== person.id))
+        setMessage('이미 취소된 요청이에요.')
+      } else setMessage(groupErrorMessage(error, '요청을 처리하지 못했어요.'))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  if (!requests.length && !message) return null
+  return (
+    <section className="group-invites group-join-requests" aria-label="참여 요청">
+      <h2>참여 요청 <span>{requests.length}</span></h2>
+      <ul>
+        {requests.map((person) => (
+          <li key={person.id}>
+            <div>
+              <strong>{displayName(person)}</strong>
+              <small>{person.totalExp.toLocaleString()} XP</small>
+            </div>
+            <div className="group-invite-actions">
+              <button type="button" className="group-secondary" disabled={busyId !== null} aria-label={`${displayName(person)} 거절`} onClick={() => respond(person, false)}>거절</button>
+              <button type="button" className="group-primary" disabled={busyId !== null} aria-label={`${displayName(person)} 수락`} onClick={() => respond(person, true)}>수락</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {message && <p className="group-error" role="alert">{message}</p>}
+    </section>
+  )
+}
+
+function confirmCopy(confirm, group) {
+  if (confirm.type === 'delete') return { title: '그룹 삭제', text: '그룹을 삭제할까요? 멤버 기록도 함께 사라지고 되돌릴 수 없어요.', action: '삭제하기' }
+  if (confirm.type === 'leave') {
+    return {
+      title: '그룹 나가기',
+      text: group.visibility === 'private'
+        ? '그룹에서 나갈까요? 다시 들어오려면 방장이 참여 요청을 수락해야 해요.'
+        : '그룹에서 나갈까요? 나중에 다시 참여할 수 있어요.',
+      action: '나가기',
+    }
+  }
+  return { title: '방장 위임', text: `${displayName(confirm.member)}님에게 방장을 넘길까요? 나는 멤버가 돼요.`, action: '넘기기' }
+}
+
 function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const notify = useToast()
   const [state, setState] = useState({ loading: true, data: null, ranking: null, rankingError: '', error: '' })
@@ -174,9 +249,10 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
     if (joining || lockedGroup.isFull) return
     setJoining(true); setMessage('')
     try {
-      await joinGroup(groupId)
+      const result = await joinGroup(groupId)
       setConfirm(null)
-      onChanged(`'${lockedGroup?.name || '그룹'}'에 참여했어요.`)
+      if (result?.status === 'requested') notify('참여 요청을 보냈어요. 방장이 수락하면 참여할 수 있어요.')
+      else onChanged(`'${lockedGroup?.name || '그룹'}'에 참여했어요.`)
       setState((current) => ({ ...current, loading: true }))
       setReloadKey((key) => key + 1)
     } catch (error) {
@@ -186,6 +262,24 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
     }
   }
 
+  async function cancelRequest() {
+    if (joining) return
+    setJoining(true); setMessage('')
+    try {
+      await cancelJoinRequest(groupId)
+      notify('참여 요청을 취소했어요.')
+    } catch (error) {
+      // 이미 수락되거나 거절된 요청이면 다시 불러와 지금 상태를 보여줍니다.
+      if (error.status !== 404) {
+        setMessage(groupErrorMessage(error, '참여 요청을 취소하지 못했어요.'))
+        return
+      }
+    } finally {
+      setJoining(false)
+    }
+    setReloadKey((key) => key + 1)
+  }
+
   async function runConfirmed() {
     if (!confirm || busy) return
     setBusy(true); setMessage('')
@@ -193,6 +287,12 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
       if (confirm.type === 'delete') {
         await deleteGroup(groupId)
         onChanged('그룹을 삭제했어요.')
+        onClose()
+        return
+      }
+      if (confirm.type === 'leave') {
+        await leaveGroup(groupId)
+        onChanged(`'${group.name}' 그룹에서 나왔어요.`)
         onClose()
         return
       }
@@ -222,11 +322,11 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
     try {
       await updateGroup(groupId, body)
       setEditing(null)
-      notify('그룹 정보를 수정했어요.')
+      notify('그룹 설정을 저장했어요.')
       setReloadKey((key) => key + 1)
       onChanged()
     } catch (error) {
-      setMessage(groupErrorMessage(error, '그룹 정보를 수정하지 못했어요.'))
+      setMessage(groupErrorMessage(error, '그룹 설정을 저장하지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -237,6 +337,10 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
   const group = data?.group
   const members = data?.members ?? []
   const isOwner = data?.myRole === 'owner'
+  const canInvite = isOwner || group?.visibility !== 'private'
+  const needsApproval = lockedGroup?.visibility === 'private'
+  const isPending = needsApproval && lockedGroup.isRequested
+  const copy = confirm && confirm.type !== 'join' ? confirmCopy(confirm, group) : null
 
   const displayGroup = group ?? lockedGroup
 
@@ -254,16 +358,21 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
                 <MaterialIcon name="more_horiz" size={22} />
               </button>
               <div id="group-detail-actions" className="group-more-popover" ref={actionsRef} popover="auto">
-                <button type="button" onClick={() => {
+                {canInvite && <button type="button" onClick={() => {
                   actionsRef.current.hidePopover()
                   inviteDialogRef.current?.showModal()
-                }}>멤버 초대</button>
+                }}>멤버 초대</button>}
+                {!isOwner && <button type="button" className="group-more-danger" onClick={() => {
+                  actionsRef.current.hidePopover()
+                  setMessage('')
+                  setConfirm({ type: 'leave' })
+                }}>그룹 나가기</button>}
                 {isOwner && <>
                   <button type="button" onClick={() => {
                     actionsRef.current.hidePopover()
                     setMessage('')
-                    setEditing({ name: group.name, description: group.description, capacity: String(group.capacity ?? '') })
-                  }}>그룹 정보 수정</button>
+                    setEditing({ name: group.name, description: group.description, capacity: String(group.capacity ?? ''), visibility: group.visibility })
+                  }}>그룹 설정</button>
                   <button type="button" className="group-more-danger" onClick={() => {
                     actionsRef.current.hidePopover()
                     setConfirm({ type: 'delete' })
@@ -275,7 +384,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
         </div>
         {!loading && !error && displayGroup && (
           <GroupDetailMeta memberCount={locked ? displayGroup.memberCount : members.length}
-            capacity={displayGroup.capacity} locked={locked} isFull={displayGroup.isFull}
+            capacity={displayGroup.capacity} visibility={displayGroup.visibility} locked={locked} isFull={displayGroup.isFull}
             ownerName={info?.owner ? displayName(info.owner) : null}
             isOwner={isOwner} rank={ranking?.myRank} />
         )}
@@ -299,20 +408,30 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
           ) : null}
           <section className="group-detail-section group-join-section" aria-label="그룹 참여">
             <div className="group-join-content">
-              <p>{lockedGroup.isFull ? '정원이 가득 찼어요.' : '참여하면 그룹 랭킹과 멤버 경험치를 볼 수 있어요.'}</p>
-              <button type="button" className="group-primary" disabled={lockedGroup.isFull || joining} onClick={() => { setMessage(''); setConfirm({ type: 'join' }) }}>
-                {lockedGroup.isFull ? '정원 마감' : joining ? <BounceLoader label="참여 중…" /> : '참여하기'}
-              </button>
+              <p>{isPending ? '참여 요청을 보냈어요. 방장이 수락하면 참여할 수 있어요.'
+                : lockedGroup.isFull ? '정원이 가득 찼어요.'
+                : needsApproval ? '비공개 그룹이에요. 방장이 참여 요청을 수락하면 들어갈 수 있어요.'
+                : '참여하면 그룹 랭킹과 멤버 경험치를 볼 수 있어요.'}</p>
+              {isPending ? (
+                <button type="button" className="group-secondary" disabled={joining} onClick={cancelRequest}>
+                  {joining ? <BounceLoader label="취소 중…" /> : '요청 취소'}
+                </button>
+              ) : (
+                <button type="button" className="group-primary" disabled={lockedGroup.isFull || joining} onClick={() => { setMessage(''); setConfirm({ type: 'join' }) }}>
+                  {lockedGroup.isFull ? '정원 마감' : joining ? <BounceLoader label="처리 중…" /> : needsApproval ? '참여 요청' : '참여하기'}
+                </button>
+              )}
             </div>
+            {!confirm && message && <p className="group-error" role="alert">{message}</p>}
           </section>
           {confirm?.type === 'join' && (
-            <StandardModal title="그룹에 참여할까요?" descriptionId="group-join-copy"
+            <StandardModal title={needsApproval ? '참여 요청을 보낼까요?' : '그룹에 참여할까요?'} descriptionId="group-join-copy"
               onClose={() => setConfirm(null)} closeDisabled={joining} initialFocusRef={cancelJoinRef}>
-              <p id="group-join-copy">‘{lockedGroup.name}’ 그룹에 참여합니다.</p>
+              <p id="group-join-copy">{needsApproval ? `‘${lockedGroup.name}’ 그룹의 방장에게 참여 요청을 보냅니다.` : `‘${lockedGroup.name}’ 그룹에 참여합니다.`}</p>
               {message && <p className="group-error" role="alert">{message}</p>}
               <div className="standard-modal-actions">
                 <button type="button" className="standard-modal-primary" disabled={joining || lockedGroup.isFull} onClick={join}>
-                  {joining ? <BounceLoader label="참여 중…" /> : '참여하기'}
+                  {joining ? <BounceLoader label="처리 중…" /> : needsApproval ? '요청 보내기' : '참여하기'}
                 </button>
                 <button ref={cancelJoinRef} type="button" className="standard-modal-secondary" disabled={joining} onClick={() => setConfirm(null)}>취소하기</button>
               </div>
@@ -320,6 +439,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
           )}
         </>
         : <>
+          {isOwner && <JoinRequests groupId={groupId} onAccepted={() => { setReloadKey((key) => key + 1); onChanged() }} />}
           <section className="group-detail-section">
             <h2>그룹 랭킹</h2>
             {rankingError ? <p className="group-detail-state">{rankingError}</p>
@@ -352,7 +472,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
           </section>
 
           {editing && (
-            <StandardModal dismissOnBackdrop={false} title="그룹 정보 수정" onClose={() => { setEditing(null); setMessage('') }} closeDisabled={busy}>
+            <StandardModal dismissOnBackdrop={false} title="그룹 설정" onClose={() => { setEditing(null); setMessage('') }} closeDisabled={busy}>
               <form className="group-edit-form" onSubmit={saveEdit}>
                 <label className="group-field">그룹명
                   <input value={editing.name} maxLength={GROUP_NAME_MAX} onChange={(event) => setEditing({ ...editing, name: event.target.value })} />
@@ -363,6 +483,7 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
                 <label className="group-field">정원 ({GROUP_CAPACITY_MIN}~{GROUP_CAPACITY_MAX}명, 현재 멤버 수보다 작게는 못 줄여요)
                   <input type="number" min={GROUP_CAPACITY_MIN} max={GROUP_CAPACITY_MAX} value={editing.capacity} onChange={(event) => setEditing({ ...editing, capacity: event.target.value })} />
                 </label>
+                <GroupVisibilityField value={editing.visibility} onChange={(visibility) => setEditing({ ...editing, visibility })} />
                 {message && <p className="group-error" role="alert">{message}</p>}
                 <div className="standard-modal-actions">
                   <button type="submit" className="standard-modal-primary" disabled={busy}>{busy ? <BounceLoader label="저장 중…" /> : '저장하기'}</button>
@@ -373,14 +494,12 @@ function GroupDetail({ groupId, preview, onClose, onChanged }) {
           )}
           <InviteMembers groupId={groupId} memberIds={members.map((member) => member.id)} dialogRef={inviteDialogRef} />
 
-          {confirm && (
-            <StandardModal title={confirm.type === 'delete' ? '그룹 삭제' : '방장 위임'} role="alertdialog" descriptionId="group-confirm-copy" onClose={() => setConfirm(null)} closeDisabled={busy}>
-              <p id="group-confirm-copy" className="standard-modal-copy">{confirm.type === 'delete'
-                ? '그룹을 삭제할까요? 멤버 기록도 함께 사라지고 되돌릴 수 없어요.'
-                : `${displayName(confirm.member)}님에게 방장을 넘길까요? 나는 멤버가 돼요.`}</p>
+          {copy && (
+            <StandardModal title={copy.title} role="alertdialog" descriptionId="group-confirm-copy" onClose={() => setConfirm(null)} closeDisabled={busy}>
+              <p id="group-confirm-copy" className="standard-modal-copy">{copy.text}</p>
               <div className="standard-modal-actions">
-                <button type="button" className={confirm.type === 'delete' ? 'standard-modal-danger' : 'standard-modal-primary'} onClick={runConfirmed} disabled={busy}>
-                  {busy ? <BounceLoader label="처리 중…" /> : confirm.type === 'delete' ? '삭제하기' : '넘기기'}
+                <button type="button" className={confirm.type === 'owner' ? 'standard-modal-primary' : 'standard-modal-danger'} onClick={runConfirmed} disabled={busy}>
+                  {busy ? <BounceLoader label="처리 중…" /> : copy.action}
                 </button>
                 <button type="button" className="standard-modal-secondary" onClick={() => setConfirm(null)} disabled={busy}>취소하기</button>
               </div>
@@ -491,8 +610,8 @@ function FindGroups({ myGroupIds, onOpen, preview = false }) {
               const member = myGroupIds.includes(group.id)
               return (
                 <GroupCard group={group} key={group.id} onOpen={() => onOpen(group)}>
-                  {(member || group.isFull) && (
-                    <span className="group-category">{member ? '참여 중' : '정원 마감'}</span>
+                  {(member || group.isFull || group.visibility === 'private') && (
+                    <span className="group-category">{member ? '참여 중' : group.isRequested && group.visibility === 'private' ? '요청 중' : group.isFull ? '정원 마감' : '비공개'}</span>
                   )}
                 </GroupCard>
               )
