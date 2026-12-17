@@ -92,6 +92,7 @@ function JourneyApp({ language, activeHomeItem, onHomeItemChange }) {
           activeItem={activeHomeItem}
           onActiveItemChange={onHomeItemChange}
           journey={journey.journey}
+          savedLevel={journey.savedLevel}
           completed={journey.completed}
           active={journey.active}
           selectedId={journey.selectedId}

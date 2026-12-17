@@ -11,6 +11,7 @@ import {
   normalizeUnit,
   toLanguageCode,
   updateLanguageLevel,
+  updateLearningSettings,
 } from '../src/api/learning.js'
 
 function mockApi(context, respond) {
@@ -73,6 +74,19 @@ test('언어별 등급 조회와 저장은 언어별 API 경로를 사용한다'
   })
   assert.deepEqual(await updateLanguageLevel('js', 'advanced'), {
     language: 'javascript', level: 'advanced', required: false,
+  })
+})
+
+test('학습 언어를 변경할 때 언어와 등급을 한 요청에 전달한다', async (context) => {
+  mockApi(context, async (config) => {
+    assert.equal(apiClient.getUri(config), '/api/users/me/learning')
+    assert.equal(config.method, 'PATCH')
+    assert.deepEqual(config.data, { language: 'python', level: 'intermediate' })
+    return { data: { data: { studyLanguage: 'python', studyLevel: 'intermediate' } } }
+  })
+  assert.deepEqual(await updateLearningSettings({ language: 'python', level: 'intermediate' }), {
+    studyLanguage: 'python',
+    studyLevel: 'intermediate',
   })
 })
 

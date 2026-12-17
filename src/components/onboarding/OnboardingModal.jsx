@@ -37,7 +37,7 @@ export function OnboardingModal() {
     setSaving(true); setError('')
     try {
       await completeOnboarding({ language, level })
-      saveStudyLevel(level)
+      saveStudyLevel(level, language)
       setOptions(null)
       const option = codingLanguages.find((item) => item.code === language)
       if (option) selectCodingLanguage(option)

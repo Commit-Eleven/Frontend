@@ -5,7 +5,7 @@ import { authorizationHeaders } from '../../api/auth.js';
 import { updateLanguageLevel } from '../../api/learning.js';
 import { useToast } from '../common/ToastContext.js';
 import { LanguageLevelModal } from '../common/LanguageLevelModal.jsx';
-import { hasSavedStudyLevel, readStudyLevel, saveStudyLevel } from '../../lib/studyLevel.js';
+import { saveStudyLevel } from '../../lib/studyLevel.js';
 import { Stats } from '../common/Stats.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { MobileNav } from './MobileNav.jsx';
@@ -23,13 +23,14 @@ import { pathForHomeItem } from '../../app/routes.js';
 import './Home.css';
 
 export function Home(props) {
-  const { language, activeItem, onActiveItemChange, onSelect, onLogout } = props;
+  const { language, savedLevel, activeItem, onActiveItemChange, onSelect, onLogout } = props;
   const summary = useDashboardSummary();
   const notify = useToast();
   const loggedIn = Boolean(authorizationHeaders().Authorization);
   const [transitionStage, setTransitionStage] = useState('entering');
   const [levelModalOpen, setLevelModalOpen] = useState(false);
-  const [selectedLevel, setSelectedLevel] = useState('');
+  const [chosenLevel, setChosenLevel] = useState(null);
+  const selectedLevel = chosenLevel ?? savedLevel ?? '';
   const [savingLevel, setSavingLevel] = useState(false);
   const [levelError, setLevelError] = useState('');
   const levelRequest = useRef(false);
@@ -55,10 +56,10 @@ export function Home(props) {
   }, [activeItem, language.code, onActiveItemChange, onSelect]);
 
   const openLevelModal = useCallback(() => {
-    setSelectedLevel(hasSavedStudyLevel(language.code) ? readStudyLevel(language.code) : '');
+    setChosenLevel(null);
     setLevelError('');
     setLevelModalOpen(true);
-  }, [language.code]);
+  }, []);
 
   const openLearning = useCallback(() => {
     if (levelRequest.current) return;
@@ -68,7 +69,7 @@ export function Home(props) {
 
   const closeLevelModal = () => {
     setLevelModalOpen(false);
-    setSelectedLevel('');
+    setChosenLevel(null);
     setLevelError('');
   };
 
@@ -111,7 +112,7 @@ export function Home(props) {
         <LanguageLevelModal
           languageLabel={language.label}
           selectedLevel={selectedLevel}
-          onSelectLevel={(code) => { setSelectedLevel(code); setLevelError('') }}
+          onSelectLevel={(code) => { setChosenLevel(code); setLevelError('') }}
           onSubmit={saveSelectedLevel}
           onClose={closeLevelModal}
           saving={savingLevel}

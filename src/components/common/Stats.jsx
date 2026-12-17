@@ -1,11 +1,10 @@
 import { MaterialIcon } from './MaterialIcon.jsx';
 import { memo, useEffect, useRef, useState } from 'react'
 import { authorizationHeaders } from '../../api/auth.js'
-import { fetchTags, toLanguageCode, updateLanguageLevel } from '../../api/learning.js'
-import { updateStudyLanguage } from '../../api/community.js'
+import { fetchLanguageLevel, fetchTags, toLanguageCode, updateLearningSettings } from '../../api/learning.js'
 import { icon } from '../../lib/assets.js'
 import { codingLanguages } from '../../data/navigation.js'
-import { hasSavedStudyLevel, readStudyLevel, saveStudyLevel } from '../../lib/studyLevel.js'
+import { readStudyLevel, saveStudyLevel } from '../../lib/studyLevel.js'
 import { hasSolvedToday as readHasSolvedToday, solvedProblemEvent } from '../../lib/studyActivity.js'
 import { selectCodingLanguage, useCodingLanguage } from '../../hooks/useCodingLanguage.js'
 import { useToast } from './ToastContext.js'
@@ -73,14 +72,26 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
     }
   }, [languageOpen])
 
-  const selectLanguage = (nextLanguage) => {
-    if (savingLevel || levelRequest.current) return
+  const selectLanguage = async (nextLanguage) => {
+    if (levelRequest.current) return
     setLanguageError('')
-    setLanguageOpen(false)
-    setPendingLanguage(nextLanguage)
-    setSelectedLevel(hasSavedStudyLevel(nextLanguage.code) ? readStudyLevel(nextLanguage.code) : '')
-    setLevelError('')
-    setLevelModalOpen(true)
+    levelRequest.current = true
+    setSavingLevel(true)
+    try {
+      const savedLevel = loggedIn ? (await fetchLanguageLevel(nextLanguage.code)).level : readStudyLevel(nextLanguage.code)
+      setLanguageOpen(false)
+      setPendingLanguage(nextLanguage)
+      setSelectedLevel(savedLevel ?? '')
+      setLevelError('')
+      setLevelModalOpen(true)
+    } catch (error) {
+      const message = error.message || '학습 수준을 불러오지 못했어요.'
+      setLanguageError(message)
+      notify(message, { tone: 'error' })
+    } finally {
+      levelRequest.current = false
+      setSavingLevel(false)
+    }
   }
 
   const closeLevelModal = () => {
@@ -96,8 +107,7 @@ export const Stats = memo(function Stats({ compact = false, streakDays = 0, hasS
     setSavingLevel(true)
     try {
       if (loggedIn) {
-        await updateLanguageLevel(pendingLanguage.code, selectedLevel)
-        await updateStudyLanguage(pendingLanguage.code)
+        await updateLearningSettings({ language: pendingLanguage.code, level: selectedLevel })
       }
       saveStudyLevel(selectedLevel, pendingLanguage.code)
       selectCodingLanguage(pendingLanguage)

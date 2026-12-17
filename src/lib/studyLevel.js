@@ -1,5 +1,5 @@
-const legacyKey = 'codegram-study-level'
-const keyFor = (language) => (language ? `${legacyKey}-${language}` : legacyKey)
+const keyFor = (language) => `codegram-study-level-${language}`
+export const studyLevelChangeEvent = 'codegram-level-change'
 
 export const studyLevels = [
   { code: 'beginner', label: '초급', description: '처음 배우는 개념부터 차근차근 시작해요.' },
@@ -9,23 +9,12 @@ export const studyLevels = [
 
 const isLevel = (code) => studyLevels.some((level) => level.code === code)
 
-// 언어별로 등급을 따로 저장합니다. 언어별 값이 없으면 예전에 저장한 공통 값을 씁니다.
 export function readStudyLevel(language) {
   try {
     const saved = globalThis.localStorage?.getItem(keyFor(language))
-    if (isLevel(saved)) return saved
-    const legacy = globalThis.localStorage?.getItem(legacyKey)
-    return isLevel(legacy) ? legacy : 'beginner'
+    return isLevel(saved) ? saved : null
   } catch {
-    return 'beginner'
-  }
-}
-
-export function hasSavedStudyLevel(language) {
-  try {
-    return isLevel(globalThis.localStorage?.getItem(keyFor(language)))
-  } catch {
-    return false
+    return null
   }
 }
 
@@ -35,5 +24,5 @@ export function saveStudyLevel(code, language) {
   } catch {
     // 저장소를 쓸 수 없어도 화면 선택은 유지합니다.
   }
-  globalThis.dispatchEvent?.(new Event('codegram-level-change'))
+  globalThis.dispatchEvent?.(new CustomEvent(studyLevelChangeEvent, { detail: { language, level: code } }))
 }

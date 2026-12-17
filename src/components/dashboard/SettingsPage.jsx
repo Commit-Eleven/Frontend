@@ -8,11 +8,10 @@ import {
   deleteMyAccount,
   fetchLanguageLevel,
   fetchLanguageLevels,
-  toLanguageCode,
   updateLanguageLevel,
   updateLearningSettings,
 } from '../../api/learning.js'
-import { hasSavedStudyLevel, readStudyLevel, saveStudyLevel, studyLevels } from '../../lib/studyLevel.js'
+import { readStudyLevel, saveStudyLevel, studyLevelChangeEvent, studyLevels } from '../../lib/studyLevel.js'
 import { codingLanguages } from '../../data/navigation.js'
 import { selectCodingLanguage } from '../../hooks/useCodingLanguage.js'
 import { DashboardPageHeader } from './DashboardPageHeader.jsx'
@@ -28,7 +27,6 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
   const [savingLearning, setSavingLearning] = useState(false)
   const learningRequest = useRef(false)
   const [localLevels, setLocalLevels] = useState(() => Object.fromEntries(codingLanguages
-    .filter((option) => hasSavedStudyLevel(option.code))
     .map((option) => [option.code, readStudyLevel(option.code)])))
   const [levelsByLanguage, setLevelsByLanguage] = useState({})
   const [levelsStatus, setLevelsStatus] = useState(loggedIn ? 'loading' : 'ready')
@@ -45,19 +43,18 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
   useEffect(() => {
     if (!loggedIn) return undefined
     const controller = new AbortController()
+    const updatedLevels = {}
+    const onLevelChange = ({ detail }) => {
+      const entry = { level: detail.level, required: false }
+      updatedLevels[detail.language] = entry
+      setLevelsByLanguage((current) => ({ ...current, [detail.language]: entry }))
+    }
+    window.addEventListener(studyLevelChangeEvent, onLevelChange)
     fetchLanguageLevels({ signal: controller.signal })
-      .then((result) => {
+      .then(({ levels }) => {
         if (controller.signal.aborted) return
-        const entries = Array.isArray(result?.levels) ? result.levels : []
-        const nextLevels = Object.fromEntries(entries
-          .filter((entry) => typeof entry?.language === 'string')
-          .map((entry) => {
-            const code = toLanguageCode(entry.language)
-            const savedLevel = studyLevels.some((option) => option.code === entry.level) ? entry.level : null
-            if (savedLevel) saveStudyLevel(savedLevel, code)
-            return [code, { level: savedLevel, required: Boolean(entry.required) }]
-          }))
-        setLevelsByLanguage(nextLevels)
+        const nextLevels = Object.fromEntries(levels.map((entry) => [entry.language, entry]))
+        setLevelsByLanguage({ ...nextLevels, ...updatedLevels })
         setLevelsStatus('ready')
       })
       .catch((requestError) => {
@@ -65,7 +62,10 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
         setLevelsStatus('error')
         notify(requestError.message || '언어별 학습 수준을 불러오지 못했어요.', { tone: 'error' })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      window.removeEventListener(studyLevelChangeEvent, onLevelChange)
+    }
   }, [loggedIn, notify])
 
   const runLearningRequest = async (operation, onError) => {
@@ -102,17 +102,15 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
   const chooseLanguage = (option) => {
     if (option.code === language.code || learningRequest.current || levelsStatus === 'loading') return
     runLearningRequest(async () => {
-      let savedLevel = null
+      let savedLevel
       if (loggedIn) {
         let saved = levelsByLanguage[option.code]
         if (!saved) {
           saved = await fetchLanguageLevel(option.code)
-          savedLevel = studyLevels.some((item) => item.code === saved.level) ? saved.level : null
-          saved = { level: savedLevel, required: savedLevel === null }
           setLevelsByLanguage((current) => ({ ...current, [option.code]: saved }))
         }
         savedLevel = saved.level
-      } else if (hasSavedStudyLevel(option.code)) {
+      } else {
         savedLevel = readStudyLevel(option.code)
       }
 
@@ -128,15 +126,10 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
   }
 
   const chooseLevel = (code) => {
-    const hasCurrentLevel = loggedIn
-      ? Boolean(levelsByLanguage[language.code]?.level)
-      : hasSavedStudyLevel(language.code)
+    const hasCurrentLevel = loggedIn ? Boolean(levelsByLanguage[language.code]?.level) : Boolean(localLevels[language.code])
     if ((code === level && hasCurrentLevel) || learningRequest.current) return
     runLearningRequest(async () => {
-      if (loggedIn) {
-        await updateLanguageLevel(language.code, code)
-        setLevelsByLanguage((current) => ({ ...current, [language.code]: { level: code, required: false } }))
-      }
+      if (loggedIn) await updateLanguageLevel(language.code, code)
       saveStudyLevel(code, language.code)
       setLocalLevels((current) => ({ ...current, [language.code]: code }))
       notify(`${language.label} 학습 수준을 ${studyLevels.find((item) => item.code === code)?.label}으로 저장했어요.`, { tone: 'success' })
@@ -148,10 +141,6 @@ export function SettingsPage({ language, onNavigate, onLogout }) {
     const target = pendingLanguage
     const selectedLevel = pendingLevel
     runLearningRequest(async () => {
-      if (loggedIn) {
-        await updateLanguageLevel(target.code, selectedLevel)
-        setLevelsByLanguage((current) => ({ ...current, [target.code]: { level: selectedLevel, required: false } }))
-      }
       await saveLanguageSelection(target, selectedLevel)
     }, (requestError) => {
       const message = requestError.status === 401
