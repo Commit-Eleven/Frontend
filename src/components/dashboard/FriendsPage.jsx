@@ -1,7 +1,7 @@
+import { PeopleSearchField, PeopleSearchHint, PersonIdentity } from '../common/PeopleSearch.jsx'
 import { BounceLoader } from '../common/BounceLoader.jsx';
 import { StandardModal } from '../common/StandardModal.jsx'
 import { SlidingTabs } from '../common/SlidingTabs.jsx';
-import { MaterialIcon } from '../common/MaterialIcon.jsx';
 import { LoadingSkeleton } from '../common/LoadingSkeleton.jsx'
 import { LoadingTransition } from '../common/LoadingTransition.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -26,26 +26,6 @@ const friendActions = {
   remove: { title: '친구를 삭제할까요?', description: '님을 친구 목록에서 삭제합니다.', label: '삭제하기' },
 }
 
-function initialFor(name = '') {
-  return [...name.trim()][0] || '?'
-}
-
-function PersonAvatar({ name, size = 'normal' }) {
-  return <span className={'community-avatar ' + size}>{initialFor(name)}</span>
-}
-
-function PersonIdentity({ user }) {
-  return (
-    <div className="community-person-identity">
-      <PersonAvatar name={user.nickname} />
-      <div className="community-person-copy">
-        <strong>{user.nickname || '코드 학습자'}</strong>
-        <span>#{user.tag || '----'}</span>
-      </div>
-    </div>
-  )
-}
-
 function EmptyFriends({ title, description }) {
   return (
     <div className="community-empty">
@@ -55,19 +35,9 @@ function EmptyFriends({ title, description }) {
   )
 }
 
-export function FriendSearchHint({ query }) {
-  if (query.trim().length >= 2) return null;
-  return (
-    <div className="friends-search-hint">
-      <p>닉네임으로 친구를 찾아보세요</p>
-      <span>두 글자 이상 입력하면 검색 결과가 표시돼요.</span>
-    </div>
-  );
-}
-
 export function FriendSearchAction({ requested, sending, disabled, onClick }) {
   return (
-    <button type="button" className="friends-search-action" disabled={disabled} onClick={onClick}>
+    <button type="button" className="people-search-action" disabled={disabled} onClick={onClick}>
       {requested ? '요청됨' : sending ? <BounceLoader label="전송 중" /> : '친구 추가'}
     </button>
   );
@@ -226,39 +196,28 @@ export function FriendsPage() {
 
       {addingFriend && (
         <StandardModal dismissOnBackdrop={false} title="친구 추가하기" onClose={closeSearch} closeDisabled={actionId !== null} initialFocusRef={searchInputRef}>
-          <div className="search-field">
-            <MaterialIcon name="search" size={20} />
-            <input
-              type="search"
-              maxLength={35}
-              value={query}
-              ref={searchInputRef}
-              onChange={(event) => updateSearch(event.target.value)}
-              placeholder="닉네임 검색"
-              aria-label="친구 닉네임 검색"
-            />
-            {query && <button type="button" onClick={() => { updateSearch(''); searchInputRef.current?.focus() }} aria-label="검색어 지우기"><MaterialIcon name="close" size={18} /></button>}
-          </div>
-          <FriendSearchHint query={query} />
+          <PeopleSearchField query={query} onChange={updateSearch} inputRef={searchInputRef}
+            placeholder="닉네임 검색" label="친구 닉네임 검색" />
+          <PeopleSearchHint query={query}>닉네임으로 친구를 찾아보세요</PeopleSearchHint>
           {anonymousPreview && query.trim().length >= 2 ? (
-            <div className="friends-inline-error" role="status">친구 검색은 로그인 후 사용할 수 있어요.</div>
+            <div className="people-search-error" role="status">친구 검색은 로그인 후 사용할 수 있어요.</div>
           ) : searchError && (
-            <div className="friends-inline-error" role="status">
+            <div className="people-search-error" role="status">
               <span>{searchError}</span>
               {searchError.includes('로그인') && <button type="button" onClick={() => beginGoogleLogin()}>Google로 로그인</button>}
             </div>
           )}
           {!anonymousPreview && query.trim().length >= 2 && (
-            <div className="friends-search-results" aria-live="polite">
-              {searching ? <p className="friends-result-message">찾는 중…</p> : null}
+            <div className="people-search-results" aria-live="polite">
+              {searching ? <p className="people-search-result-message">찾는 중…</p> : null}
               {!searching && searchResults.length === 0 && !searchError ? (
-                <p className="friends-result-message">검색 결과가 없어요.</p>
+                <p className="people-search-result-message">검색 결과가 없어요.</p>
               ) : null}
               {searchResults.map((user) => {
                 const alreadyListed = friends.some((item) => item.user.id === user.id)
                 const requested = requestedIds.has(user.id) || alreadyListed
                 return (
-                  <div className="friends-search-result" key={user.id}>
+                  <div className="people-search-result" key={user.id}>
                     <PersonIdentity user={user} />
                     <FriendSearchAction requested={requested} sending={actionId === user.id}
                       disabled={requested || actionId !== null} onClick={() => handleSendRequest(user)} />
