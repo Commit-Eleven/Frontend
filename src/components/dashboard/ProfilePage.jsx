@@ -63,24 +63,24 @@ function historyDateKey(item) {
 
 function HistoryModal({ title, items, kind, onClose, children }) {
   const [selectedDate, setSelectedDate] = useState(() => historyDateKey(items[0]))
-  const [calendarOpen, setCalendarOpen] = useState(false)
   const [month, setMonth] = useState(null)
   const dateButtonRef = useRef(null)
+  const calendarRef = useRef(null)
   const today = new Date()
   const todayKey = localDateKey(today)
   const year = month?.getFullYear()
   const monthIndex = month?.getMonth()
   const selectedDay = selectedDate ? new Date(selectedDate + 'T00:00:00') : null
 
-  function toggleCalendar() {
+  function resetCalendarMonth() {
+    if (calendarRef.current?.matches(':popover-open')) return
     const initialDay = selectedDay ?? today
     setMonth(new Date(initialDay.getFullYear(), initialDay.getMonth(), 1))
-    setCalendarOpen(!calendarOpen)
   }
 
   function pickDate(key) {
     setSelectedDate(key)
-    setCalendarOpen(false)
+    calendarRef.current?.hidePopover()
     dateButtonRef.current?.focus()
   }
   const byDate = new Map()
@@ -97,14 +97,13 @@ function HistoryModal({ title, items, kind, onClose, children }) {
         <span>날짜 선택</span>
         <button type="button" className="profile-history-date-trigger" ref={dateButtonRef}
           aria-label={selectedDay ? `날짜 선택, ${formatDate(selectedDay)}` : '날짜 선택'}
-          aria-expanded={calendarOpen} aria-controls={calendarOpen ? 'profile-history-calendar' : undefined}
-          onClick={toggleCalendar}>
+          popoverTarget="profile-history-calendar" onClick={resetCalendarMonth}>
           {formatDate(selectedDay) || '날짜 선택'}
           <MaterialIcon name="calendar_today" size={18} />
         </button>
       </div>
-      {calendarOpen && (
-        <div id="profile-history-calendar" className="profile-history-calendar">
+      <div id="profile-history-calendar" className="profile-history-calendar" ref={calendarRef} popover="auto">
+        {month && <>
           <div className="study-calendar-heading">
             <button type="button" aria-label="이전 달" onClick={() => setMonth(new Date(year, monthIndex - 1, 1))}>
               <MaterialIcon name="chevron_left" size={22} />
@@ -131,8 +130,8 @@ function HistoryModal({ title, items, kind, onClose, children }) {
               )
             })}
           </div>
-        </div>
-      )}
+        </>}
+      </div>
       {[...byDate].map(([key, group]) => (
         <section className="profile-history-day" key={key}>
           <h3>{formatDate(group[0].createdAt) || '날짜 미상'}</h3>
